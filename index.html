@@ -211,6 +211,13 @@ a.gc:hover,a.gc:focus-visible{border-color:var(--pink);outline:none}
 .news h2{font-size:clamp(26px,3vw,36px);margin-bottom:10px}
 .news p{margin:0;opacity:.95}
 .newsbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.subform{display:flex;gap:8px;background:#fff;border-radius:99px;padding:6px}
+.subform input[type=email]{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);border-radius:99px}
+.subform input[type=email]:focus{outline:2px solid var(--ink);outline-offset:2px}
+.subform .btn{flex:none;font-family:inherit}
+.news .subnote{font-size:14px;margin-top:10px;opacity:.9}
+.news .subnote a{color:#fff;text-decoration-color:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .news .btn{background:var(--ink);color:#fff}
 .news .btn.ghost{background:transparent;color:#fff;border-color:#fff}
 .author{display:grid;grid-template-columns:72px minmax(0,1fr);gap:20px;align-items:start;border-top:2px solid var(--ink);padding:24px 0 36px}
@@ -512,8 +519,18 @@ i.cnt{font-style:normal;font:inherit;display:inline-block;min-width:.6em}
   </div>
 
   <div class="news" id="subscribe">
-    <div><h2>Get the next teardown first</h2><p>A new teardown about every two weeks, plus a PM career guide each month. The email newsletter starts when the site moves to its own domain. Until then, every post goes out on LinkedIn first.</p></div>
-    <div class="newsbtns"><a class="btn" href="https://www.linkedin.com/in/mayankt141">Follow on LinkedIn</a><a class="btn ghost" href="mailto:mayank141.pm@gmail.com?subject=Add%20me%20to%20The%20Metric%20Lens">Email me to join the list</a></div>
+    <div><h2>Get the next teardown first</h2><p>A new teardown about every two weeks, plus a PM career guide each month. It comes by email through Substack. Free, and you can leave any time.</p></div>
+    <div>
+      <form class="subform" action="https://themetriclens.substack.com/api/v1/free?nojs=true" method="post" target="_blank">
+        <input type="hidden" name="source" value="embed">
+        <input type="hidden" name="first_url" value="https://themetriclens.com/">
+        <input type="hidden" name="current_url" value="https://themetriclens.com/">
+        <label class="vh" for="sub-email">Email</label>
+        <input id="sub-email" type="email" name="email" required placeholder="you@email.com" autocomplete="email">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <p class="subnote">Opens Substack in a new tab to confirm. Or <a href="https://www.linkedin.com/in/mayankt141">follow on LinkedIn</a>.</p>
+    </div>
   </div>
 
   <div class="author">

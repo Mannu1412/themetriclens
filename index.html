@@ -730,7 +730,7 @@ html{scroll-padding-top:16px}
         <input type="hidden" name="first_url" value="https://themetriclens.com/">
         <input type="hidden" name="current_url" value="https://themetriclens.com/">
         <label class="vh" for="sub-email">Email</label>
-        <input id="sub-email" type="email" name="email" required placeholder="you@email.com" autocomplete="email">
+        <input id="sub-email" data-clarity-mask="true" type="email" name="email" required placeholder="you@email.com" autocomplete="email">
         <button class="btn" type="submit">Subscribe</button>
       </form>
       <p class="subnote">Opens Substack in a new tab to confirm. Or <a href="https://www.linkedin.com/in/mayankt141">follow on LinkedIn</a>.</p>
@@ -3045,6 +3045,7 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
 
 
   document.addEventListener('click',e=>{const a=e.target.closest('a,button.copy,summary');if(!a||!window.tmlEvent)return;const area=(a.closest('section[id],article[id],.view')||{}).id||'';if(a.matches('button.copy'))tmlEvent('copy_template',{template:a.dataset.for,area});else if(a.tagName==='SUMMARY')tmlEvent('open_box',{label:a.textContent.trim().slice(0,80),area});else tmlEvent('link_click',{href:a.getAttribute('href'),text:a.textContent.trim().slice(0,80),area});},true);
+  document.addEventListener('submit',e=>{if(window.tmlEvent&&e.target.matches('.subform'))tmlEvent('subscribe_submit',{area:(e.target.closest('section[id],article[id],.view,.news[id]')||{}).id||''});},true);
   document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.for).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.for));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected, press Ctrl+C'})}));
   {
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;

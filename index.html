@@ -29,7 +29,7 @@ window.TML_ANALYTICS={clarity:"zqtlv4gy39",ga4:"G-08GEP8DZPJ"};
   if(live&&c.clarity){(function(c2,l,a,r,i,t,y){c2[a]=c2[a]||function(){(c2[a].q=c2[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",c.clarity);}
   if(live&&c.ga4){var g=document.createElement("script");g.async=1;g.src="https://www.googletagmanager.com/gtag/js?id="+c.ga4;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",c.ga4,{send_page_view:false});}
   window.tmlTrack=function(view){
-    var path="/"+(location.hash.slice(1)||"home");
+    var seg=location.pathname.replace(/^\/+|\/+$/g,"");var path="/"+(location.hash.slice(1)||seg||"home");
     if(window.gtag)gtag("event","page_view",{page_title:document.title,page_location:location.origin+path,page_path:path});
     if(window.clarity)clarity("set","page",view.replace(/^v-/,""));
   };
@@ -3308,14 +3308,18 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
   const route=()=>{
     const h=location.hash.slice(1);
     let v=document.getElementById('v-'+h),tgt=null;
-    if(!v||!v.classList.contains('view')){tgt=h&&document.getElementById(h);v=(tgt&&tgt.closest('.view'))||document.getElementById(h?'v-notfound':'v-home');}
+    if(!v||!v.classList.contains('view')){tgt=h&&document.getElementById(h);
+      /* on a single-page build, a hash for another page goes to that page */
+      if(h&&!tgt&&window.TML_GO){const u=TML_GO(h);if(u){location.replace(u);return}}
+      v=(tgt&&tgt.closest('.view'))||document.getElementById(h?'v-notfound':(window.TML_HOME||'v-home'));}
     views.forEach(x=>x.hidden=x!==v);
     const h1=v.querySelector('h1');
     const mod=tgt&&tgt.closest('.aip-mod');
     const name=mod?mod.dataset.n+' '+mod.dataset.short:(v.id==='v-home'||!h1?'':h1.textContent.trim());
     document.title=name?name+' · '+SITE:SITE+': PM teardowns, guides and templates';
     const sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(privacy|notfound)$/.test(v.id)?'':'#teardowns';
-    document.querySelectorAll('.nav a:not(.sub)').forEach(a=>{if(a.getAttribute('href')===sec)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    const norm=x=>(x||'').replace(/^\/+/,'').replace(/\/$/,'').replace(/^#/,'');
+    document.querySelectorAll('.nav a:not(.sub)').forEach(a=>{if(sec&&norm(a.getAttribute('href'))===norm(sec))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     if(window.tmlTrack)tmlTrack(v.id);
     if(tgt){tgt.scrollIntoView();}else{window.scrollTo(0,0);}
     if(!firstRoute){
@@ -3333,18 +3337,20 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
   document.querySelector('.skiplink').addEventListener('click',()=>{const t=document.querySelector('.view:not([hidden]) .aip-mod:not(.aip-off) h2')||document.querySelector('.view:not([hidden]) h1');if(!t)return;t.tabIndex=-1;t.focus()});
 
   const flow=document.getElementById('flow');
+  if(flow){
   const stepBy=d=>flow.scrollBy({left:d*272,behavior:'smooth'});
   document.getElementById('fprev').addEventListener('click',()=>stepBy(-1));
   document.getElementById('fnext').addEventListener('click',()=>stepBy(1));
   flow.tabIndex=0;
   flow.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stepBy(1);e.preventDefault()}if(e.key==='ArrowLeft'){stepBy(-1);e.preventDefault()}});
+  }
 
   const s=document.getElementById('feechart');
   const mo=(y,m)=>(y-2023)*12+(m-1);
   const sw=[[mo(2023,4),2],[mo(2024,7),6],[mo(2024,10),10],[mo(2025,8),14],[mo(2025,9),15],[mo(2026,3),17.58]];
   const zo=[[mo(2023,4),2],[mo(2025,9),14.75],[mo(2026,3),17.58]];
   function draw(){
-    const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+    if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
     const sm=W<520,L=40,R=sm?16:24,T=22,B=30,x0=mo(2023,1),x1=mo(2026,6);
     const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-v/20)*(H-T-B);
     const step=pts=>{let d='M'+X(pts[0][0])+' '+Y(pts[0][1]);for(let i=1;i<pts.length;i++){d+=' H'+X(pts[i][0])+' V'+Y(pts[i][1]);}return d+' H'+X(x1);};
@@ -3360,7 +3366,7 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
     if(!sm)g+=`<text x="${X(mo(2023,6))}" y="${Y(2)-30}" fill="var(--mute)">₹2 at launch, both apps</text>`;
     s.innerHTML=g;
   }
-  const ro=new ResizeObserver(draw);ro.observe(s);
+  if(s){const ro=new ResizeObserver(draw);ro.observe(s);}
 
   const FEE=17.58,aov=document.getElementById('aov'),opm=document.getElementById('opm');
   const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
@@ -3373,7 +3379,7 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
     document.getElementById('bfood').style.width=(a/(a+FEE)*100)+'%';
     document.getElementById('bfee').style.width=(FEE/(a+FEE)*100)+'%';
   };
-  aov.addEventListener('input',calc);opm.addEventListener('input',calc);calc();
+  if(aov&&opm){aov.addEventListener('input',calc);opm.addEventListener('input',calc);calc();}
 
 
   document.addEventListener('click',e=>{const a=e.target.closest('a,button.copy,summary');if(!a||!window.tmlEvent)return;const area=(a.closest('section[id],article[id],.view')||{}).id||'';if(a.matches('button.copy'))tmlEvent('copy_template',{template:a.dataset.for,area});else if(a.tagName==='SUMMARY')tmlEvent('open_box',{label:a.textContent.trim().slice(0,80),area});else tmlEvent('link_click',{href:a.getAttribute('href'),text:a.textContent.trim().slice(0,80),area});},true);
@@ -3438,13 +3444,14 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
   let done=load(KEY),port=load(PKEY);
   const boxes=[...document.querySelectorAll('input[data-aip]')];
   const pboxes=[...document.querySelectorAll('input[data-aipp]')];
-  const total=boxes.length;
-  const ids=[...new Set(boxes.map(b=>b.dataset.aip))];
+  /* every lesson id, from the course sidebar (present on every course page), so progress counts all 41 even on a single phase page */
+  const ids=[...new Set([...document.querySelectorAll('.aip-sidel a[data-n]')].map(a=>a.dataset.n).concat(boxes.map(b=>b.dataset.aip)))];
+  const total=ids.length;
   const phaseOf=n=>n.split('.')[0];
   const phIds=p=>ids.filter(n=>phaseOf(n)===p);
   const phDone=p=>phIds(p).every(n=>done[n]);
   const idOf=n=>'aip'+n.replace('.','-');
-  const titleOf=n=>{const m=document.getElementById(idOf(n));return m?n+' '+m.dataset.short:n};
+  const titleOf=n=>{const m=document.getElementById(idOf(n));if(m)return n+' '+m.dataset.short;const a=document.querySelector('.aip-sidel a[data-n="'+n+'"]');return a?a.textContent.trim():n};
   const nextUndone=()=>ids.find(n=>!done[n]);
   const paint=()=>{
     boxes.forEach(b=>{b.checked=!!done[b.dataset.aip]});

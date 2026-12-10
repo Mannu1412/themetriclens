@@ -1,3 +1,5 @@
+# index.html is the single source. On every deploy, tools/build_pages.py turns it into
+# one page per view (/blinkit/, /guide-resume/, ...) in dist/, which is what gets published.
 [build]
-  publish = "."
-  command = ""
+  publish = "dist"
+  command = "python3 tools/build_pages.py dist"

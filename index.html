@@ -38,8 +38,9 @@ window.TML_ANALYTICS={clarity:"zqtlv4gy39",ga4:"G-08GEP8DZPJ"};
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>/* RD-LAYERED */@layer base{
+
 /* RESTYLE 2026-12-08: Ice and ink. Ground ice #dbf2fc, ink #072d59, one hot pink #ff2e7e; Space Grotesk headings + Inter text.
    VOICE everyday-editorial: a PM's personal publication, sharp and readable, built to hold many kinds of long posts
    IDEA a small independent product magazine: masthead, a lead story, then reported deep dives with figures that break out of the text column
@@ -627,6 +628,7 @@ table th[scope=row]{text-align:left;font-weight:700}
 .priv h2{margin-top:40px}
 .arrows{flex:none}.flowhead b{min-width:0}.arrows button{flex:none}
 /* /AUDIT-CSS */
+
 /* AIP-CSS */
 .aip-mod .ph-n{font-size:20px;letter-spacing:-.02em}
 .aip-mod h3{font-size:20px;margin:26px 0 8px}
@@ -750,7 +752,7 @@ table th[scope=row]{text-align:left;font-weight:700}
 .aip-scene .out.mono{font:600 15px ui-monospace,Menlo,monospace}
 .aip-scene .aip-cands{display:flex;flex-wrap:wrap;gap:8px}
 .aip-scene .aip-cands.col{flex-direction:column}
-.aip-scene .aip-w{border:1.5px solid #3e5677;border-radius:8px;padding:6px 10px;font-size:15px;color:#9fb9c3}
+.aip-scene .aip-w{border:1.5px solid #3f5a66;border-radius:8px;padding:6px 10px;font-size:15px;color:#9fb9c3}
 .aip-scene .aip-w.on{border-color:var(--pink);color:#fff;background:rgba(255,46,126,.15)}
 .aip-pctl{display:flex;align-items:center;gap:12px;padding:0 16px 14px}
 .aip-pbtn{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--pink);color:#fff;font:700 15px "Space Grotesk",sans-serif;cursor:pointer;white-space:nowrap}
@@ -962,40 +964,708 @@ table th[scope=row]{text-align:left;font-weight:700}
 @media(max-width:600px){.aip-toast{bottom:72px}}
 
 /* /AIP-CSS */
+}/* /RD-LAYERED */</style>
+<style id="rd-css">
+:root{
+  --ink:#072d59;--ink2:#0b3b70;--deep:#04203f;--bg:#dbf2fc;--sky:#7cc4ec;--sky2:#bfe6fa;
+  --pink:#ff2e7e;--pinkf:#e0156a;--blush:#ffe3ee;--white:#fff;--muted:#4a6585;
+  --disp:"Bricolage Grotesque",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;
+  --body:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+.mono{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.dot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pink);margin-right:10px;vertical-align:1px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tnav{position:fixed;inset:16px 16px auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;transition:color .4s}
+.tnav>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:10px;font:600 19px/1 var(--disp);letter-spacing:-.02em;padding:10px 4px}
+.mark{width:32px;height:32px;flex:none;border-radius:7px}
+.logo .pd{color:var(--pink);margin-left:-8px}
+.tnav.dark .mark,.foot .mark{box-shadow:0 0 0 1.5px rgba(219,242,252,.35)}
+.links{display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(7,45,89,.08);transition:background .4s,border-color .4s}
+.links a{font:500 14px/1 var(--body);padding:10px 15px;border-radius:999px;transition:background .25s}
+.links a:hover{background:rgba(7,45,89,.07)}
+.nav-cta{font:600 14px/1 var(--body);padding:13px 18px;border-radius:999px;background:var(--ink);color:#fff;display:flex;gap:8px;align-items:center;transition:background .4s,color .4s}
+.nav-cta i{width:6px;height:6px;border-radius:50%;background:var(--pink)}
+.tnav.dark{color:#fff}
+.tnav.dark .links{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+.tnav.dark .links a:hover{background:rgba(255,255,255,.1)}
+.tnav.dark .nav-cta{background:#fff;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:999px;font:600 15px/1 var(--body);transition:transform .35s var(--ease),background .3s,box-shadow .3s;white-space:nowrap}
+.btn .ar{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font-size:12px;transition:transform .35s var(--ease)}
+.btn:hover .ar{transform:rotate(-45deg)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:0 12px 30px -12px rgba(7,45,89,.6)}
+.btn-ink:hover{transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.7);border:1px solid rgba(7,45,89,.12)}
+.btn-ghost:hover{background:#fff}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes hint{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@keyframes swap{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.h2{font:500 clamp(44px,6vw,96px)/.95 var(--disp);letter-spacing:-.045em}
+.h2 em{font:400 italic 1.04em/1 var(--serif);color:var(--pinkf);letter-spacing:-.02em}
+.tsub{background:var(--ink);color:#fff;padding:120px 0 0;position:relative;overflow:hidden;border-radius:48px 48px 0 0}
+.tsub .subin{display:grid;grid-template-columns:1.2fr 1fr;gap:50px;align-items:end}
+.tsub .h2 em{color:var(--pink)}
+.tsub p{color:rgba(255,255,255,.7);margin-top:20px;max-width:420px}
+.form{display:flex;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:7px;border-radius:999px}
+.form input{flex:1;min-width:0;background:none;border:0;outline:0;padding:0 16px;color:#fff;font-size:16px}
+.form input::placeholder{color:rgba(255,255,255,.5)}
+.form .btn{background:var(--pink);color:#fff}
+.fnote{font-size:13px;color:rgba(255,255,255,.5);margin-top:12px;padding-left:18px}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;margin-top:110px;padding:40px 0;border-top:1px solid rgba(255,255,255,.12);font-size:15px}
+.foot h4{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:16px}
+.foot a{display:block;padding:5px 0;color:rgba(255,255,255,.85)}
+.foot a:hover{color:var(--pink)}
+.foot a.logo{display:flex;color:#fff}
+.foot .me{color:rgba(255,255,255,.6);max-width:300px}
+.word{font:600 clamp(40px,13vw,240px)/.8 var(--disp);letter-spacing:-.045em;white-space:nowrap;display:flex;justify-content:center;padding-top:20px;color:#fff;overflow:hidden}
+.word span{display:inline-block;transform:translateY(100%);transition:transform 1.1s var(--ease)}
+.word.in span{transform:none}
+.word .o{color:var(--pink)}
+.legal{display:flex;justify-content:space-between;padding:22px 0 28px;font-size:13px;color:rgba(255,255,255,.5);border-top:1px solid rgba(255,255,255,.12)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.nav-r{display:flex;gap:8px;align-items:center}
+.nav-sub{font:600 14px/1 var(--body);padding:13px 16px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(7,45,89,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .3s}
+.nav-sub:hover{background:#fff}
+.tnav.dark .nav-sub{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.links a{position:relative}
+.links a::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--pink);transform:translateX(-50%) scale(0);transition:transform .3s var(--ease)}
+.links a:hover{background:none}
+.links a:hover::after{transform:translateX(-50%) scale(1)}
+@keyframes live{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.msk{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.msk>span{display:block;transform:translateY(105%);transition:transform 1.15s var(--ease)}
+.rv.in .msk>span,.in>.msk>span{transform:none}
+.links{position:relative}
+.links a::after{display:none}
+.links a{z-index:1;transition:color .3s}
+.links .npill{position:absolute;top:5px;left:0;height:calc(100% - 10px);width:0;border-radius:999px;background:var(--ink);opacity:0;transition:transform .45s var(--ease),width .45s var(--ease),opacity .25s;pointer-events:none}
+.links a.on{color:#fff}
+.tnav.dark .links .npill{background:#fff}
+.tnav.dark .links a.on{color:var(--ink)}
+.rl>span{display:inline-block;overflow:hidden;vertical-align:top;height:1.2em;line-height:1.2}
+.rl .inner{display:block;position:relative;white-space:nowrap}
+.rl .inner::after{content:attr(data-t);position:absolute;left:0;top:100%}
+.nav-sub,.nav-cta{transition:background .3s,transform .4s var(--ease),box-shadow .3s}
+.nav-sub:hover,.nav-cta:hover{transform:translateY(-1px)}
+.nav-cta:hover{box-shadow:0 10px 24px -10px rgba(7,45,89,.7)}
+.rl .inner{transition:transform .45s var(--ease)}
+.rl:hover .inner{transform:translateY(-100%)}
+.nav-login{font:500 14px/1 var(--body);padding:13px 10px;opacity:.85}
+.nav-login:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:1000px){.nav-login{display:none}
+}@media (max-width:1000px){.links{display:none}
+.tsub .subin{grid-template-columns:1fr}
+.foot{grid-template-columns:1fr 1fr}
+.foot>div:first-child{grid-column:1/-1}
+}@media (max-width:640px){.tnav{inset:10px 10px auto}
+.logo{font-size:17px}
+.nav-cta{padding:11px 14px;font-size:13px}
+.nav-sub{display:none}
+.subin{grid-template-columns:minmax(0,1fr)!important;gap:34px!important}
+.form .btn{padding:13px 16px}
+.tsub{border-radius:32px 32px 0 0}
+.legal{flex-direction:column;gap:6px}
+.word{font-size:11.5vw}
+}/* ===== shared base (unlayered, so it wins over the older layered styles) ===== */
+html{scroll-padding-top:96px}
+body{font-family:var(--body);-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.03em}
+:where(#v-home,.tnav,.tsub,.more-me,.mscrim) :where(*){box-sizing:border-box;margin:0;padding:0}
+:where(#v-home,.tnav,.tsub) :where(img){display:block;max-width:100%}
+:where(#v-home,.tnav,.tsub) :where(a){color:inherit;text-decoration:none}
+:where(#v-home,.tnav,.tsub) :where(button,input){font:inherit;color:inherit}
+.hwrap{width:min(1240px,100% - 48px);margin-inline:auto}
+.skiplink{position:fixed;left:16px;top:-80px;z-index:60}
+.skiplink:focus{top:16px}
+.view:not(#v-home){padding-top:96px}
+.tnav{transition:color .4s,transform .45s var(--ease)}
+.tnav.tuck{transform:translateY(-130%)}
+.btn{background:var(--ink);color:#fff;border:0;cursor:pointer;text-decoration:none;font:600 15px/1 var(--body);min-height:0;padding:15px 22px}
+.btn.ghost{background:rgba(255,255,255,.7);color:var(--ink);border:1px solid rgba(7,45,89,.14)}
+.btn:hover{transform:translateY(-2px)}
+.tsub .form .btn{background:var(--pink);color:#fff}
+.tsub .fnote a{color:#fff;text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:3px}
+.tsub .legal span:last-child{max-width:640px;text-align:right}
+.tsub{margin-top:40px}
+@media (max-width:640px){.tsub .legal span:last-child{text-align:left}.view:not(#v-home){padding-top:76px}html{scroll-padding-top:76px}}
+.tsub .h2,.h2{font:500 clamp(40px,5.4vw,84px)/.95 var(--disp);letter-spacing:-.045em}
+.rvh .msk>span{transition-delay:.05s}
+.rvh.in .msk>span{transform:none}
+
+/* phone menu */
+.links .m-only,.nav-menu{display:none}
+@media (max-width:1000px){
+  .nav-menu{display:grid;place-items:center;gap:5px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(7,45,89,.12);background:rgba(255,255,255,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;padding:0;align-content:center}
+  .nav-menu i{display:block;width:16px;height:1.6px;background:var(--ink);border-radius:2px;transition:transform .35s var(--ease)}
+  .tnav.dark .nav-menu{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}.tnav.dark .nav-menu i{background:#fff}
+  .tnav.open .nav-menu i:first-child{transform:translateY(3.3px) rotate(45deg)}.tnav.open .nav-menu i:last-child{transform:translateY(-3.3px) rotate(-45deg)}
+  .tnav.open .links{display:flex;flex-direction:column;position:absolute;top:calc(100% + 8px);left:12px;right:12px;padding:8px;background:#fff;border-radius:22px;box-shadow:0 30px 60px -20px rgba(4,32,63,.45);animation:mIn .3s var(--ease)}
+  .tnav.open .links a{display:block;padding:15px 16px;font:500 20px/1 var(--disp);letter-spacing:-.02em;color:var(--ink);border-radius:14px}
+  .tnav.open .links a[aria-current]{background:var(--bg)}
+  .tnav.open .links .m-only{display:block;color:var(--pinkf)}
+  .tnav.open .npill{display:none}
+  .tnav.tuck.open{transform:none}
+}
+@keyframes mIn{from{opacity:0;transform:translateY(-8px)}}
+@media (max-width:420px){.tnav .logo{white-space:nowrap;font-size:15px}.tnav .logo .mark{width:30px;height:30px}.nav-cta{padding:12px 13px;font-size:13px}.nav-r{gap:6px}}
+#v-home .hwrap{width:min(1240px,100% - 48px);margin-inline:auto}
+#v-home .story{height:370vh;position:relative}
+#v-home .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+  background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),var(--bg)}
+#v-home .stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(7,45,89,.13) 1.1px,transparent 1.3px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,#000 30%,transparent 80%)}
+#v-home .layer{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#v-home .layer .on{pointer-events:auto}
+#v-home .hero{padding:0 24px 15vh;will-change:transform,opacity}
+#v-home .hero .eyebrow{font:400 italic clamp(24px,2.6vw,40px)/1.1 var(--serif);letter-spacing:-.01em;margin-bottom:clamp(14px,2vh,26px);opacity:0;animation:up .9s var(--ease) .15s forwards}
+#v-home #dots{display:block;cursor:default}
+#v-home .hero .lede{max-width:600px;margin:clamp(18px,3vh,34px) auto 0;color:var(--muted);font-size:clamp(15px,1.2vw,18px);opacity:0;animation:up 1s var(--ease) 2.1s forwards}
+#v-home .hero .lede b{color:var(--ink);font-weight:600}
+#v-home .ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;opacity:0;animation:up 1s var(--ease) 2.3s forwards}
+#v-home .hint{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted)}
+#v-home .hint span{width:1px;height:38px;background:linear-gradient(var(--ink),transparent);animation:hint 1.8s var(--ease) infinite;transform-origin:top}
+#v-home .proc{opacity:0;padding:0 24px}
+#v-home .proc h2{font:500 clamp(46px,7.4vw,124px)/.92 var(--disp);letter-spacing:-.045em;margin:18px 0 0}
+#v-home .proc h2 em{font:400 italic 1.04em/0 var(--serif);letter-spacing:-.02em;color:var(--pinkf)}
+#v-home .proc p{max-width:520px;margin:22px auto 0;color:var(--muted)}
+#v-home .steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+#v-home .steps span{font:500 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:10px 13px;border-radius:999px;background:#fff;border:1px solid rgba(7,45,89,.1)}
+#v-home .steps span b{color:var(--pinkf);font-weight:500;margin-right:6px}
+#v-home .wheelc{opacity:0;justify-content:flex-end;padding:0 24px 9vh}
+#v-home .wheelc .wt{font:500 clamp(26px,3.1vw,48px)/1.04 var(--disp);letter-spacing:-.03em;max-width:820px;margin-top:16px;min-height:2.1em}
+#v-home .wheelc .wn{display:flex;align-items:baseline;gap:12px;justify-content:center;margin-top:14px;color:var(--muted);font-size:15px}
+#v-home .wheelc .wn b{font:600 clamp(26px,2.6vw,40px)/1 var(--disp);color:var(--pinkf);letter-spacing:-.03em}
+#v-home .wheelc .btn{margin-top:22px}
+#v-home .swap{animation:swap .6s var(--ease)}
+#v-home .cards{position:absolute;left:50%;top:50%;width:0;height:0;z-index:2}
+#v-home .card{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.32);margin:calc(var(--cw)*-.66) 0 0 calc(var(--cw)*-.5);border-radius:calc(var(--cw)*.075);
+  will-change:transform,opacity;opacity:0}
+#v-home .card .im{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#fff;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 24px 44px -20px rgba(4,32,63,.55),0 2px 6px rgba(4,32,63,.12)}
+#v-home .card img{width:100%;height:100%;object-fit:cover}
+#v-home .card .htag{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%) rotate(-3deg) scale(var(--tg,0));transform-origin:center;white-space:nowrap;
+  font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:9px 11px;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 8px 18px -8px rgba(4,32,63,.6)}
+#v-home .card .htag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pink);margin-right:7px;vertical-align:1px}
+#v-home .card:nth-child(even) .htag{transform:translateX(-50%) rotate(3deg) scale(var(--tg,0))}
+#v-home .white{background:#fff;border-radius:48px 48px 0 0;margin-top:-48px;position:relative;z-index:2}
+#v-home .read{padding:130px 0 80px}
+#v-home .head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:56px}
+#v-home .head h2{font:500 clamp(44px,6vw,96px)/.95 var(--disp);letter-spacing:-.045em}
+#v-home .head h2 em{font:400 italic 1.04em/1 var(--serif);color:var(--pinkf);letter-spacing:-.02em}
+#v-home .head p{max-width:360px;color:var(--muted)}
+#v-home .row{display:grid;grid-template-columns:minmax(120px,1.1fr) 3fr 3fr 60px;align-items:center;gap:30px;padding:34px 0;border-top:1px solid rgba(7,45,89,.12);position:relative;cursor:pointer}
+#v-home .row:last-child{border-bottom:1px solid rgba(7,45,89,.12)}
+#v-home .row .n{font:300 clamp(56px,6vw,104px)/.8 var(--disp);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.2px var(--ink);transition:color .4s}
+#v-home .row h3{font:500 clamp(28px,3vw,46px)/1 var(--disp);letter-spacing:-.035em;transition:transform .5s var(--ease)}
+#v-home .row p{color:var(--muted);font-size:16px}
+#v-home .row .go{width:56px;height:56px;border-radius:50%;border:1px solid rgba(7,45,89,.18);display:grid;place-items:center;font-size:20px;transition:all .45s var(--ease)}
+#v-home .row{transition:background .35s}
+#v-home .row:hover .n{color:var(--ink)}
+#v-home .row:hover .go{background:var(--pink);color:#fff;border-color:var(--pink)}
+#v-home .hchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#v-home .hchips span{font:500 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:7px 9px;border-radius:999px;background:var(--bg)}
+#v-home .hstack{padding:40px 0 120px}
+#v-home .hstack .head{margin-bottom:40px}
+#v-home .sc{position:sticky;border-radius:36px;min-height:min(640px,78vh);display:grid;grid-template-columns:1.05fr 1fr;overflow:hidden;margin-bottom:28px;transform-origin:50% 0;will-change:transform}
+#v-home .sc .tx{padding:clamp(28px,4vw,60px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+#v-home .sc h3{font:500 clamp(30px,3.4vw,54px)/1 var(--disp);letter-spacing:-.04em;margin-top:18px}
+#v-home .sc p{margin-top:18px;max-width:470px;opacity:.8}
+#v-home .sc .hbig{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#v-home .sc .hbig b{font:500 clamp(54px,6.6vw,108px)/.9 var(--disp);letter-spacing:-.05em}
+#v-home .sc .hbig span{max-width:200px;font-size:14px;opacity:.75;line-height:1.35}
+#v-home .sc .ph{position:relative;display:flex;align-items:center;justify-content:center}
+#v-home .sc .ph img{position:absolute;width:clamp(150px,15vw,228px);aspect-ratio:300/396;object-fit:cover;border-radius:18px;box-shadow:0 30px 50px -22px rgba(0,0,0,.55);transition:transform .7s var(--ease)}
+#v-home .sc .ph img:nth-child(1){transform:translateX(calc(-62% * var(--sp,1))) rotate(calc(-9deg * var(--sp,1))) translateY(16px)}
+#v-home .sc .ph img:nth-child(2){z-index:2;transform:translateY(-10px)}
+#v-home .sc .ph img:nth-child(3){transform:translateX(calc(62% * var(--sp,1))) rotate(calc(9deg * var(--sp,1))) translateY(16px)}
+#v-home .sc:hover .ph img:nth-child(1){transform:translateX(-82%) rotate(-12deg) translateY(10px)}
+#v-home .sc:hover .ph img:nth-child(3){transform:translateX(82%) rotate(12deg) translateY(10px)}
+#v-home .sc:hover .ph img:nth-child(2){transform:translateY(-22px) scale(1.04)}
+#v-home .sc.c1{background:var(--ink);color:#fff;top:96px}
+#v-home .sc.c2{background:var(--bg);top:112px}
+#v-home .sc.c3{background:var(--blush);top:128px}
+#v-home .sc.c4{background:var(--sky2);top:144px}
+#v-home .sc .hmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#v-home .sc .hpill{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:8px 11px;border-radius:999px;border:1px solid currentColor;opacity:.75}
+#v-home .sc .btn{align-self:flex-start}
+#v-home .sc.c1 .btn{background:#fff;color:var(--ink)}
+#v-home .sc .ph.two img:nth-child(1){transform:translateX(calc(-36% * var(--sp,1))) rotate(calc(-6deg * var(--sp,1)))}
+#v-home .sc .ph.two img:nth-child(2){z-index:2;transform:translateX(calc(36% * var(--sp,1))) rotate(calc(5deg * var(--sp,1))) translateY(14px)}
+#v-home .sc:hover .ph.two img:nth-child(1){transform:translateX(-46%) rotate(-8deg) translateY(-6px)}
+#v-home .sc:hover .ph.two img:nth-child(2){transform:translateX(46%) rotate(7deg) translateY(4px) scale(1)}
+#v-home .sc .ph::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,46,126,.28),transparent 65%)}
+#v-home .habout{background:var(--bg);padding:140px 0 120px;position:relative;overflow:hidden}
+#v-home .habout .hi{font:600 clamp(80px,15.5vw,270px)/.82 var(--disp);letter-spacing:-.065em;background:linear-gradient(100deg,var(--ink) 20%,#4f3d86 52%,var(--pink) 85%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+#v-home .habout .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,5vw,90px);align-items:center;margin-top:30px}
+#v-home .port{position:relative;aspect-ratio:1/1.06;max-width:520px;width:100%}
+#v-home .port .disc{position:absolute;inset:8% 4% 0;border-radius:50%;background:var(--pink);overflow:hidden}
+#v-home .port .disc::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1.4px,transparent 1.6px);background-size:16px 16px}
+#v-home .port img{position:absolute;bottom:0;left:50%;width:92%;transform:translateX(-50%);will-change:transform}
+#v-home .port .badge{position:absolute;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px -16px rgba(4,32,63,.35);font:500 13px/1.25 var(--body);display:flex;gap:10px;align-items:center;will-change:transform}
+#v-home .port .badge b{font:600 22px/1 var(--disp);letter-spacing:-.03em;color:var(--pinkf)}
+#v-home .port .b1{left:-4%;top:30%}
+#v-home .port .b2{right:-6%;bottom:16%}
+#v-home .bio{font:500 clamp(22px,2.2vw,34px)/1.28 var(--disp);letter-spacing:-.025em}
+#v-home .bio .ch{color:rgba(7,45,89,.16);transition:color .25s}
+#v-home .bio .ch.on{color:var(--ink)}
+#v-home .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
+#v-home .fact{background:#fff;border-radius:20px;padding:20px}
+#v-home .fact b{display:block;font:500 clamp(30px,2.8vw,42px)/1 var(--disp);letter-spacing:-.04em}
+#v-home .fact span{display:block;margin-top:10px;font-size:14px;color:var(--muted);line-height:1.35}
+#v-home .learn{padding:130px 0}
+#v-home .lcard{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(30px,5vw,80px);align-items:center}
+#v-home .offers{margin-top:34px;border-top:1px solid rgba(7,45,89,.12)}
+#v-home .offer{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:24px 0;border-bottom:1px solid rgba(7,45,89,.12)}
+#v-home .offer h3{font:500 26px/1.05 var(--disp);letter-spacing:-.03em;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#v-home .offer h3 small{font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--bg);color:var(--ink)}
+#v-home .offer h3 small.live{background:var(--ink);color:#fff}
+#v-home .offer p{color:var(--muted);font-size:15px;margin-top:8px;max-width:460px}
+#v-home .offer .btn{padding:13px 18px;font-size:14px}
+#v-home .wbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+#v-home .wbtns .btn{margin:0}
+#v-home .card{display:block;cursor:pointer}
+#v-home .card .im{transition:box-shadow .35s}
+#v-home .card:hover .im{box-shadow:0 0 0 3px var(--pink),0 30px 50px -20px rgba(4,32,63,.6)}
+#v-home .card .lbl{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:0;
+  font:600 12px/1 var(--body);padding:8px 11px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 8px 18px -8px rgba(4,32,63,.5);transition:background .3s,color .3s}
+#v-home .card .lbl .m{display:inline-block;max-width:calc(var(--tg,0)*190px);overflow:hidden;opacity:var(--tg,0);font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--pinkf)}
+#v-home .card .lbl .m::before{content:"·";margin:0 6px;color:var(--muted)}
+#v-home .card .lbl .go{display:inline-block;max-width:0;overflow:hidden;transition:max-width .35s var(--ease)}
+#v-home .card:hover .lbl{background:var(--ink);color:#fff}
+#v-home .card:hover .lbl .m{color:var(--sky)}
+#v-home .card:hover .lbl .go{max-width:60px}
+#v-home .learn{padding:40px 0 130px}
+#v-home .cprev{background:#fff;border-radius:28px;box-shadow:0 40px 80px -40px rgba(4,32,63,.45),0 0 0 1px rgba(7,45,89,.06);overflow:hidden}
+#v-home .cp-top{padding:26px 28px 20px;background:linear-gradient(180deg,var(--bg),#fff)}
+#v-home .cp-top .mono{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
+#v-home .cp-top .live{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:live 2s infinite}
+#v-home .cp-top b{display:block;font:500 clamp(22px,2vw,28px)/1.1 var(--disp);letter-spacing:-.03em;margin-top:12px}
+#v-home .cp-top p{color:var(--muted);font-size:14.5px;margin-top:8px}
+#v-home .cp-list{list-style:none;padding:6px 14px}
+#v-home .cp-list li{display:grid;grid-template-columns:38px 1fr 26px;align-items:center;gap:12px;padding:9px 14px;border-radius:14px;transition:background .5s}
+#v-home .cp-list .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--bg);font-size:17px}
+#v-home .cp-list .tt{font:500 15.5px/1.2 var(--body)}
+#v-home .cp-list .tt small{display:block;font:500 10px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+#v-home .cp-list .hst{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(7,45,89,.2);position:relative;transition:all .45s var(--ease)}
+#v-home .cp-list .hst::after{content:"";position:absolute;left:6.5px;top:3px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .4s var(--ease) .1s}
+#v-home .cp-list li.done .hst{background:var(--pink);border-color:var(--pink)}
+#v-home .cp-list li.done .hst::after{transform:rotate(45deg) scale(1)}
+#v-home .cp-list li.now{background:var(--blush)}
+#v-home .cp-list li.now .hst{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,46,126,.15)}
+#v-home .cp-foot{display:flex;align-items:center;gap:16px;padding:16px 28px 24px;border-top:1px solid rgba(7,45,89,.08)}
+#v-home .cp-bar{flex:1;height:6px;border-radius:6px;background:var(--bg);overflow:hidden}
+#v-home .cp-bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:6px;transition:width .6s var(--ease)}
+#v-home .hi .ltr{display:inline-block;transform:translateY(110%);transition:transform 1s var(--ease)}
+#v-home .hi.in .ltr{transform:none}
+#v-home .row{border-top:0!important}
+#v-home .row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(7,45,89,.14);transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) .1s}
+#v-home .row.in::before{transform:scaleX(1)}
+#v-home .card.pop{cursor:default}
+#v-home .card.pop .lbl{background:rgba(255,255,255,.92)}
+#v-home .card.pop:hover .im{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 24px 44px -20px rgba(4,32,63,.55)}
+#v-home .card.pop:hover .lbl{background:rgba(255,255,255,.92);color:var(--ink)}
+#v-home .card.pop:hover .lbl .m{color:var(--pinkf)}
+#v-home .pin{position:absolute;left:50%;top:50%;z-index:3;width:0;height:0;opacity:0;pointer-events:none}
+#v-home .pin::before{content:"";position:absolute;left:-9px;top:-14px;border:9px solid transparent;border-top:12px solid var(--pink);filter:drop-shadow(0 4px 6px rgba(224,21,106,.35))}
+#v-home .cp-prog{flex:1;display:flex;flex-direction:column;gap:8px}
+#v-home .cp-prog small{font-size:12px;color:var(--muted)}
+#v-home .cp-bar{display:block}
+@media (max-width:1000px){#v-home .row{grid-template-columns:90px 1fr 50px;gap:18px}
+#v-home .row>div{grid-column:2/4}
+#v-home .row .go{grid-row:1;grid-column:3;width:46px;height:46px}
+#v-home .sc{grid-template-columns:1fr;min-height:auto}
+#v-home .sc .ph{height:330px;order:-1}
+#v-home .habout .grid,#v-home .lcard{grid-template-columns:1fr}
+#v-home .port{margin:0 auto;max-width:420px}
+}@media (max-width:640px){#v-home .story{height:340vh}
+#v-home .hero{padding-bottom:20vh}
+#v-home .ctas .btn{padding:13px 17px;font-size:14px}
+#v-home .wheelc{padding-bottom:7vh}
+#v-home .cw{font-size:30px;max-width:70vw}
+#v-home .cw.tl{top:12vh}
+#v-home .cw.br{bottom:8vh}
+#v-home .mani{height:460vh}
+#v-home .stk{width:180px;font-size:17px;padding:13px 14px}
+#v-home .head{flex-direction:column;align-items:flex-start;margin-bottom:34px}
+#v-home .read{padding:100px 0 50px}
+#v-home .row{grid-template-columns:62px 1fr 42px;padding:24px 0;gap:14px}
+#v-home .row .n{font-size:56px}
+#v-home .row .go{width:40px;height:40px;font-size:16px}
+#v-home .sc{border-radius:28px}
+#v-home .sc .ph{height:270px}
+#v-home .sc .ph img{width:112px;border-radius:14px}
+#v-home .sc .tx{gap:18px;padding:24px}
+#v-home .sc h3{font-size:26px;margin-top:14px}
+#v-home .sc p{font-size:14.5px;margin-top:10px}
+#v-home .sc .hbig b{font-size:44px}
+#v-home .sc .ph{height:210px}
+#v-home .proc h2{font-size:44px}
+#v-home .proc p{font-size:14.5px;margin-top:14px}
+#v-home .steps{margin-top:16px;max-width:300px;margin-inline:auto}
+#v-home .steps span{font-size:10.5px;padding:8px 10px}
+#v-home .sc.c1{top:76px}
+#v-home .sc.c2{top:88px}
+#v-home .sc.c3{top:100px}
+#v-home .sc.c4{top:112px}
+#v-home .facts{grid-template-columns:1fr}
+#v-home .lph .float{right:10px;width:220px;bottom:-26px}
+#v-home .lph .float2{left:10px}
+#v-home .offer{grid-template-columns:1fr}
+#v-home .offer .btn{justify-self:start}
+#v-home .white{border-radius:32px 32px 0 0}
+#v-home .habout,#v-home .learn{padding:100px 0}
+}#v-home .mscrim{position:fixed;inset:0;z-index:70;background:rgba(4,32,63,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .4s}
+#v-home .more-me{position:fixed;top:10px;right:10px;bottom:10px;z-index:71;width:min(560px,calc(100% - 20px));background:#fff;border-radius:28px;overflow:auto;overscroll-behavior:contain;padding:30px 30px 34px;transform:translateX(calc(100% + 20px));transition:transform .6s var(--ease);box-shadow:0 30px 80px -30px rgba(4,32,63,.6)}
+body.lock{overflow:hidden}
+body.lock .mscrim{opacity:1;pointer-events:auto}
+body.lock .more-me{transform:none}
+#v-home .mm-x{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);font-size:22px;cursor:pointer;color:var(--ink)}
+#v-home .mm-head{display:flex;gap:18px;align-items:center}
+#v-home .mm-av{flex:none;width:92px;height:92px;border-radius:50%;background:var(--pink);overflow:hidden;position:relative}
+#v-home .mm-av::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1.4px,transparent 1.6px);background-size:12px 12px}
+#v-home .mm-av img{position:absolute;bottom:-4%;left:50%;width:98%;transform:translateX(-50%)}
+#v-home .mm-head .mono{font-size:10.5px;color:var(--muted)}
+#v-home .mm-head h3{font:500 34px/1 var(--disp);letter-spacing:-.04em;margin-top:8px}
+#v-home .mm-sub{color:var(--muted);font-size:15px;margin-top:6px}
+#v-home .mm-soc{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+#v-home .mm-soc a{font:600 14px/1 var(--body);padding:11px 15px;border-radius:999px;border:1px solid rgba(7,45,89,.14);transition:background .25s}
+#v-home .mm-soc a:hover{background:var(--bg)}
+#v-home .more-me section{margin-top:32px}
+#v-home .more-me h4{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+#v-home .mm-tl{list-style:none;position:relative}
+#v-home .mm-tl::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1.5px;background:rgba(7,45,89,.12)}
+#v-home .mm-tl li{position:relative;padding:0 0 24px 30px}
+#v-home .mm-tl li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--pink)}
+#v-home .mm-tl li:first-child::before{background:var(--pink)}
+#v-home .mm-tl span{font:500 11px/1 var(--mono);color:var(--pinkf);letter-spacing:.04em}
+#v-home .mm-tl b{display:block;font:500 20px/1.15 var(--disp);letter-spacing:-.02em;margin-top:8px}
+#v-home .mm-tl em{display:block;font-style:normal;color:var(--muted);font-size:14px;margin-top:4px}
+#v-home .mm-tl p{font-size:15px;margin-top:8px;line-height:1.55}
+#v-home .mm-tags{display:flex;flex-wrap:wrap;gap:6px}
+#v-home .mm-tags span{font-size:13.5px;padding:8px 12px;border-radius:999px;background:var(--bg)}
+#v-home .mm-ed{display:grid;gap:10px}
+#v-home .mm-ed p{padding:14px 16px;border-radius:16px;background:var(--bg);font-size:14.5px;color:var(--muted)}
+#v-home .mm-ed b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+#v-home .mm-cta{padding:22px;border-radius:22px;background:var(--blush)}
+#v-home .mm-cta p{margin-bottom:16px}
+@media (max-width:640px){#v-home .more-me{padding:24px 20px 28px;border-radius:24px}
+#v-home .mm-head{flex-direction:column;align-items:flex-start}
+#v-home .mm-av{width:80px;height:80px}
+#v-home .mm-head h3{font-size:30px}
+}/* ===== content pages: one type system ===== */
+:where(.view) :where(*){font-family:inherit}
+pre,code,kbd,samp{font-family:var(--mono)}
+.view h1,.view h2,.view h3,.view h4{font-family:var(--disp);font-weight:500}
+.view .kick{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pinkf);display:flex;align-items:center;gap:10px}
+.view .kick::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pink);flex:none}
+.view .back{font:500 12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-decoration:none;min-height:0;margin-bottom:26px;display:inline-flex}
+.view .back:hover{color:var(--pinkf)}
+/* page intros: guides list, toolkit, about, privacy, not found */
+.view .intro{border:0;padding-block:40px 30px}
+.view .intro h1{font:500 clamp(46px,6.2vw,96px)/.95 var(--disp);letter-spacing:-.045em}
+.view .intro .hl{background:none;color:var(--pinkf);font-family:var(--serif);font-style:italic;font-weight:400;padding:0;letter-spacing:-.02em}
+.view .intro p{color:var(--muted)}
+.view .sec-h{border:0;padding-top:0;margin-top:clamp(44px,6vw,80px)}
+.view .sec-h h2{font:500 clamp(30px,3.4vw,48px)/1 var(--disp);letter-spacing:-.04em}
+.view .sec-h p{color:var(--muted)}
+/* cards */
+.pc,.gc,.tpl,.nextg{border:1px solid rgba(7,45,89,.08);border-radius:22px;background:#fff;box-shadow:0 24px 44px -34px rgba(4,32,63,.45)}
+.pc:hover,.gc:hover,.tpl:hover{border-color:rgba(7,45,89,.08);transform:translateY(-4px);box-shadow:0 30px 50px -30px rgba(4,32,63,.5)}
+.pc{padding:14px;gap:16px}
+.pc img{border-radius:14px}
+.pc h3,.gc h3{font:500 21px/1.15 var(--disp);letter-spacing:-.02em}
+.pc p,.gc p{color:var(--muted)}
+.view .tag,.view .tag.deep{display:inline-flex;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--blush);color:var(--pinkf)}
+.gc{padding:22px}
+.gc.proof{background:var(--ink);border-color:var(--ink)}
+.gc.proof b{font-family:var(--disp);font-weight:500;color:var(--pink)}
+.tpl{overflow:hidden}
+.tplh{border-bottom:1px solid rgba(7,45,89,.08)}
+.tplh h3{font:500 22px/1.1 var(--disp)}
+.tpl pre{background:#04203f;color:#dbf2fc;font-size:13.5px}
+.view .btn.ghost,.view .btn.copy.ghost{background:#fff;color:var(--ink);border:1px solid rgba(7,45,89,.16)}
+#v-home .posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#v-home .allt{padding:30px 0 120px}
+#v-home .allt .head{margin-bottom:34px}
+@media (max-width:1000px){#v-home .posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){#v-home .posts{grid-template-columns:minmax(0,1fr)}}
+/* ===== articles: teardowns and guides ===== */
+.art{max-width:none;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);padding-bottom:40px}
+.art>.col:first-child,.art .gw-head,.art .aip-hero{position:relative;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(-100vmax -100vmax 0 -100vmax);padding-top:30px;padding-bottom:70px;margin-bottom:0}
+.art>.col:first-child{max-width:900px}
+.art .col{max-width:760px}
+.art h1{font:500 clamp(40px,4.9vw,74px)/.98 var(--disp);letter-spacing:-.045em;margin-top:14px}
+.art .dek{font-size:clamp(18px,1.5vw,21px);color:var(--muted);line-height:1.45;margin:22px 0 22px;max-width:680px}
+.art .byline{border:0;padding:0;gap:6px 0;font-size:14px;color:var(--muted)}
+.art .byline span+span::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:rgba(7,45,89,.3);margin:0 12px;vertical-align:middle}
+.art .byline span:first-child{color:var(--ink);font-weight:600}
+.art .nums{border:0;gap:12px;margin-top:-44px;position:relative;z-index:2}
+.art .nums div{background:#fff;border:0;border-radius:22px;padding:20px;box-shadow:0 30px 60px -40px rgba(4,32,63,.5),0 0 0 1px rgba(7,45,89,.06)}
+.art .nums b{font:500 clamp(26px,2.6vw,38px)/1 var(--disp);letter-spacing:-.04em}
+.art .nums span{color:var(--muted);margin-top:10px}
+.art .nums .me{background:var(--ink)}
+.art .nums .me b{color:var(--pink)}
+.art .nums .me span{color:rgba(255,255,255,.7)}
+.art .body{padding-top:30px}
+.art .body>p,.art .body li{font-size:18px;line-height:1.7}
+.art .body h2{font:500 clamp(30px,3.2vw,46px)/1.02 var(--disp);letter-spacing:-.04em;margin:72px 0 18px}
+.art .body h3{font:500 clamp(22px,2vw,28px)/1.1 var(--disp);letter-spacing:-.025em;margin:40px 0 14px}
+.art .aside{background:var(--blush);border:0;border-radius:22px;padding:22px 24px;font:400 italic clamp(19px,1.7vw,23px)/1.35 var(--serif);color:var(--ink);margin:10px 0 30px}
+.art .aside b{display:block;font:500 11px/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--pinkf);margin:0 0 10px}
+.art .tldr{background:var(--bg);border:0;border-radius:22px;padding:22px 24px;font-size:17px}
+.art .tldr>b{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pinkf)}
+.art .pull{border:0;font:400 italic clamp(26px,2.8vw,36px)/1.15 var(--serif);letter-spacing:-.01em;padding:0 0 0 22px;border-left:3px solid var(--pink)}
+.art .note{font-size:13.5px;color:var(--muted)}
+/* marked-up screens */
+.mkimg{border-radius:22px;background:#0b1d33;box-shadow:0 40px 70px -40px rgba(4,32,63,.6)}
+.mk .p{background:var(--pinkf);box-shadow:0 0 0 4px rgba(255,255,255,.85),0 8px 16px -6px rgba(0,0,0,.4);font-family:var(--body);font-weight:600}
+.mkl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
+.mkl li{display:block;background:#fff;border:1px solid rgba(7,45,89,.1);border-radius:20px;padding:18px;font-size:15.5px;position:relative}
+.mkl li::before{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pinkf);color:#fff;font:600 13px/1 var(--body);margin-bottom:12px}
+.mkl b{display:block;font:500 18px/1.2 var(--disp);letter-spacing:-.015em}
+.mkl span{display:block;margin-top:6px;color:var(--muted)}
+.mkl em{display:inline-flex;margin-top:12px;font:500 10.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;border-radius:999px;white-space:normal}
+.mkl em.ok{background:#e8f7ec;color:#137a35}
+.mkl em.no{background:var(--blush);color:var(--pinkf)}
+/* leaks, tables, lenses */
+.art ol.leaks{list-style:none;padding:0;margin:20px 0;display:grid;gap:12px;counter-reset:lk}
+.art ol.leaks>li{counter-increment:lk;background:var(--bg);border-radius:22px;padding:22px 24px;font-size:17px;line-height:1.6}
+.art ol.leaks>li::before{content:"Leak " counter(lk);display:block;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pinkf);margin-bottom:10px}
+.art ol.leaks>li>b:first-child{display:block;font:500 22px/1.15 var(--disp);letter-spacing:-.02em;margin-bottom:6px}
+.art .hyp{display:block;background:none;border-radius:0;border-left:2px solid var(--pink);padding:0 0 0 12px;margin-top:12px;font:500 14.5px/1.5 var(--body);color:var(--ink)}
+.art .scroll{border:1px solid rgba(7,45,89,.12);border-radius:20px}
+.art table{font-size:15.5px}
+.art th,.art td{border-bottom:1px solid rgba(7,45,89,.08);padding:14px 16px}
+.art tr:last-child th,.art tr:last-child td{border-bottom:0}
+.art thead th,.art th[scope=row]{font:500 11px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.art thead th{background:var(--bg)}
+.lens3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.art .lens{border:0;border-radius:22px;background:var(--bg);padding:22px;margin:12px 0}
+.lens3 .lens{margin:0}
+.lens3 .lens:nth-child(2){background:var(--blush)}.lens3 .lens:nth-child(3){background:var(--sky2)}
+.art .lens b{display:block;font:500 21px/1.1 var(--disp);letter-spacing:-.02em}
+.art .lens p{font-size:15.5px;color:var(--muted);margin-top:10px}
+.art .share{background:none;border-radius:0;border-top:1px solid rgba(7,45,89,.12);border-bottom:1px solid rgba(7,45,89,.12);padding:22px 0;justify-content:space-between;align-items:center;margin-top:50px}
+.art .share b{font:400 italic clamp(22px,2vw,28px)/1.15 var(--serif);font-weight:400}
+.art .srcs{font-size:13.5px;color:var(--muted)}
+.art .nextg{display:block;background:var(--ink);color:rgba(255,255,255,.7);border-color:var(--ink);padding:28px;margin-top:20px;font:500 11px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;transition:transform .5s var(--ease)}
+.art .nextg:hover{transform:translateY(-4px)}
+.art .nextg a,.art .nextg b{display:block;margin-top:12px;font:500 clamp(22px,2.2vw,30px)/1.1 var(--disp);letter-spacing:-.03em;text-transform:none;color:#fff;text-decoration:none}
+.art .nextg span{color:rgba(255,255,255,.6);font-family:var(--mono);font-weight:500}
+.nudge{margin:40px 0 0;border-radius:28px;background:linear-gradient(140deg,var(--bg),#fff 60%,var(--blush));padding:30px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;box-shadow:0 0 0 1px rgba(7,45,89,.06)}
+.nudge .mono{color:var(--muted)}
+.nudge h3{font:500 clamp(24px,2.4vw,32px)/1.05 var(--disp);letter-spacing:-.035em;margin:10px 0 0}
+.nudge h3 em{font:400 italic 1.05em var(--serif);color:var(--pinkf)}
+.nudge p{color:var(--muted);margin:10px 0 0;font-size:16px;max-width:440px}
+.nudge .btn{text-decoration:none}
+/* contents rail on wide screens */
+.trail{position:fixed;left:max(24px,calc(50vw - 640px));top:150px;width:190px;z-index:5;opacity:0;pointer-events:none;transition:opacity .4s}
+.trail.on{opacity:1;pointer-events:auto}
+.trail .mono{font-size:10.5px;color:var(--muted)}
+.trail ol{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.trail ol::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1.5px;background:rgba(7,45,89,.12)}
+.trail .tb{position:absolute;left:5px;top:8px;width:1.5px;background:var(--pink);height:0;max-height:calc(100% - 16px)}
+.trail a{display:flex;gap:12px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.3;color:var(--muted);text-decoration:none}
+.trail a i{flex:none;width:12px;height:12px;margin-top:2px;border-radius:50%;background:#fff;border:1.5px solid rgba(7,45,89,.25);position:relative;z-index:1}
+.trail li.on a{color:var(--ink);font-weight:600}
+.trail li.on a i,.trail li.past a i{background:var(--pink);border-color:var(--pink)}
+@media (max-width:1279px){.trail{display:none}}
+/* guides */
+.gw-toc{border-left:1.5px solid rgba(7,45,89,.12)}
+.gw-toc a.on{color:var(--ink)}
+.gw-toc i{background:var(--bg);color:var(--ink)}
+.gw-toc a.on i{background:var(--pinkf);color:#fff}
+.phase{border-top:0;padding-top:10px}
+.ph-head h2{font:500 clamp(28px,2.8vw,40px)/1.05 var(--disp);letter-spacing:-.035em}
+.gw-story,.gw-tl a{background:#fff;border-color:rgba(7,45,89,.1);border-radius:22px}
+/* about page */
+.view .job{border-top:1px solid rgba(7,45,89,.1)}
+.view .job h3{font:500 24px/1.1 var(--disp)}
+.view .job time{font:500 12px/1.5 var(--mono);color:var(--pinkf)}
+.view .contact{border-radius:30px;background:var(--ink)}
+.view .contact h2{font:500 clamp(30px,3.4vw,46px)/1 var(--disp);letter-spacing:-.035em}
+.view .contact .btn{background:var(--pink);color:#fff}
+.view .intro .figs div{border-top:0;background:#fff;border-radius:20px;padding:18px}
+.view .intro .figs b{font:500 clamp(24px,2.4vw,34px)/1.05 var(--disp);letter-spacing:-.03em}
+@media (max-width:760px){
+  .art>.col:first-child,.art .gw-head,.art .aip-hero{padding-bottom:56px}
+  .art .nums{margin-top:-34px;gap:8px}
+  .art .nums div{padding:16px;border-radius:18px}
+  .lens3{grid-template-columns:minmax(0,1fr)}
+  .nudge{grid-template-columns:minmax(0,1fr);padding:22px}
+  .art .share{flex-direction:column;align-items:flex-start}
+  .wide.mk .mkl{padding-inline:max(4vw,16px)}
+}
+/* AI PM path: hero sits flat on Seal Blue like the course mockup */
+.art .aip-hero{border:0;border-radius:0}
+.art .aip-hero::before{display:none}
+.art .aip-hero h1{font:500 clamp(40px,5.4vw,76px)/.98 var(--disp);letter-spacing:-.045em}
+.aip-chips span{background:#fff;border:0;font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:8px 12px}
+/* drawer open state needs the same #v-home weight as its closed state */
+body.lock #v-home .more-me{transform:none}
+body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
+
 </style>
 </head>
 <body>
 <button class="skiplink" type="button">Skip to content</button>
-<header class="mast"><div class="wrap">
-  <a class="brand" href="#home">The Metric Lens<span>.</span> <small>by Mayank Tripathi</small></a>
-  <nav class="nav"><a href="#teardowns">Teardowns</a><a href="#break-into-pm">Break into PM</a><a class="opt" href="#toolkit-all">Toolkit</a><a href="#about">About</a><a class="sub" href="#subscribe">Subscribe</a></nav>
-</div></header>
+<!-- RD-NAV -->
+<header class="tnav" id="nav">
+  <a class="logo" href="#home" aria-label="The Metric Lens, home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a>
+  <nav class="links" id="links" aria-label="Main"><span class="npill" id="npill" aria-hidden="true"></span>
+    <a href="#teardowns">Teardowns</a><a href="#break-into-pm">Guides</a><a href="#guide-ai-pm">Learn</a><a href="#toolkit-all">Toolkit</a><a href="#about">About</a><a class="m-only" href="#subscribe">Subscribe</a>
+  </nav>
+  <div class="nav-r"><a class="nav-sub rl" href="#subscribe"><span data-t="Subscribe">Subscribe</span></a><a class="nav-cta rl" href="#guide-ai-pm"><i></i><span data-t="Start learning">Start learning</span></a><button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div>
+</header>
+<!-- /RD-NAV -->
 
 <main>
 <!-- HOME -->
-<section class="view" id="v-home"><div class="wrap">
-  <div class="intro">
-    <div>
-      <h1>Every screen is built to move <span class="hl">one number</span>. Learn to find it.</h1>
+<section class="view" id="v-home">
+<!-- RD-HOME -->
+<section class="story" id="story">
+  <div class="stage" id="stage">
+    <div class="cards" id="cards"></div>
+    <div class="pin" id="pin"></div>
+
+    <div class="layer hero" id="hero">
+      <p class="eyebrow">Every screen is built to move</p>
+      <h1 class="sr">Every screen is built to move one number. Learn to find it.</h1>
+      <canvas id="dots" aria-hidden="true"></canvas>
+      <p class="lede"><b>Learn to find it.</b> I pick apps you use every day, find the number each screen is built to move, show where it leaks, and say what I'd ship to fix it.</p>
+      <div class="ctas on">
+        <a class="btn btn-ink" href="#start">Read the teardowns <span class="ar">→</span></a>
+        <a class="btn btn-ghost" href="#learn">Start the AI PM path</a>
+      </div>
     </div>
-    <div>
-      <p>Teardowns of apps you open every day: the number each screen pushes, where it leaks, and the fix I'd ship. Plus guides for breaking into product, and free PM templates.</p>
-      <ul class="gets"><li><b>Teardowns</b> with real screens, every two weeks</li><li><b>Break into PM</b> guides for interviews and resumes</li><li><b>Toolkit</b> templates you can copy in one click</li></ul>
-      <div class="herocta"><a class="btn" href="#subscribe">Get the next teardown</a><a class="btn ghost" href="#wrapped">Read the latest</a></div>
+    <div class="hint mono" id="hint">Scroll<span></span></div>
+
+    <div class="layer proc" id="proc">
+      <p class="mono dot">How a teardown works</p>
+      <h2>From screen<br>to <em>number</em></h2>
+      <p>Every teardown picks the one number a screen is built to move, finds where it leaks, and ships one fix. Real screens, public filings, my maths shown.</p>
+      <div class="steps"><span><b>01</b>The screen</span><span><b>02</b>The number</span><span><b>03</b>The leak</span><span><b>04</b>The fix</span></div>
+    </div>
+
+    <div class="layer wheelc" id="wheelc">
+      <p class="mono dot">Deep dives</p>
+      <div id="wbox">
+        <h3 class="wt" id="wt"></h3>
+        <div class="wn"><b id="wnum"></b><span id="wlab"></span></div>
+      </div>
+      <div class="wbtns on"><a class="btn btn-ink" id="wgo" href="#">Read this teardown <span class="ar">→</span></a><a class="btn btn-ghost" href="#teardowns">All teardowns</a></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ CHAPTER 3: read ============ -->
+<div class="white">
+<section class="read hwrap" id="start">
+  <div class="head rv">
+    <h2>Start <em>reading</em></h2>
+    <p>Everything here is open. Pick a teardown, a guide for your next interview, or the AI PM path.</p>
+  </div>
+  <div class="rows" id="rows">
+    <a class="row rv" href="#teardowns">
+      <span class="n">01</span><h3>Teardowns</h3>
+      <div><p>Apps you open every day. The number each screen pushes, where it leaks, and the fix I'd ship.</p><div class="hchips"><span>Quick commerce</span><span>Payments</span><span>AI</span><span>Pricing</span></div></div>
+      <span class="go">→</span>
+    </a>
+    <a class="row rv" href="#break-into-pm">
+      <span class="n">02</span><h3>Break into PM</h3>
+      <div><p>Step-by-step guides for interviews, resumes and switching into product, from my own switch from BD.</p><div class="hchips"><span>90-day plan</span><span>Resume</span><span>Metrics and RCA</span></div></div>
+      <span class="go">→</span>
+    </a>
+    <a class="row rv" href="#guide-ai-pm">
+      <span class="n">03</span><h3>The AI PM path</h3>
+      <div><p>How models work, how they fail, evals, AI metrics and pricing. Short lessons, real exercises, no code.</p><div class="hchips"><span>Evals</span><span>AI metrics</span><span>Cost</span></div></div>
+      <span class="go">→</span>
+    </a>
+    <a class="row rv" href="#toolkit-all">
+      <span class="n">04</span><h3>Toolkit</h3>
+      <div><p>The templates I actually use for teardowns, PRDs, experiments and pricing. Copy one in a click, no email gate.</p><div class="hchips"><span>Teardown template</span><span>PRD</span><span>Experiments</span></div></div>
+      <span class="go">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 6: learn with me ============ -->
+<section class="learn" id="learn">
+  <div class="hwrap lcard">
+    <div class="cprev rv" id="cprev">
+      <div class="cp-top">
+        <span class="mono"><i class="live"></i>AI PM path · open now</span>
+        <b>AI product management, from zero to interview-ready</b>
+        <p>The job is still "pick the problem, pick the metric". The new part is that the product is probabilistic.</p>
+      </div>
+      <ol class="cp-list" id="cplist"><li><span class="ic">🧭</span><span class="tt"><small>Phase 0</small>Start here</span><span class="hst"></span></li><li><span class="ic">⚙️</span><span class="tt"><small>Phase 1</small>How AI works, without code</span><span class="hst"></span></li><li><span class="ic">⚠️</span><span class="tt"><small>Phase 2</small>How models fail</span><span class="hst"></span></li><li><span class="ic">✅</span><span class="tt"><small>Phase 3</small>Evals, the spec for AI</span><span class="hst"></span></li><li><span class="ic">📊</span><span class="tt"><small>Phase 4</small>Metrics for AI products</span><span class="hst"></span></li><li><span class="ic">💰</span><span class="tt"><small>Phase 5</small>Cost, pricing and build choices</span><span class="hst"></span></li><li><span class="ic">🎨</span><span class="tt"><small>Phase 6</small>Designing AI products</span><span class="hst"></span></li><li><span class="ic">🚀</span><span class="tt"><small>Phase 7</small>Shipping and running it</span><span class="hst"></span></li><li><span class="ic">🎯</span><span class="tt"><small>Phase 8</small>Getting the job</span><span class="hst"></span></li></ol>
+      <div class="cp-foot"><div class="cp-prog"><span class="cp-bar"><i id="cpbar"></i></span><small>Your progress is saved on this device</small></div><a class="btn btn-ink" href="#guide-ai-pm">Start the course <span class="ar">→</span></a></div>
+    </div>
+    <div class="rv">
+      <p class="mono dot">Learn with me</p>
+      <h2 class="h2" style="margin-top:18px">Want to go <em>deeper?</em></h2>
+      <p style="color:var(--muted);margin-top:18px;max-width:470px">The teardowns show the thinking. If you want to build it into your own work, these are the ways to learn it with me.</p>
+      <div class="offers">
+        <div class="offer"><div><h3>The AI PM path <small class="live">Open now</small></h3><p>Self-paced lessons from how models work to evals, metrics and pricing, with a portfolio piece at the end.</p></div><a class="btn btn-ink" href="#guide-ai-pm">Start <span class="ar">→</span></a></div>
+        <div class="offer"><div><h3>1:1 sessions <small>Opening soon</small></h3><p>Mock interviews, portfolio reviews and teardown feedback, one person at a time.</p></div><a class="btn btn-ghost" href="#subscribe">Join the list</a></div>
+        <div class="offer"><div><h3>Self-paced courses <small>In the works</small></h3><p>Deeper courses on metrics and AI product work, built from the teardowns.</p></div><a class="btn btn-ghost" href="#subscribe">Get notified</a></div>
+      </div>
     </div>
   </div>
+</section>
 
-  <a class="lead" href="#wrapped">
-    <div class="leadpic"><img src="shots/w26-mine.jpg" alt="Four screens from my own Wrapped 2026" width="1240" height="698"><span>From my own Wrapped, 3 min 50 s</span></div>
-    <div>
-      <p class="kick">Metric Lens · 7 min read</p>
-      <h2>Wrapped 2026: built to move one number, and leaking it in three places</h2>
-      <p>Shares per engaged user went from 2.5 to 2.8. Every new story is built for it. Here are the screens that push it, the three places it leaks, and the one fix I'd ship.</p>
-      <span class="meta">Mayank Tripathi · numbers from Wrapped 2026 launch week</span>
+<!-- ============ CHAPTER 4: stacking teardowns ============ -->
+<section class="hstack hwrap" id="deep">
+  <div class="head rv">
+    <h2>Latest <em>deep dives</em></h2>
+    <p>Real screens, public numbers, and one fix per teardown.</p>
+  </div>
+  <article class="sc c1">
+    <div class="tx">
+      <div><div class="hmeta"><span class="hpill">Deep dive · Growth loops</span><span class="hpill">7 min read</span></div>
+      <h3>Wrapped 2026: built to move one number, and leaking it in three places</h3>
+      <p>Every new story is built for sharing. Here are the screens that push it, the three places it leaks, and the one fix I'd ship.</p></div>
+      <div class="hbig"><b>2.5 → 2.8</b><span>shares per engaged user, 2025 to 2026 (my calc)</span></div>
+      <a class="btn" href="#wrapped">Read the teardown <span class="ar">→</span></a>
     </div>
-  </a>
+    <div class="ph"><img src="shots/cards/spotify-lyrics.jpg" alt="" loading="lazy"><img src="shots/cards/w26-top5.jpg" alt="Wrapped 2026 top artists screen" loading="lazy"><img src="shots/cards/spotify-home.jpg" alt="" loading="lazy"></div>
+  </article>
+  <article class="sc c2">
+    <div class="tx">
+      <div><div class="hmeta"><span class="hpill">Deep dive · Quick commerce</span><span class="hpill">8 min read</span></div>
+      <h3>Blinkit is built to move orders per store, and it refuses to pull the easiest lever</h3>
+      <p>Every screen pushes one thing: more orders through each dark store, every day. And there's one move it says no to.</p></div>
+      <div class="hbig"><b>₹8.3 lakh</b><span>sales per store, per day (my calc from Q2 FY27)</span></div>
+      <a class="btn btn-ink" href="#blinkit">Read the teardown <span class="ar">→</span></a>
+    </div>
+    <div class="ph"><img src="shots/cards/instamart.jpg" alt="" loading="lazy"><img src="shots/cards/blinkit-free.jpg" alt="Blinkit app screen" loading="lazy"><img src="shots/cards/blinkit-fruit.jpg" alt="" loading="lazy"></div>
+  </article>
+  <article class="sc c3">
+    <div class="tx">
+      <div><div class="hmeta"><span class="hpill">Deep dive · Payments</span><span class="hpill">Revenue per user</span></div>
+      <h3>PhonePe's most valuable screen is the balance check, not the payment</h3>
+      <p>UPI payments are free. The money is made in the seconds after you check your balance or finish a payment.</p></div>
+      <div class="hbig"><b>21% vs 11.5%</b><span>UPI volume growth vs PhonePe revenue growth</span></div>
+      <a class="btn btn-ink" href="#phonepe">Read the teardown <span class="ar">→</span></a>
+    </div>
+    <div class="ph two"><img src="shots/cards/phonepe-scan.jpg" alt="PhonePe scan and pay screen" loading="lazy"><img src="shots/cards/phonepe-balance.jpg" alt="PhonePe balance check screen" loading="lazy"></div>
+  </article>
+  <article class="sc c4">
+    <div class="tx">
+      <div><div class="hmeta"><span class="hpill">Deep dive · AI</span><span class="hpill">Weekly active users</span></div>
+      <h3>ChatGPT in India: buying weekly users now, and asking ads to pay for them</h3>
+      <p>A sub-$5 plan, a free year and now ads tell you exactly which number OpenAI is moving here.</p></div>
+      <div class="hbig"><b>#1</b><span>India's rank among ChatGPT markets by weekly users</span></div>
+      <a class="btn btn-ink" href="#chatgpt">Read the teardown <span class="ar">→</span></a>
+    </div>
+    <div class="ph two"><img src="shots/cards/chatgpt-ideas.jpg" alt="ChatGPT app screen" loading="lazy"><img src="shots/cards/chatgpt-voice.jpg" alt="ChatGPT voice mode screen" loading="lazy"></div>
+  </article>
+</section>
 
-  <div class="sec-h" id="teardowns"><h2>More teardowns</h2><p>9 deep dives · a new one every two weeks</p></div>
+<section class="allt hwrap" id="teardowns">
+  <div class="head rv"><h2>Every <em>teardown</em></h2><p>Newest first. Each one has real screens, public numbers and one fix.</p></div>
   <div class="posts">
     <a class="pc" href="#zomato-fees"><img src="shots/zomato-home.jpg" alt="" width="278" height="600" loading="lazy"><div><span class="tag deep">Deep dive · Pricing</span><h3>The ₹2 fee that became ₹17.58</h3><p>How Zomato and Swiggy made India pay for the app, and a version I'd ship instead.</p></div></a>
     <a class="pc" href="#blinkit"><img src="shots/blinkit-1.jpg" alt="" width="752" height="455" loading="lazy" style="object-position:0 0"><div><span class="tag deep">Deep dive · Quick commerce</span><h3>Blinkit is built to move orders per store, and it refuses to pull the easiest lever</h3><p>Every screen pushes one thing: more orders through each dark store, every day.</p></div></a>
@@ -1007,48 +1677,64 @@ table th[scope=row]{text-align:left;font-weight:700}
     <a class="pc" href="#linkedin"><img src="shots/linkedin-job.jpg" alt="" width="337" height="600" loading="lazy"><div><span class="tag deep">Deep dive · AI and marketplaces</span><h3>LinkedIn: &quot;49 applicants&quot; is the wrong number</h3><p>I&#x27;m job hunting, so this one is personal. The job card leads with how crowded the job is, when what I need to know is whether I fit.</p></div></a>
     <a class="pc" href="#notion"><img src="shots/notion-pricing.jpg" alt="" width="750" height="390" loading="lazy" style="object-position:55% 0"><div><span class="tag deep">Deep dive · AI pricing</span><h3>Notion priced AI three ways in a year. Credits are honest, but nobody can picture one</h3><p>From a $10 add-on, to bundling, to credits. Each change is a bet on the same unknown: what an AI action costs.</p></div></a>
   </div>
+</section>
 
-  <div class="sec-h" id="break"><h2>Break into PM</h2><p><a href="#break-into-pm">All 13 guides →</a></p></div>
-  <div class="gcards">
-    <a class="gc" href="#guide-roadmap"><span class="tag">Start here</span><h3>The 90-day plan to your first PM interview</h3><p>Week by week, with the exact messages, a tracker and the referral maths.</p></a>
-    <a class="gc" href="#guide-improve"><span class="tag">Interviews</span><h3>"How would you improve X?" Answer it like a teardown</h3><p>Metric, screen, leak, fix, test. The five moves that turn a wishlist into a product answer.</p></a>
-    <a class="gc" href="#guide-questions"><span class="tag">Interviews</span><h3>60 PM interview questions, sorted by round</h3><p>What each round is really testing, and the questions Indian product companies keep asking.</p></a>
-    <a class="gc" href="#guide-metrics-rca"><span class="tag">Interviews</span><h3>Metrics and root cause, worked through</h3><p>"Orders fell 12% yesterday." The order I'd check things in, out loud.</p></a>
-    <a class="gc" href="#guide-resume"><span class="tag">Resume</span><h3>PM resume bullets that get shortlisted</h3><p>One verb, one number, one "how". Before and after, using my own resume.</p></a>
-    <div class="gc proof"><b><i class="cnt" data-count="4">4</i> of 17</b><p>paid mentees I've coached have landed PM roles. Rated 4.9/5 by mentees. These guides are what I tell them.</p></div>
-  </div>
 
-  <div class="sec-h" id="toolkit"><h2>Toolkit</h2><p><a href="#toolkit-all">All 12 templates →</a></p></div>
-  <div class="gcards">
-    <a class="gc" href="#toolkit-all"><span class="tag">Analyse</span><h3>The Metric Lens teardown template</h3><p>The structure behind every teardown here. Pick an app, fill it in, post it.</p></a>
-    <a class="gc" href="#toolkit-all"><span class="tag">Decide</span><h3>RICE sheet with a live calculator</h3><p>Score a backlog in ten minutes and watch it re-sort as you type.</p></a>
-    <a class="gc" href="#toolkit-all"><span class="tag">Build</span><h3>One-page PRD</h3><p>If it doesn't fit on one page, the problem isn't clear yet.</p></a>
-    <a class="gc" href="#toolkit-all"><span class="tag">Build</span><h3>Experiment brief</h3><p>Write it before the A/B test: hypothesis, guardrail, sample size, ship rule.</p></a>
-    <a class="gc" href="#toolkit-all"><span class="tag">Decide</span><h3>Pricing and packaging worksheet</h3><p>Value metric, fences and the upgrade path, the way I do B2B tiers.</p></a>
-    <a class="gc" href="#toolkit-all"><span class="tag">Interview</span><h3>STAR story bank</h3><p>Prepare 8 stories once. They cover most behavioural rounds.</p></a>
-  </div>
+</div>
 
-  <div class="news" id="subscribe">
-    <div><h2>Get the next teardown first</h2><p>A new teardown about every two weeks, plus a PM career guide each month. It comes by email through Substack. Free, and you can leave any time.</p></div>
-    <div>
-      <form class="subform" action="https://themetriclens.substack.com/api/v1/free?nojs=true" method="post" target="_blank">
-        <input type="hidden" name="source" value="embed">
-        <input type="hidden" name="first_url" value="https://themetriclens.com/">
-        <input type="hidden" name="current_url" value="https://themetriclens.com/">
-        <label class="vh" for="sub-email">Email</label>
-        <input id="sub-email" data-clarity-mask="true" type="email" name="email" required placeholder="you@email.com" autocomplete="email">
-        <button class="btn" type="submit">Subscribe</button>
-      </form>
-      <p class="subnote">Opens Substack in a new tab to confirm. Or <a href="https://www.linkedin.com/in/mayankt141">follow on LinkedIn</a>.</p>
+<!-- ============ CHAPTER 5: about ============ -->
+<section class="habout" id="me">
+  <div class="hwrap">
+    <p class="mono dot rv">About me</p>
+    <h2 class="hi rv">Hi, I'm Mayank.</h2>
+    <div class="grid">
+      <div class="port" id="port">
+        <div class="disc" id="disc"></div>
+        <img src="shots/me.webp" alt="Mayank Tripathi" id="meimg">
+        <div class="badge b1" id="b1"><b>7x</b>ARR on a B2B<br>analytics product</div>
+        <div class="badge b2" id="b2"><b>0 → 1</b>Founding PM<br>on a SaaS</div>
+      </div>
+      <div>
+        <p class="bio" id="bio">I'm a product manager who builds analytics products. I've shipped dashboards customers pay for, priced and packaged B2B products, and was a founding PM on a SaaS that went from zero to paying customers. I write The Metric Lens because the best way to show how I think is to do it in public, on products everyone already knows.</p>
+        <div class="facts rv">
+          <div class="fact"><b>Analytics</b><span>I build data and analytics products</span></div>
+          <div class="fact"><b>BD → PM</b><span>Made the switch into product myself</span></div>
+          <div class="fact"><b>In public</b><span>Every teardown shows its working</span></div>
+        </div>
+        <button class="btn btn-ink" style="margin-top:28px;border:0;cursor:pointer" data-more>More about me <span class="ar">→</span></button>
+      </div>
     </div>
   </div>
+</section>
 
-  <div class="author">
-    <div class="av">MT</div>
-    <div><p class="kick">About the author</p><h3>Mayank Tripathi</h3><p>Product Manager for analytics at HighWire (MPS Limited). I grew a B2B analytics product 7x in ARR, was a founding PM at AiSensy, and mentor aspiring PMs. Open to PM and Senior PM roles.</p><a href="#about">Full career and contact →</a></div>
+
+<div class="mscrim" id="mscrim"></div>
+<aside class="more-me" id="more" data-own-scroll aria-label="More about Mayank" aria-hidden="true">
+  <button class="mm-x" data-moreclose aria-label="Close">×</button>
+  <div class="mm-head">
+    <div class="mm-av"><img src="shots/me.webp" alt="Mayank Tripathi"></div>
+    <div><p class="mono">About the author</p><h3>Mayank Tripathi</h3><p class="mm-sub">Product manager · Noida, India</p></div>
   </div>
-  <footer>The Metric Lens · by Mayank Tripathi · <a href="#privacy">Privacy</a> · App screenshots come from official Google Play listings, company websites and press pages, used here for commentary. They belong to their owners.</footer>
-</div></section>
+  <div class="mm-soc"><a href="https://www.linkedin.com/in/mayankt141" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://themetriclens.substack.com" target="_blank" rel="noopener">Substack ↗</a><a href="mailto:mayank141.pm@gmail.com">Email</a></div>
+  <section><h4>Career</h4>
+    <ol class="mm-tl">
+      <li><span>Jul 2023 – now</span><b>Product Manager, Analytics</b><em>MPS Limited (HighWire Press) · Noida</em><p>Launched Vizor 360, bringing five analytics products under one login after the MPS–HighWire acquisition, and designed its pricing and packaging. Grew Insight Vizor ARR from $55K to $400K in a year. Led the proof of concept for Trend Vizor, an LLM and BERT-based trend detection tool, cutting trend research from weeks to hours.</p></li>
+      <li><span>Dec 2021 – Mar 2023</span><b>Associate Product Manager</b><em>NEOTAS · New Delhi</em><p>Worked on ORCA, a risk analytics platform for KYC and compliance. Cut enterprise onboarding time by about 30% by turning user research and competitive analysis into prioritised epics.</p></li>
+      <li><span>Sep 2020 – Nov 2021</span><b>Product Manager</b><em>TRINY (AiSensy) · Noida</em><p>Founding product team for a WhatsApp Business API SaaS, from zero to a paying product. Owned monetisation, lifting paid conversion by about 20%, and lifted activation by about 25% after user interviews.</p></li>
+      <li><span>Sep 2018 – Sep 2020</span><b>Business Development Manager</b><em>TRINY · Noida</em><p>Closed 70+ enterprise clients in 8 months, then moved into product.</p></li>
+    </ol>
+  </section>
+  <section><h4>Skills</h4>
+    <div class="mm-tags"><span>Product strategy</span><span>Pricing and packaging</span><span>Monetisation</span><span>PRDs</span><span>User research</span><span>Go-to-market</span><span>SQL</span><span>Python</span><span>LLMs and NLP</span><span>Model evaluation</span><span>A/B testing</span><span>Power BI</span><span>Tableau</span></div>
+  </section>
+  <section><h4>Education</h4>
+    <div class="mm-ed"><p><b>Duke University</b>PG Diploma in Product Management, 2022</p><p><b>College of Engineering Roorkee</b>B.Tech, Mechanical, 2018</p></div>
+  </section>
+  <section class="mm-cta"><h4>Work with me</h4><p>Want a teardown of your product, or a PM on your team? Message me on LinkedIn.</p><a class="btn btn-ink" href="https://www.linkedin.com/in/mayankt141" target="_blank" rel="noopener">Message me <span class="ar">→</span></a></section>
+</aside>
+
+<!-- /RD-HOME -->
+</section>
 
 <!-- WRAPPED DEEP DIVE -->
 <article class="view art" id="v-wrapped" hidden>
@@ -1165,10 +1851,10 @@ table th[scope=row]{text-align:left;font-weight:700}
 <section class="view" id="v-about" hidden><div class="wrap">
   <div class="intro about-intro">
     <div><p class="kick">About the author</p><h1>Mayank Tripathi</h1></div>
-    <div><p>I'm a Product Manager for analytics at HighWire (MPS Limited) in Noida. I build dashboards that publishers pay for, I've priced and packaged B2B products, and I was a founding PM on a WhatsApp SaaS that went from zero to paying customers.</p><p style="margin-top:10px">I write The Metric Lens because the best way to show how I think is to do it in public, on products everyone already knows.</p></div>
-    <div class="figs"><div><b><i class="cnt" data-count="7">7</i>x ARR</b><span>Grew a B2B analytics product I own, $55K to $400K</span></div><div><b>0 → 1</b><span>Founding PM, AiSensy</span></div><div><b><i class="cnt" data-count="4">4</i> of 17</b><span>Paid mentees now in PM roles</span></div><div><b><i class="cnt" data-count="8">8</i> yrs</b><span>B2B SaaS, data, AI</span></div></div>
+    <div><p>I'm a product manager who builds analytics products. I've priced and packaged B2B products, and I was a founding PM on a SaaS that went from zero to paying customers.</p><p style="margin-top:10px">I write The Metric Lens because the best way to show how I think is to do it in public, on products everyone already knows.</p></div>
+    <div class="figs"><div><b><i class="cnt" data-count="7">7</i>x ARR</b><span>Grew a B2B analytics product I own, $55K to $400K</span></div><div><b>0 → 1</b><span>Founding PM on a SaaS</span></div></div>
   </div>
-  <div class="sec-h" id="career-sec"><h2>Career</h2><p>8 years in SaaS, 6 in product</p></div>
+  <div class="sec-h" id="career-sec"><h2>Career</h2></div>
   <div class="career">
     <div class="job"><time>Jul 2023 – now</time><div>
       <h3>Product Manager, Analytics</h3><p class="co">MPS Limited (HighWire Press) · Noida</p>
@@ -1190,7 +1876,7 @@ table th[scope=row]{text-align:left;font-weight:700}
       <ul><li>Closed 70+ enterprise clients in 8 months.</li></ul></div></div>
     <div class="job"><time>Aug 2026 – now</time><div>
       <h3>PM mentor</h3><p class="co">Independent · 4.9/5 mentee rating</p>
-      <ul><li>4 of 17 paid mentees have landed PM roles. 15 of 62 trial sessions (24%) became paid plans.</li></ul></div></div>
+      <ul><li>1:1 sessions for people moving into product: picking a path, resumes, case prep and mock interviews.</li></ul></div></div>
   </div>
 
   <div class="sec-h"><h2>Skills and education</h2></div>
@@ -1203,32 +1889,30 @@ table th[scope=row]{text-align:left;font-weight:700}
     <div><h2>Want a teardown of your product, or a PM on your team?</h2><p style="margin-top:12px;opacity:.8">I'm looking for Product Manager and Senior PM roles in B2B SaaS, data or AI, in Delhi NCR, Bengaluru, Mumbai, Pune or remote.</p><a class="btn" href="https://www.linkedin.com/in/mayankt141">Message me on LinkedIn</a></div>
     <dl><dt>Email</dt><dd><a href="mailto:mayank141.pm@gmail.com">mayank141.pm@gmail.com</a></dd><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/mayankt141">linkedin.com/in/mayankt141</a></dd><dt>Based in</dt><dd>Noida, India</dd></dl>
   </div>
-  <footer>The Metric Lens · by Mayank Tripathi · <a href="#privacy">Privacy</a></footer>
 </div></section>
 
 <!-- BREAK INTO PM -->
 <section class="view" id="v-break-into-pm" hidden><div class="wrap">
   <div class="intro">
-    <div><p class="kick">Break into PM</p><h1>13 guides for getting into product, and getting ahead</h1></div>
-    <div><p>Structured, step-by-step guides with templates you can copy, from my own switch from BD into product and from coaching 17 paid mentees, 4 of whom now work as PMs. Start with the 90-day plan if you're new.</p>
+    <div><p class="kick">Break into PM</p><h1>Guides for getting into product, and getting ahead</h1></div>
+    <div><p>Structured, step-by-step guides with templates you can copy, from my own switch from BD into product and from mentoring people making the same move. Start with the 90-day plan if you're new.</p>
     <div class="herocta"><a class="btn" href="#guide-roadmap">Start with the 90-day plan</a><a class="btn ghost" href="#guide-questions">60 interview questions</a></div></div>
   </div>
-  <div class="sec-h"><h2>Start here</h2><p>2 guides</p></div>
+  <div class="sec-h"><h2>Start here</h2></div>
   <div class="gcards"><a class="gc" href="#guide-roadmap"><span class="tag">18 min read</span><h3>The 90-day plan to your first PM interview</h3><p>Week by week: the lane memo, two teardowns, 15 mocks, and 30 applications through people, with every message and the tracker included.</p></a><a class="gc" href="#guide-switch"><span class="tag">11 min read</span><h3>Switching into PM from BD, engineering, analytics or consulting</h3><p>Don't hide your old job. Sell it.</p></a></div>
-  <div class="sec-h"><h2>Interviews</h2><p>6 guides</p></div>
+  <div class="sec-h"><h2>Interviews</h2></div>
   <div class="gcards"><a class="gc" href="#guide-product-sense"><span class="tag">14 min read</span><h3>Product sense: design questions, worked through</h3><p>Most people treat &quot;design a product for X&quot; as a creativity round. It's really about what you choose to leave out.</p></a><a class="gc" href="#guide-metrics-rca"><span class="tag">13 min read</span><h3>Metrics and RCA: &quot;Orders dropped 10%. Why?&quot;</h3><p>Interviewers want to watch you narrow a problem down without panicking. Getting the exact cause is a bonus.</p></a><a class="gc" href="#guide-estimation"><span class="tag">12 min read</span><h3>Estimation (guesstimates), with a check against real data</h3><p>The number doesn't matter. The tree does. But it's nice when the number is close.</p></a><a class="gc" href="#guide-questions"><span class="tag">12 min read</span><h3>PM interview question bank: 60 questions by round</h3><p>The questions Indian and global product teams actually ask, grouped so you can practise one round at a time.</p></a><a class="gc" href="#guide-takehome"><span class="tag">11 min read</span><h3>Take-home case studies: a deck structure that works</h3><p>Most take-homes fail on structure, not ideas. Reviewers skim.</p></a><a class="gc" href="#guide-improve"><span class="tag">12 min read</span><h3>&quot;How would you improve X?&quot; Answer it like a teardown</h3><p>Metric, screen, leak, fix, test. A five-move answer, with Spotify Wrapped worked through.</p></a></div>
-  <div class="sec-h"><h2>Skills</h2><p>2 guides</p></div>
-  <div class="gcards"><a class="gc" href="#guide-technical"><span class="tag">13 min read</span><h3>Technical skills every PM is expected to have</h3><p>You don&#x27;t need to code. You do need to read a query, an API response and an error rate.</p></a><a class="gc" href="#guide-ai-pm"><span class="tag">Full path · 9 phases</span><h3>AI product management, from zero to interview-ready</h3><p>How AI works and fails, evals, metrics, cost, design and shipping, in 41 modules with exercises. No code needed.</p></a></div>
-  <div class="sec-h"><h2>Career</h2><p>3 guides</p></div>
+  <div class="sec-h"><h2>Skills</h2></div>
+  <div class="gcards"><a class="gc" href="#guide-technical"><span class="tag">13 min read</span><h3>Technical skills every PM is expected to have</h3><p>You don&#x27;t need to code. You do need to read a query, an API response and an error rate.</p></a><a class="gc" href="#guide-ai-pm"><span class="tag">Full course</span><h3>AI product management, from zero to interview-ready</h3><p>How AI works and fails, evals, metrics, cost, design and shipping, in short lessons with exercises. No code needed.</p></a></div>
+  <div class="sec-h"><h2>Career</h2></div>
   <div class="gcards"><a class="gc" href="#guide-india"><span class="tag">12 min read</span><h3>The Indian PM job market: companies, levels and pay</h3><p>Where the roles are, what each level earns, and how hiring loops differ.</p></a><a class="gc" href="#guide-portfolio"><span class="tag">10 min read</span><h3>Build a PM portfolio that gets replies</h3><p>Hiring managers spend about a minute on it. Design for that minute.</p></a><a class="gc" href="#guide-resume"><span class="tag">10 min read</span><h3>PM resume bullets that get shortlisted</h3><p>One verb, one number, one &quot;how&quot;. Before and after, using my own resume.</p></a></div>
   <div class="news" style="margin-top:36px"><div><h2>Want 1:1 help?</h2><p>I mentor aspiring and early PMs: mock interviews, resume reviews and case practice.</p></div><div class="newsbtns"><a class="btn" href="https://www.linkedin.com/in/mayankt141">Message me on LinkedIn</a></div></div>
-  <footer>The Metric Lens · by Mayank Tripathi · <a href="#privacy">Privacy</a></footer>
 </div></section>
 
 <!-- TOOLKIT -->
 <section class="view" id="v-toolkit-all" hidden><div class="wrap">
   <div class="intro">
-    <div><p class="kick">Toolkit</p><h1>12 PM templates you can copy in one click</h1></div>
+    <div><p class="kick">Toolkit</p><h1>PM templates you can copy in one click</h1></div>
     <div><p>The templates I actually use for teardowns, PRDs, experiments, pricing and interviews. Copy one into Notion or Google Docs and change whatever doesn't fit your team. No sign-up, no email gate.</p>
     <nav class="jump"><a href="#tg-Analyse">Analyse a product</a><a href="#tg-Decide">Decide what to build</a><a href="#tg-Build">Build and ship</a><a href="#tg-Discover">Talk to users</a><a href="#tg-Interview">Interview prep</a><a href="#tg-Run">Run the product</a></nav></div>
   </div>
@@ -1568,7 +2252,6 @@ RULES
 6. ACTIONS (owner, date)
    - ______</pre></details>
   </div>
-  <footer>The Metric Lens · by Mayank Tripathi · <a href="#privacy">Privacy</a></footer>
 </div></section>
 
 <!-- GUIDE: IMPROVE X -->
@@ -2360,8 +3043,8 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
   <a class="back" href="#break-into-pm">← Break into PM</a>
   <p class="aip-phk">Free course · Break into PM</p>
   <h1>AI product management, from zero to interview-ready</h1>
-  <p class="dek">The job is still "pick the problem, pick the metric". The new part is that the product is probabilistic. Nine phases, 41 short lessons, real exercises, no code.</p>
-  <div class="aip-chips"><span>9 phases</span><span>41 lessons</span><span>~33 hours</span><span>No code</span><span>By Mayank Tripathi</span></div>
+  <p class="dek">The job is still "pick the problem, pick the metric". The new part is that the product is probabilistic. Short lessons, real exercises, no code.</p>
+  <div class="aip-chips"><span>No code needed</span><span>3 to 8 min lessons</span><span>Ends with a portfolio</span><span>By Mayank Tripathi</span></div>
   <div class="aip-stripe" aria-hidden="true"><i style="background:#4a6572"></i><i style="background:#3a5ba8"></i><i style="background:#b83a4f"></i><i style="background:#6650b8"></i><i style="background:#16695e"></i><i style="background:#875510"></i><i style="background:#a83c78"></i><i style="background:#377a3d"></i><i style="background:#2a4552"></i></div>
   <div class="aip-cta"><a class="btn aip-go" href="#aip0-1" data-aip-continue>Start the course →</a><div class="aip-progress"><p class="aip-total" data-aip-total>0 of 41 lessons done</p><div class="aip-bar"><i data-aip-bar></i></div></div></div>
 </header>
@@ -2372,7 +3055,7 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <section id="aip-out"><h2>What you'll be able to do</h2><ul class="aip-outs"><li>Explain how LLMs, RAG, fine-tuning and agents work, well enough to hold your own in any design review</li><li>Predict how an AI feature will fail, and what each failure costs</li><li>Build an eval set with a rubric and a ship rule, in a spreadsheet</li><li>Define model, product and business metrics, with cost as a guardrail</li><li>Work out cost per user from a price list, and price an AI feature</li><li>Write an AI PRD, plan a safe launch, and answer 26 common AI PM interview questions</li></ul></section>
 <section id="aip-build"><h2>What you'll build</h2><p>Pick one AI feature you use every week, then do every exercise on it. By the end you'll have a portfolio project in seven parts. Tick each part off in its lesson and it shows up here.</p><ul class="aip-portl"><li data-aipp-show="ws"><i></i><span>Failure-cost worksheet</span><a href="#aip2-1">Lesson 2.1</a></li><li data-aipp-show="ev"><i></i><span>Eval set, 30 rows</span><a href="#aip3-1">Lesson 3.1</a></li><li data-aipp-show="sr"><i></i><span>Ship rule</span><a href="#aip3-4">Lesson 3.4</a></li><li data-aipp-show="mt"><i></i><span>Metric tree</span><a href="#aip4-3">Lesson 4.3</a></li><li data-aipp-show="cm"><i></i><span>Cost model</span><a href="#aip5-1">Lesson 5.1</a></li><li data-aipp-show="prd"><i></i><span>AI PRD</span><a href="#aip7-1">Lesson 7.1</a></li><li data-aipp-show="wu"><i></i><span>Project write-up</span><a href="#aip8-2">Lesson 8.2</a></li></ul></section>
 <section id="aip-phases"><h2>Syllabus</h2><div class="aip-path"><a href="#guide-ai-pm-0" style="--pc:#4a6572;--pt:#eef3f5"><span class="pn"><b class="aip-pi" data-n="0"><i class="aip-ico">🧭</i></b>Phase 0</span><b>Start here</b><p>The three kinds of AI PM role, what job posts really ask for, and where you should start.</p><span class="meta"><span>3 lessons · about 1 hour</span><em data-aip-ph="0"></em></span></a><a href="#guide-ai-pm-1" style="--pc:#3a5ba8;--pt:#edf1fa"><span class="pn"><b class="aip-pi" data-n="1"><i class="aip-ico">⚙️</i></b>Phase 1</span><b>How AI works, without code</b><p>Models, precision and recall, tokens, context windows, RAG, fine-tuning and agents, explained so you can talk to engineers.</p><span class="meta"><span>7 lessons · about 5 hours</span><em data-aip-ph="1"></em></span></a><a href="#guide-ai-pm-2" style="--pc:#b83a4f;--pt:#fbeef0"><span class="pn"><b class="aip-pi" data-n="2"><i class="aip-ico">⚠️</i></b>Phase 2</span><b>How models fail</b><p>Failure cost first, then the full catalogue of failures, safety and abuse, and the Indian-language traps.</p><span class="meta"><span>4 lessons · about 3 hours</span><em data-aip-ph="2"></em></span></a><a href="#guide-ai-pm-3" style="--pc:#6650b8;--pt:#f1eefa"><span class="pn"><b class="aip-pi" data-n="3"><i class="aip-ico">✅</i></b>Phase 3</span><b>Evals, the spec for AI</b><p>Build an eval set, write the rubric, grade it (by people and by models), set a ship rule, and keep testing after launch.</p><span class="meta"><span>5 lessons · about 5 hours</span><em data-aip-ph="3"></em></span></a><a href="#guide-ai-pm-4" style="--pc:#16695e;--pt:#e9f5f2"><span class="pn"><b class="aip-pi" data-n="4"><i class="aip-ico">📊</i></b>Phase 4</span><b>Metrics for AI products</b><p>Three layers of metrics with formulas, the signals users give without being asked, a full metric tree, and what to do when a number drops.</p><span class="meta"><span>4 lessons · about 3 hours</span><em data-aip-ph="4"></em></span></a><a href="#guide-ai-pm-5" style="--pc:#875510;--pt:#faf2e6"><span class="pn"><b class="aip-pi" data-n="5"><i class="aip-ico">💰</i></b>Phase 5</span><b>Cost, pricing and build choices</b><p>Token maths, cutting cost without hurting quality, build vs buy, pricing AI features, and margin per active user.</p><span class="meta"><span>5 lessons · about 4 hours</span><em data-aip-ph="5"></em></span></a><a href="#guide-ai-pm-6" style="--pc:#a83c78;--pt:#faeef5"><span class="pn"><b class="aip-pi" data-n="6"><i class="aip-ico">🎨</i></b>Phase 6</span><b>Designing AI products</b><p>Where AI fits and where it doesn't, how much a human checks, designing for trust, and privacy under India's DPDP Act.</p><span class="meta"><span>4 lessons · about 3 hours</span><em data-aip-ph="6"></em></span></a><a href="#guide-ai-pm-7" style="--pc:#377a3d;--pt:#ecf5ec"><span class="pn"><b class="aip-pi" data-n="7"><i class="aip-ico">🚀</i></b>Phase 7</span><b>Shipping and running it</b><p>The AI PRD, working with ML engineers, launching safely, and running an AI feature after launch.</p><span class="meta"><span>4 lessons · about 3 hours</span><em data-aip-ph="7"></em></span></a><a href="#guide-ai-pm-8" style="--pc:#2a4552;--pt:#ebf0f2"><span class="pn"><b class="aip-pi" data-n="8"><i class="aip-ico">🎯</i></b>Phase 8</span><b>Getting the job</b><p>The Python question, three portfolio projects, 26 interview questions with answer shapes, and how to describe AI work.</p><span class="meta"><span>5 lessons · about 6 hours</span><em data-aip-ph="8"></em></span></a></div></section>
-<section id="aip-finish"><h2>Badges and your completion card</h2><p>Finish every lesson in a phase to earn its badge. Finish all 41 to unlock a completion card you can download and post on LinkedIn.</p>
+<section id="aip-finish"><h2>Badges and your completion card</h2><p>Finish every lesson in a phase to earn its badge. Finish them all to unlock a completion card you can download and post on LinkedIn.</p>
 <div class="aip-bdgs"><div class="aip-bdg" data-badge="0" style="--pc:#4a6572;--pt:#eef3f5"><b data-n="0"><i class="aip-ico">🧭</i></b><span>Start here</span></div><div class="aip-bdg" data-badge="1" style="--pc:#3a5ba8;--pt:#edf1fa"><b data-n="1"><i class="aip-ico">⚙️</i></b><span>How AI works, without code</span></div><div class="aip-bdg" data-badge="2" style="--pc:#b83a4f;--pt:#fbeef0"><b data-n="2"><i class="aip-ico">⚠️</i></b><span>How models fail</span></div><div class="aip-bdg" data-badge="3" style="--pc:#6650b8;--pt:#f1eefa"><b data-n="3"><i class="aip-ico">✅</i></b><span>Evals, the spec for AI</span></div><div class="aip-bdg" data-badge="4" style="--pc:#16695e;--pt:#e9f5f2"><b data-n="4"><i class="aip-ico">📊</i></b><span>Metrics for AI products</span></div><div class="aip-bdg" data-badge="5" style="--pc:#875510;--pt:#faf2e6"><b data-n="5"><i class="aip-ico">💰</i></b><span>Cost, pricing and build choices</span></div><div class="aip-bdg" data-badge="6" style="--pc:#a83c78;--pt:#faeef5"><b data-n="6"><i class="aip-ico">🎨</i></b><span>Designing AI products</span></div><div class="aip-bdg" data-badge="7" style="--pc:#377a3d;--pt:#ecf5ec"><b data-n="7"><i class="aip-ico">🚀</i></b><span>Shipping and running it</span></div><div class="aip-bdg" data-badge="8" style="--pc:#2a4552;--pt:#ebf0f2"><b data-n="8"><i class="aip-ico">🎯</i></b><span>Getting the job</span></div></div>
 <div class="aip-cert"><canvas id="aip-cert-c" width="1200" height="628" role="img" aria-label="Completion card preview"></canvas>
 <div class="aip-certf"><label>Your name on the card<input id="aip-cert-name" type="text" maxlength="40" placeholder="Your name" autocomplete="name"></label><button class="btn" id="aip-cert-dl" type="button" aria-disabled="true">Download card</button><p class="aip-certs" id="aip-cert-st"></p></div></div>
@@ -2384,8 +3067,8 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <section id="aip-check"><h2>Already know some of this?</h2>
 <details class="ex"><summary>Take the 10-question check to find where to start</summary><ol class="aip-sc"><li>Can you explain precision and recall with an example, and say which one a fraud team should care about more? <span class="aip-skip">If not, start at <a href="#aip1-2">1.2</a>.</span></li><li>Can you say what a token is and roughly how many tokens a 300-word answer uses? <span class="aip-skip">If not, start at <a href="#aip1-3">1.3</a>.</span></li><li>Do you know why a long chat gets worse answers than a fresh one? <span class="aip-skip">If not, start at <a href="#aip1-4">1.4</a>.</span></li><li>Could you explain RAG to a sales head in two sentences? <span class="aip-skip">If not, start at <a href="#aip1-5">1.5</a>.</span></li><li>Can you list four ways an LLM feature fails, other than hallucination? <span class="aip-skip">If not, start at <a href="#aip2-2">2.2</a>.</span></li><li>Have you written an eval set with a rubric and a ship rule? <span class="aip-skip">If not, start at <a href="#aip3-1">3.1</a>.</span></li><li>Do you know when to trust a model as the grader, and how to check it? <span class="aip-skip">If not, start at <a href="#aip3-3">3.3</a>.</span></li><li>Can you name a product metric and a business metric for an AI feature, not just model accuracy? <span class="aip-skip">If not, start at <a href="#aip4-1">4.1</a>.</span></li><li>Could you work out cost per user per month for a chat feature from a price list? <span class="aip-skip">If not, start at <a href="#aip5-1">5.1</a>.</span></li><li>Can you say what goes in an AI PRD that doesn't go in a normal one? <span class="aip-skip">If not, start at <a href="#aip7-1">7.1</a>.</span></li></ol></details>
 </section>
-<section id="aip-who"><h2>Your instructor</h2><div class="author"><div class="av">MT</div><div><h3>Mayank Tripathi</h3><p>Product Manager for analytics at HighWire (MPS Limited). I grew a B2B analytics product 7x in ARR and mentor aspiring PMs: 17 paid mentees so far, 4 of whom now work as PMs. This course is what I'd want them to know before an AI PM interview.</p><a href="#about">Full career and contact →</a></div></div></section>
-<section id="aip-faq"><h2>Questions</h2><details class="ex"><summary>Do I need to know how to code?</summary><p>No. Everything here works with a spreadsheet and a free AI chat app. Lesson 8.1 covers when Python is worth learning, and why SQL comes first.</p></details><details class="ex"><summary>Is it free?</summary><p>Yes. No sign-up, no paywall.</p></details><details class="ex"><summary>How long does it take?</summary><p>About 33 hours including exercises. At five hours a week, that's roughly seven weeks.</p></details><details class="ex"><summary>Where is my progress saved?</summary><p>Only in this browser, on this device. Nothing is sent anywhere. Clear your browser data and it resets.</p></details><details class="ex"><summary>Do I get a certificate?</summary><p>You get a completion card to download and share once you've finished all 41 lessons. It isn't an accredited certificate. The portfolio you build along the way is what will impress a hiring manager.</p></details><details class="ex"><summary>I already work on AI. Where should I start?</summary><p>Take the 10-question check below and start at the first question you can't answer well.</p></details></section>
+<section id="aip-who"><h2>Your instructor</h2><div class="author"><div class="av">MT</div><div><h3>Mayank Tripathi</h3><p>A product manager who builds analytics products. I've priced and packaged B2B products and was a founding PM on a SaaS that went from zero to paying customers. This path is written the way I write teardowns: start from the number, show the working.</p><a href="#about">More about me →</a></div></div></section>
+<section id="aip-faq"><h2>Questions</h2><details class="ex"><summary>Do I need to know how to code?</summary><p>No. Everything here works with a spreadsheet and a free AI chat app. Lesson 8.1 covers when Python is worth learning, and why SQL comes first.</p></details><details class="ex"><summary>Is it free?</summary><p>Yes. No sign-up, no paywall.</p></details><details class="ex"><summary>How long does it take?</summary><p>About 33 hours including exercises. At five hours a week, that's roughly seven weeks.</p></details><details class="ex"><summary>Where is my progress saved?</summary><p>Only in this browser, on this device. Nothing is sent anywhere. Clear your browser data and it resets.</p></details><details class="ex"><summary>Do I get a certificate?</summary><p>You get a completion card to download and share once you've finished every lesson. It isn't an accredited certificate. The portfolio you build along the way is what will impress a hiring manager.</p></details><details class="ex"><summary>I already work on AI. Where should I start?</summary><p>Take the 10-question check below and start at the first question you can't answer well.</p></details></section>
 <section id="aip-gloss"><h2>Glossary</h2><details class="ex"><summary>All 59 terms used in the course, in plain words</summary><dl class="aip-gl"><div><dt>A/B test</dt><dd>Show two versions to random groups of users and compare a metric. For AI, the model or prompt is often the thing that changes.</dd></div><div><dt>Agent</dt><dd>A model that can take several steps on its own: call tools, read the result, decide the next step.</dd></div><div><dt>Adversarial input</dt><dd>An input written to break the system: trick questions, abuse, prompt injection.</dd></div><div><dt>API</dt><dd>The way one piece of software asks another for something. Most teams use models through a provider's API.</dd></div><div><dt>Base model</dt><dd>A model after pre-training only. It continues text; it doesn't follow instructions well yet.</dd></div><div><dt>Batch processing</dt><dd>Sending many requests together to run later, usually at a lower price than real-time calls.</dd></div><div><dt>Bias</dt><dd>When a model is systematically worse or unfair for some group, language or region.</dd></div><div><dt>Caching</dt><dd>Saving an answer, or the processed part of a prompt, so the same work isn't paid for twice.</dd></div><div><dt>Chunking</dt><dd>Cutting documents into smaller pieces before storing them for retrieval.</dd></div><div><dt>Classification</dt><dd>Putting an input into one of a fixed set of buckets: fraud or not, spam or not, which category.</dd></div><div><dt>Confusion matrix</dt><dd>A 2×2 table of a classifier's results: true positives, false positives, false negatives, true negatives.</dd></div><div><dt>Context window</dt><dd>The maximum amount of text (in tokens) a model can look at in one call, prompt and answer together.</dd></div><div><dt>Data drift</dt><dd>When real inputs slowly change from what the system was built and tested on.</dd></div><div><dt>Distillation</dt><dd>Training a smaller, cheaper model to copy a bigger model's answers on your task.</dd></div><div><dt>Embedding</dt><dd>A list of numbers that represents the meaning of a piece of text. Similar meanings get similar numbers.</dd></div><div><dt>Eval (evaluation)</dt><dd>A repeatable test of an AI system: a set of inputs, what good looks like, and a grade for each.</dd></div><div><dt>Eval set</dt><dd>The list of test inputs and expected answers used for an eval. The AI feature's acceptance criteria.</dd></div><div><dt>F1 score</dt><dd>One number that balances precision and recall. Useful for comparing, bad for deciding a threshold.</dd></div><div><dt>Failure cost</dt><dd>What it costs the user and the business when the AI is wrong. Decides almost everything else.</dd></div><div><dt>False negative</dt><dd>The model said no when the answer was yes. A fraud that got through.</dd></div><div><dt>False positive</dt><dd>The model said yes when the answer was no. A real payment blocked as fraud.</dd></div><div><dt>Few-shot prompting</dt><dd>Putting a handful of worked examples in the prompt so the model copies the pattern.</dd></div><div><dt>Fine-tuning</dt><dd>Further training a model on your own examples to teach it a format, style or narrow skill.</dd></div><div><dt>Function calling / tool use</dt><dd>The model outputs a structured request ("check order status for order 123") that your code then runs.</dd></div><div><dt>Golden set</dt><dd>Another name for a carefully checked eval set, often the one that decides ship or no-ship.</dd></div><div><dt>Grounding</dt><dd>Making the model answer from given sources (your documents, search results) instead of memory.</dd></div><div><dt>Guardrail</dt><dd>A check that blocks or changes unsafe output, or a metric that must not get worse in a test.</dd></div><div><dt>Hallucination</dt><dd>A confident answer that is false or not supported by the sources the model was given.</dd></div><div><dt>Human in the loop</dt><dd>A person reviews, approves or corrects the AI's output before it takes effect.</dd></div><div><dt>Inference</dt><dd>Using a trained model to produce an answer. Every inference call costs compute, and so money.</dd></div><div><dt>Inter-rater agreement</dt><dd>How often two human graders give the same grade. Low agreement means the rubric is unclear.</dd></div><div><dt>Jailbreak</dt><dd>A prompt that gets a model to ignore its safety rules.</dd></div><div><dt>Label</dt><dd>The correct answer attached to a training or test example.</dd></div><div><dt>Latency</dt><dd>How long the user waits. For chat, time to first word matters more than time to the last word.</dd></div><div><dt>LLM</dt><dd>Large language model. A model trained on huge amounts of text to predict the next token.</dd></div><div><dt>LLM-as-judge</dt><dd>Using a model to grade another model's answers against a rubric. Fast, but must be checked against humans.</dd></div><div><dt>MCP</dt><dd>Model Context Protocol. A common standard for connecting models to tools and data sources.</dd></div><div><dt>Model routing</dt><dd>Sending easy requests to a small cheap model and hard ones to a bigger model.</dd></div><div><dt>Multimodal</dt><dd>A model that takes or produces more than text: images, audio, video.</dd></div><div><dt>Offline eval</dt><dd>Testing on a fixed eval set before launch. Online eval is measuring with real users after.</dd></div><div><dt>Open-weight model</dt><dd>A model whose weights you can download and run on your own servers.</dd></div><div><dt>Overfitting</dt><dd>A model that learnt its training examples too exactly and does badly on new ones.</dd></div><div><dt>Precision</dt><dd>Of everything the model flagged, the share that was right.</dd></div><div><dt>Pre-training</dt><dd>The first, most expensive stage: learning to predict the next token over a huge amount of text.</dd></div><div><dt>Prompt</dt><dd>Everything sent to the model in one call: instructions, examples, context, the user's message.</dd></div><div><dt>Prompt injection</dt><dd>Hidden instructions inside content the model reads (a web page, an email) that try to take control of it.</dd></div><div><dt>RAG</dt><dd>Retrieval-augmented generation. Look up relevant documents first, then have the model answer using them.</dd></div><div><dt>Recall</dt><dd>Of everything that should have been flagged, the share the model caught.</dd></div><div><dt>Red-teaming</dt><dd>Deliberately trying to make the system fail or misbehave before users do.</dd></div><div><dt>Re-ranking</dt><dd>A second pass that re-orders retrieved chunks so the most relevant come first.</dd></div><div><dt>RLHF</dt><dd>Reinforcement learning from human feedback. Training a model on people's preferences between answers.</dd></div><div><dt>Rubric</dt><dd>The written checklist of what a good answer must contain, and what makes it wrong or harmful.</dd></div><div><dt>Ship rule</dt><dd>The pass mark agreed before testing: e.g. 85% correct and zero harmful on every split.</dd></div><div><dt>System prompt</dt><dd>Standing instructions the product sends with every call: role, rules, tone, format.</dd></div><div><dt>Temperature</dt><dd>A setting for how random the model's word choice is. Low for factual tasks, higher for creative ones.</dd></div><div><dt>Threshold</dt><dd>The score above which a classifier says yes. Moving it trades precision for recall.</dd></div><div><dt>Token</dt><dd>The unit models read and are priced in. Roughly ¾ of an English word; usually more per word in Hindi.</dd></div><div><dt>Training data</dt><dd>The examples a model learnt from.</dd></div><div><dt>Vector database</dt><dd>A store that finds embeddings close to a query's embedding. The search engine behind most RAG.</dd></div></dl></details></section>
 <button class="aip-reset" type="button">Reset my progress</button>
 </div></div>
@@ -2426,8 +3109,8 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <div class="meter"><span>Recall</span><i class="rbar"><i></i></i><b data-o="rec"></b></div>
 <div class="grid"><div><b data-o="miss"></b><span>lost to fraud that got through (₹8,000 each)</span></div><div><b data-o="blk"></b><span>good payments blocked (₹70 each)</span></div><div><b data-o="tot"></b><span>total daily cost of mistakes</span></div></div>
 <p class="note">100,000 payments a day, 200 of them fraud. <span data-o="flag"></span> payments flagged. Illustrative numbers.</p></div></figure><p>Most classification models don't say "fraud" or "not fraud". They give a score, say 0 to 1. Somebody decides the <b>threshold</b>: above 0.7, block the payment. That somebody should be the PM, because choosing the threshold is choosing which mistakes you'd rather make.</p><p>Every yes/no model makes two kinds of mistake.</p><div class="stall"><div><b>False positive</b>The model said yes, the truth was no. A real payment blocked as fraud. An angry customer at a shop counter.</div><div><b>False negative</b>The model said no, the truth was yes. A fraud that went through. Money lost.</div></div><p>Put the four outcomes in a 2×2 and you have a <b>confusion matrix</b>. From it come the two numbers you need to know cold:</p><div class="stall"><div><b>Precision</b>Of everything the model flagged, how much was right? "When it says fraud, is it fraud?"</div><div><b>Recall</b>Of everything that was really fraud, how much did it catch? "Does it find the fraud?"</div></div><p>You can't max both. Lower the threshold and you catch more fraud (recall up) but block more real payments (precision down). Raise it and the reverse. <b>Accuracy</b>, the share of all answers that were right, is nearly useless when the thing you're looking for is rare. If 0.2% of payments are fraud, a model that says "not fraud" every time is 99.8% accurate and catches nothing.</p><p>The <b>F1 score</b> blends precision and recall into one number. It's handy for comparing two models, but it can't pick your threshold, because it treats both mistakes as equally bad. They almost never are.</p><div class="aip-box aip-ex"><p class="aip-lab">Worked example</p><h3>Choosing a UPI fraud threshold with money, not maths</h3><p>Say 100,000 payments a day, 200 of them fraud. An average fraud loses ₹8,000. A wrongly blocked payment costs about ₹70: a support call, a frustrated user, sometimes a lost merchant sale.</p><div class="scroll"><table><thead><tr><th></th><th>Threshold 0.5</th><th>Threshold 0.8</th></tr></thead><tbody><tr><td data-l="">Payments flagged</td><td data-l="Threshold 0.5">500</td><td data-l="Threshold 0.8">150</td></tr><tr><td data-l="">Of those, real fraud</td><td data-l="Threshold 0.5">160</td><td data-l="Threshold 0.8">120</td></tr><tr><td data-l="">Precision</td><td data-l="Threshold 0.5">160 ÷ 500 = 32%</td><td data-l="Threshold 0.8">120 ÷ 150 = 80%</td></tr><tr><td data-l="">Recall</td><td data-l="Threshold 0.5">160 ÷ 200 = 80%</td><td data-l="Threshold 0.8">120 ÷ 200 = 60%</td></tr><tr><td data-l="">Fraud missed × ₹8,000</td><td data-l="Threshold 0.5">40 × ₹8,000 = ₹3.2 lakh</td><td data-l="Threshold 0.8">80 × ₹8,000 = ₹6.4 lakh</td></tr><tr><td data-l="">Good payments blocked × ₹70</td><td data-l="Threshold 0.5">340 × ₹70 = ₹23,800</td><td data-l="Threshold 0.8">30 × ₹70 = ₹2,100</td></tr><tr><td data-l="">Daily cost of mistakes</td><td data-l="Threshold 0.5"><b>≈ ₹3.4 lakh</b></td><td data-l="Threshold 0.8"><b>≈ ₹6.4 lakh</b></td></tr></tbody></table></div><p>The "worse" model on precision is far cheaper. But 340 people a day get blocked at a shop counter, and that hurts trust in a way ₹70 doesn't capture. The product answer is often a third option: for scores between 0.5 and 0.8, don't block. Ask for an extra check, like a PIN re-entry or a quick confirmation. You keep most of the recall and turn a hard block into a two-second delay. That's the kind of answer that shows you think like a PM, not a data scientist.</p></div><div class="aip-prac"><div class="aip-box aip-try"><p class="aip-lab">Try it · 30 min</p><p>Take your chosen AI feature, or any yes/no system you know (spam filter, content moderation, loan approval). Write down what a false positive costs and what a false negative costs, in rupees or in user pain. Then decide: should this system lean towards high precision or high recall? Write one sentence on why.</p></div><div class="aip-rem"><p class="aip-lab">Remember these 3 things</p><ol><li>Precision: when it says yes, is it right? Recall: does it find them all?</li><li>The threshold is a product decision about which mistake costs more.</li><li>Look for a middle option, like a soft check, for borderline scores.</li></ol></div><div class="aip-check"><p class="aip-lab">Check yourself · tap an answer</p><div class="aip-q"><p class="q">A moderation model flags 1,000 posts; 700 really break the rules. There were 1,400 rule-breaking posts in total. Precision?</p><div class="opts"><button type="button" data-ok="0">50%</button><button type="button" data-ok="1">70%</button><button type="button" data-ok="0">100%</button></div><p class="why" hidden>Precision is 700 ÷ 1,000 = 70%. Recall is 700 ÷ 1,400 = 50%.</p></div><div class="aip-q"><p class="q">Fraud is 0.2% of payments. A model that never flags anything is how accurate?</p><div class="opts"><button type="button" data-ok="0">0.2%</button><button type="button" data-ok="0">50%</button><button type="button" data-ok="1">99.8%</button></div><p class="why" hidden>99.8%, while catching nothing. That's why accuracy is useless for rare events.</p></div><div class="aip-q"><p class="q">For a cancer screening tool, which matters more?</p><div class="opts"><button type="button" data-ok="0">Precision</button><button type="button" data-ok="1">Recall</button><button type="button" data-ok="0">Neither, use accuracy</button></div><p class="why" hidden>Recall. Missing a real case is far worse than a false alarm that leads to a follow-up test.</p></div></div><p class="aip-iv"><b>In the interview</b>Expect "How would you set the threshold for X?" Don't answer with a number. Answer with the two costs: "What does a false positive cost us, and what does a false negative cost? Then I'd pick the threshold that minimises total cost, and look for a middle option like a soft check for borderline scores."</p><label class="aip-done"><input type="checkbox" data-aip="1.2"><span>Mark 1.2 as done</span></label></div></section><section class="phase aip-mod" id="aip1-3" data-n="1.3" data-short="How LLMs work" data-min="7"><div class="ph-head"><span class="ph-n">1.3</span><div><p class="ph-w">You'll be able to: explain tokens, training stages and why the same question gets different answers</p><h2>How large language models work</h2></div></div><div class="aip-key"><p class="aip-lab">The idea in 20 seconds</p><p>An LLM predicts the next small piece of text, over and over. It reads and is priced in tokens, about ¾ of an English word each. Its knowledge stops at a date, and a setting called temperature decides how adventurous its word choices are.</p></div><figure class="aip-fig"><div class="aip-player" id="aip-anim-gen" data-scenes="[{&quot;t&quot;: 2.5, &quot;h&quot;: &quot;&lt;p class=\&quot;ps\&quot;&gt;The user asks: &lt;q&gt;Where is the Taj Mahal?&lt;/q&gt;&lt;/p&gt;&quot;}, {&quot;t&quot;: 3, &quot;h&quot;: &quot;&lt;p class=\&quot;ps\&quot;&gt;The model predicts the next token. Top guesses:&lt;/p&gt;&lt;div class=\&quot;aip-cands\&quot;&gt;&lt;span class=\&quot;aip-w on\&quot;&gt;The 71%&lt;/span&gt;&lt;span class=\&quot;aip-w\&quot;&gt;It 22%&lt;/span&gt;&lt;span class=\&quot;aip-w\&quot;&gt;Agra 4%&lt;/span&gt;&lt;/div&gt;&lt;p class=\&quot;out\&quot;&gt;The&lt;/p&gt;&quot;}, {&quot;t&quot;: 3, &quot;h&quot;: &quot;&lt;p class=\&quot;ps\&quot;&gt;It adds that token, then predicts again.&lt;/p&gt;&lt;div class=\&quot;aip-cands\&quot;&gt;&lt;span class=\&quot;aip-w on\&quot;&gt;Taj 88%&lt;/span&gt;&lt;span class=\&quot;aip-w\&quot;&gt;monument 9%&lt;/span&gt;&lt;/div&gt;&lt;p class=\&quot;out\&quot;&gt;The Taj&lt;/p&gt;&quot;}, {&quot;t&quot;: 3, &quot;h&quot;: &quot;&lt;p class=\&quot;ps\&quot;&gt;And again\u2026&lt;/p&gt;&lt;div class=\&quot;aip-cands\&quot;&gt;&lt;span class=\&quot;aip-w on\&quot;&gt;Mahal 99%&lt;/span&gt;&lt;/div&gt;&lt;p class=\&quot;out\&quot;&gt;The Taj Mahal&lt;/p&gt;&quot;}, {&quot;t&quot;: 3, &quot;h&quot;: &quot;&lt;p class=\&quot;ps\&quot;&gt;\u2026and again.&lt;/p&gt;&lt;div class=\&quot;aip-cands\&quot;&gt;&lt;span class=\&quot;aip-w on\&quot;&gt;is 93%&lt;/span&gt;&lt;span class=\&quot;aip-w\&quot;&gt;stands 6%&lt;/span&gt;&lt;/div&gt;&lt;p class=\&quot;out\&quot;&gt;The Taj Mahal is&lt;/p&gt;&quot;}, {&quot;t&quot;: 3.5, &quot;h&quot;: &quot;&lt;p class=\&quot;ps\&quot;&gt;Each word is a fresh guess. With temperature above zero it sometimes picks a lower one.&lt;/p&gt;&lt;div class=\&quot;aip-cands\&quot;&gt;&lt;span class=\&quot;aip-w on\&quot;&gt;in 90%&lt;/span&gt;&lt;span class=\&quot;aip-w\&quot;&gt;located 9%&lt;/span&gt;&lt;/div&gt;&lt;p class=\&quot;out\&quot;&gt;The Taj Mahal is in Agra, Uttar Pradesh.&lt;/p&gt;&quot;}, {&quot;t&quot;: 4, &quot;h&quot;: &quot;&lt;p class=\&quot;ps big\&quot;&gt;No lookup happened. It predicted words that usually follow. Right here, because this fact is everywhere in its training data. Less reliable for rare or recent facts.&lt;/p&gt;&quot;}]"><div class="aip-ptop"><b>Watch a model write, one token at a time</b><span class="aip-plen"></span></div><div class="aip-stage" aria-live="polite"></div><div class="aip-pctl"><button type="button" class="aip-pbtn">▶ Play</button><div class="aip-pbar"><i></i></div></div></div><div style="height:16px"></div><div class="aip-play" id="aip-temp"><p style="margin:0 0 8px;font-weight:700">"The capital of India is ___"</p><label>Temperature: <span data-o="t"></span><input type="range" min="0.1" max="2" step="0.1" value="0.7" aria-label="Temperature"></label><div class="bars"></div>
-<p class="note">Slide right and lower-ranked words get a real chance. That's where variety comes from, and also where answers can wander.</p></div></figure><p>A large language model does one thing: given some text, it predicts the next small piece of text. Then it adds that piece and predicts the next one, and the next, until it decides to stop. Everything else, from answering questions to writing code, comes out of doing that one thing extremely well.</p><p><h3>Tokens</h3>Models don't read words. They read <b>tokens</b>: common words, parts of words, punctuation. "Unbelievable" might be three tokens: "un", "believ", "able". In English, a token is roughly three quarters of a word, so 100 words is about 130 tokens. A 300-word answer is about 400 tokens.</p><p>Tokens matter to a PM for two reasons. You pay per token, for what you send and what comes back (Phase 5). And the model's memory limit is counted in tokens (1.4). Languages written in other scripts, like Hindi in Devanagari, often take more tokens for the same meaning than English does, so the same answer costs more and fills the memory faster. How much more depends on the model, and it has improved with newer models, so measure it rather than assume.</p><p><h3>The three stages of training</h3></p><div class="scroll"><table class="stack"><thead><tr><th>Stage</th><th>What happens</th><th>What it gives the model</th></tr></thead><tbody><tr><td data-l="Stage">Pre-training</td><td data-l="What happens">Predict the next token over a huge amount of text from the web, books and code. Months, very expensive</td><td data-l="What it gives the model">Language, facts, reasoning patterns. But it just continues text; it doesn't follow instructions</td></tr><tr><td data-l="Stage">Instruction tuning</td><td data-l="What happens">Further training on examples of instructions and good responses</td><td data-l="What it gives the model">It follows requests: "summarise this", "answer in Hindi"</td></tr><tr><td data-l="Stage">Preference training (e.g. RLHF)</td><td data-l="What happens">People compare pairs of answers; the model learns which kind people prefer</td><td data-l="What it gives the model">Helpful, polite, safer answers. Also the habit of sounding confident</td></tr></tbody></table></div><p>Two things follow from this. First, a model's knowledge stops at its <b>training cutoff</b>. Ask about last week's news and it either doesn't know or, worse, guesses. Second, preference training rewards answers that sound good to people. Sounding good and being right usually go together, but not always. That's one root of hallucination (2.2).</p><p><h3>Why the same question gives two answers</h3>At each step, the model doesn't have one next token. It has a list of possible tokens with probabilities: "Delhi" 92%, "New" 6%, and so on. A setting called <b>temperature</b> controls how it picks. At low temperature it almost always picks the top choice: steady, repeatable, a bit flat. At higher temperature it sometimes picks lower-ranked tokens: more varied and creative, also more likely to wander.</p><p>So for a support bot quoting refund rules, you want low temperature. For a tool suggesting Instagram captions, higher. Even at the lowest setting, outputs can still vary a little between runs. That's why you test AI features on many examples and look at rates, not on one example and look at the answer.</p><div class="chips5"><div><b>It predicts, it doesn't look up</b>Unless you give it sources (1.5), it answers from patterns learnt in training. Plausible isn't the same as true.</div><div><b>Its knowledge has a date</b>Anything after the training cutoff is unknown unless you supply it.</div><div><b>It has no memory between chats</b>Unless the product stores and resends past messages. Each call starts fresh.</div><div><b>It varies</b>Same prompt, slightly different answers. Test rates, not single answers.</div></div><div class="aip-box aip-ex"><p class="aip-lab">Worked example</p><h3>Why a chatbot gets today's gold rate wrong</h3><p>Gold rates were India's top search of 2026. Ask a plain chat model "what's the gold rate in Mumbai today?" and one of three things happens. It says it doesn't have live data (good). It gives a number from its training data, months old, as if it were today's (bad). Or it searches the web first and answers from the result (best).</p><p>Only the third gives a right answer, and it isn't the model being smarter. It's the product giving the model fresh information before it answers. That's what retrieval and tools do, and it's why most useful AI features are a model plus a lot of product around it.</p></div><div class="aip-prac"><div class="aip-box aip-try"><p class="aip-lab">Try it · 20 min</p><p>Search for a free online tokenizer from any model provider. Paste the same short paragraph in English, then in Hindi (Devanagari), then in Hinglish (Hindi in Roman letters). Note the token count for each. Then ask any AI chat app the same factual question three times in fresh chats and compare the answers. Write two lines on what this means for your chosen feature.</p></div><div class="aip-rem"><p class="aip-lab">Remember these 3 things</p><ol><li>An LLM predicts the next token, over and over.</li><li>About ¾ of an English word per token; Hindi usually costs more.</li><li>Low temperature for facts, higher for creative work. Test rates, not single answers.</li></ol></div><div class="aip-check"><p class="aip-lab">Check yourself · tap an answer</p><div class="aip-q"><p class="q">Roughly how many tokens is a 750-word English article?</p><div class="opts"><button type="button" data-ok="0">About 500</button><button type="button" data-ok="1">About 1,000</button><button type="button" data-ok="0">About 3,000</button></div><p class="why" hidden>A token is roughly ¾ of a word, so 750 words is about 1,000 tokens.</p></div><div class="aip-q"><p class="q">Your support bot gives slightly different refund answers each time. First setting to ask about?</p><div class="opts"><button type="button" data-ok="0">Context window</button><button type="button" data-ok="1">Temperature</button><button type="button" data-ok="0">Training cutoff</button></div><p class="why" hidden>Temperature. For rule-based answers it should be low. Then check it's grounded in the actual policy.</p></div><div class="aip-q"><p class="q">Which training stage teaches a model to follow instructions?</p><div class="opts"><button type="button" data-ok="0">Pre-training</button><button type="button" data-ok="1">Instruction tuning</button><button type="button" data-ok="0">Inference</button></div><p class="why" hidden>Pre-training gives language and facts. Instruction tuning teaches it to follow requests.</p></div></div><p class="aip-iv"><b>In the interview</b>If asked to explain an LLM to a non-technical person, keep it to two lines: "It predicts the next word, very well, based on patterns from a huge amount of text. So it's fluent and usually right, but it can be confidently wrong, and it only knows what it was trained on or what we give it."</p><label class="aip-done"><input type="checkbox" data-aip="1.3"><span>Mark 1.3 as done</span></label></div></section><section class="phase aip-mod" id="aip1-4" data-n="1.4" data-short="Prompts and context windows" data-min="6"><div class="ph-head"><span class="ph-n">1.4</span><div><p class="ph-w">You'll be able to: read a production prompt, spot what's missing, and explain why long chats degrade</p><h2>Prompts and context windows</h2></div></div><div class="aip-key"><p class="aip-lab">The idea in 20 seconds</p><p>What the user types is a tiny part of what's sent to the model. Most of it is your instructions, examples, fetched data and the chat so far, resent every turn. That's why long chats cost more and get worse.</p></div><figure class="aip-fig"><div class="aip-stack" aria-label="What one call to a support bot contains"><span style="flex:1200;background:#ffc2d8">System prompt</span><span style="flex:400;background:#f5fbff">Examples</span><span style="flex:600;background:#dbf2fc">Context</span><span style="flex:1500;background:#b3d8ee">Chat history</span><span style="flex:60;background:#ff2e7e" title="User message"></span></div>
-<div class="aip-legend"><span><i style="background:#ffc2d8"></i>System prompt 1,200 tokens</span><span><i style="background:#f5fbff"></i>Examples 400</span><span><i style="background:#dbf2fc"></i>Context 600</span><span><i style="background:#b3d8ee"></i>Chat history by turn 4: 1,500</span><span><i style="background:#ff2e7e"></i>The user's message: about 15</span></div>
+<p class="note">Slide right and lower-ranked words get a real chance. That's where variety comes from, and also where answers can wander.</p></div></figure><p>A large language model does one thing: given some text, it predicts the next small piece of text. Then it adds that piece and predicts the next one, and the next, until it decides to stop. Everything else, from answering questions to writing code, comes out of doing that one thing extremely well.</p><p><h3>Tokens</h3>Models don't read words. They read <b>tokens</b>: common words, parts of words, punctuation. "Unbelievable" might be three tokens: "un", "believ", "able". In English, a token is roughly three quarters of a word, so 100 words is about 130 tokens. A 300-word answer is about 400 tokens.</p><p>Tokens matter to a PM for two reasons. You pay per token, for what you send and what comes back (Phase 5). And the model's memory limit is counted in tokens (1.4). Languages written in other scripts, like Hindi in Devanagari, often take more tokens for the same meaning than English does, so the same answer costs more and fills the memory faster. How much more depends on the model, and it has improved with newer models, so measure it rather than assume.</p><p><h3>The three stages of training</h3></p><div class="scroll"><table class="stack"><thead><tr><th>Stage</th><th>What happens</th><th>What it gives the model</th></tr></thead><tbody><tr><td data-l="Stage">Pre-training</td><td data-l="What happens">Predict the next token over a huge amount of text from the web, books and code. Months, very expensive</td><td data-l="What it gives the model">Language, facts, reasoning patterns. But it just continues text; it doesn't follow instructions</td></tr><tr><td data-l="Stage">Instruction tuning</td><td data-l="What happens">Further training on examples of instructions and good responses</td><td data-l="What it gives the model">It follows requests: "summarise this", "answer in Hindi"</td></tr><tr><td data-l="Stage">Preference training (e.g. RLHF)</td><td data-l="What happens">People compare pairs of answers; the model learns which kind people prefer</td><td data-l="What it gives the model">Helpful, polite, safer answers. Also the habit of sounding confident</td></tr></tbody></table></div><p>Two things follow from this. First, a model's knowledge stops at its <b>training cutoff</b>. Ask about last week's news and it either doesn't know or, worse, guesses. Second, preference training rewards answers that sound good to people. Sounding good and being right usually go together, but not always. That's one root of hallucination (2.2).</p><p><h3>Why the same question gives two answers</h3>At each step, the model doesn't have one next token. It has a list of possible tokens with probabilities: "Delhi" 92%, "New" 6%, and so on. A setting called <b>temperature</b> controls how it picks. At low temperature it almost always picks the top choice: steady, repeatable, a bit flat. At higher temperature it sometimes picks lower-ranked tokens: more varied and creative, also more likely to wander.</p><p>So for a support bot quoting refund rules, you want low temperature. For a tool suggesting Instagram captions, higher. Even at the lowest setting, outputs can still vary a little between runs. That's why you test AI features on many examples and look at rates, not on one example and look at the answer.</p><div class="chips5"><div><b>It predicts, it doesn't look up</b>Unless you give it sources (1.5), it answers from patterns learnt in training. Plausible isn't the same as true.</div><div><b>Its knowledge has a date</b>Anything after the training cutoff is unknown unless you supply it.</div><div><b>It has no memory between chats</b>Unless the product stores and resends past messages. Each call starts fresh.</div><div><b>It varies</b>Same prompt, slightly different answers. Test rates, not single answers.</div></div><div class="aip-box aip-ex"><p class="aip-lab">Worked example</p><h3>Why a chatbot gets today's gold rate wrong</h3><p>Gold rates were India's top search of 2026. Ask a plain chat model "what's the gold rate in Mumbai today?" and one of three things happens. It says it doesn't have live data (good). It gives a number from its training data, months old, as if it were today's (bad). Or it searches the web first and answers from the result (best).</p><p>Only the third gives a right answer, and it isn't the model being smarter. It's the product giving the model fresh information before it answers. That's what retrieval and tools do, and it's why most useful AI features are a model plus a lot of product around it.</p></div><div class="aip-prac"><div class="aip-box aip-try"><p class="aip-lab">Try it · 20 min</p><p>Search for a free online tokenizer from any model provider. Paste the same short paragraph in English, then in Hindi (Devanagari), then in Hinglish (Hindi in Roman letters). Note the token count for each. Then ask any AI chat app the same factual question three times in fresh chats and compare the answers. Write two lines on what this means for your chosen feature.</p></div><div class="aip-rem"><p class="aip-lab">Remember these 3 things</p><ol><li>An LLM predicts the next token, over and over.</li><li>About ¾ of an English word per token; Hindi usually costs more.</li><li>Low temperature for facts, higher for creative work. Test rates, not single answers.</li></ol></div><div class="aip-check"><p class="aip-lab">Check yourself · tap an answer</p><div class="aip-q"><p class="q">Roughly how many tokens is a 750-word English article?</p><div class="opts"><button type="button" data-ok="0">About 500</button><button type="button" data-ok="1">About 1,000</button><button type="button" data-ok="0">About 3,000</button></div><p class="why" hidden>A token is roughly ¾ of a word, so 750 words is about 1,000 tokens.</p></div><div class="aip-q"><p class="q">Your support bot gives slightly different refund answers each time. First setting to ask about?</p><div class="opts"><button type="button" data-ok="0">Context window</button><button type="button" data-ok="1">Temperature</button><button type="button" data-ok="0">Training cutoff</button></div><p class="why" hidden>Temperature. For rule-based answers it should be low. Then check it's grounded in the actual policy.</p></div><div class="aip-q"><p class="q">Which training stage teaches a model to follow instructions?</p><div class="opts"><button type="button" data-ok="0">Pre-training</button><button type="button" data-ok="1">Instruction tuning</button><button type="button" data-ok="0">Inference</button></div><p class="why" hidden>Pre-training gives language and facts. Instruction tuning teaches it to follow requests.</p></div></div><p class="aip-iv"><b>In the interview</b>If asked to explain an LLM to a non-technical person, keep it to two lines: "It predicts the next word, very well, based on patterns from a huge amount of text. So it's fluent and usually right, but it can be confidently wrong, and it only knows what it was trained on or what we give it."</p><label class="aip-done"><input type="checkbox" data-aip="1.3"><span>Mark 1.3 as done</span></label></div></section><section class="phase aip-mod" id="aip1-4" data-n="1.4" data-short="Prompts and context windows" data-min="6"><div class="ph-head"><span class="ph-n">1.4</span><div><p class="ph-w">You'll be able to: read a production prompt, spot what's missing, and explain why long chats degrade</p><h2>Prompts and context windows</h2></div></div><div class="aip-key"><p class="aip-lab">The idea in 20 seconds</p><p>What the user types is a tiny part of what's sent to the model. Most of it is your instructions, examples, fetched data and the chat so far, resent every turn. That's why long chats cost more and get worse.</p></div><figure class="aip-fig"><div class="aip-stack" aria-label="What one call to a support bot contains"><span style="flex:1200;background:#ffc2d8">System prompt</span><span style="flex:400;background:#f6fcfe">Examples</span><span style="flex:600;background:#dff1f7">Context</span><span style="flex:1500;background:#bcdbe5">Chat history</span><span style="flex:60;background:#ff2e7e" title="User message"></span></div>
+<div class="aip-legend"><span><i style="background:#ffc2d8"></i>System prompt 1,200 tokens</span><span><i style="background:#f6fcfe"></i>Examples 400</span><span><i style="background:#dff1f7"></i>Context 600</span><span><i style="background:#bcdbe5"></i>Chat history by turn 4: 1,500</span><span><i style="background:#ff2e7e"></i>The user's message: about 15</span></div>
 <p class="aip-legend">By the fourth turn, what the user typed is under 1% of what's sent.</p></figure><p>The <b>prompt</b> is everything sent to the model in one call. In a real product, the user's message is a small part of it. A typical support bot call looks like this:</p><div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>What it holds</th><th>Who writes it</th></tr></thead><tbody><tr><td data-l="Part">System prompt</td><td data-l="What it holds">Role, rules, tone, format, what not to do</td><td data-l="Who writes it">The product team (often the PM drafts it)</td></tr><tr><td data-l="Part">Examples</td><td data-l="What it holds">Two or three sample questions with ideal answers</td><td data-l="Who writes it">The product team</td></tr><tr><td data-l="Part">Context</td><td data-l="What it holds">Order details, the help article, past messages in this chat</td><td data-l="Who writes it">Fetched by code at the moment of the call</td></tr><tr><td data-l="Part">User message</td><td data-l="What it holds">"where's my order yaar, it's been an hour"</td><td data-l="Who writes it">The user</td></tr></tbody></table></div><p>Putting a few examples in the prompt is called <b>few-shot prompting</b>, and it's one of the cheapest, strongest fixes there is. If the bot's answers are too long, show it three short ones. If it gets the format wrong, show the format.</p><p><h3>What a good system prompt covers</h3></p><div class="kit"><div class="kith"><b>System prompt skeleton</b><button class="btn ghost copy" data-for="aip-sysprompt" type="button">Copy</button></div><pre id="aip-sysprompt">ROLE: You are the order-help assistant for [app]. You help customers with orders placed in the last 7 days.
 GOAL: Resolve the customer&#x27;s issue in as few messages as possible.
 YOU CAN: look up order status, explain delays, explain the refund policy below.
@@ -3286,7 +3969,6 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
     <h2>Questions</h2>
     <p>Message me on <a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a> and I'll answer.</p>
   </div>
-  <footer>The Metric Lens · by Mayank Tripathi · <a href="#privacy">Privacy</a></footer>
 </div></section>
 
 <!-- NOT FOUND -->
@@ -3299,6 +3981,34 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
 </div></section>
 
  </main>
+<!-- RD-FOOT -->
+<section class="tsub" id="subscribe" data-dark>
+  <div class="hwrap">
+    <div class="subin">
+      <div class="rv"><h2 class="h2" data-msk>Get the next<br><em>teardown.</em></h2><p>One email when a new teardown is out, with the screens, the number and the fix. It comes through Substack, and you can leave any time.</p></div>
+      <div class="rv">
+        <form class="subform form" action="https://themetriclens.substack.com/api/v1/free?nojs=true" method="post" target="_blank">
+          <input type="hidden" name="source" value="embed">
+          <input type="hidden" name="first_url" value="https://themetriclens.com/">
+          <input type="hidden" name="current_url" value="https://themetriclens.com/">
+          <label class="vh" for="sub-email">Email</label>
+          <input id="sub-email" data-clarity-mask="true" type="email" name="email" required placeholder="you@email.com" autocomplete="email">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <p class="fnote">Opens Substack in a new tab to confirm. Or <a href="https://www.linkedin.com/in/mayankt141">follow on LinkedIn</a>.</p>
+      </div>
+    </div>
+    <div class="foot">
+      <div><a class="logo" href="#home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a><p class="me">Product teardowns, PM guides and an AI PM path by Mayank Tripathi.</p></div>
+      <div><h4>Read</h4><a href="#teardowns">Teardowns</a><a href="#break-into-pm">Break into PM</a><a href="#toolkit-all">Toolkit</a></div>
+      <div><h4>Learn</h4><a href="#guide-ai-pm">AI PM path</a><a href="#subscribe">1:1 sessions, soon</a><a href="#about">About me</a></div>
+      <div><h4>Elsewhere</h4><a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a><a href="https://themetriclens.substack.com">Substack</a><a href="#privacy">Privacy</a></div>
+    </div>
+  </div>
+  <div class="word" id="word" aria-hidden="true"></div>
+  <div class="hwrap legal"><span>© Mayank Tripathi</span><span>App screenshots come from official Google Play listings, company websites and press pages, used here for commentary. They belong to their owners.</span></div>
+</section>
+<!-- /RD-FOOT -->
 
 <script>
 {
@@ -3317,9 +4027,9 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
     const mod=tgt&&tgt.closest('.aip-mod');
     const name=mod?mod.dataset.n+' '+mod.dataset.short:(v.id==='v-home'||!h1?'':h1.textContent.trim());
     document.title=name?name+' · '+SITE:SITE+': PM teardowns, guides and templates';
-    const sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(privacy|notfound)$/.test(v.id)?'':'#teardowns';
+    const sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(privacy|notfound)$/.test(v.id)?'':'#teardowns';
     const norm=x=>(x||'').replace(/^\/+/,'').replace(/\/$/,'').replace(/^#/,'');
-    document.querySelectorAll('.nav a:not(.sub)').forEach(a=>{if(sec&&norm(a.getAttribute('href'))===norm(sec))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    document.querySelectorAll('#links a').forEach(a=>{if(sec&&norm(a.getAttribute('href'))===norm(sec))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     if(window.tmlTrack)tmlTrack(v.id);
     if(tgt){tgt.scrollIntoView();}else{window.scrollTo(0,0);}
     if(!firstRoute){
@@ -3426,7 +4136,7 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
         if(can){sc.setAttribute('role','group');sc.setAttribute('aria-label','Screenshots, scroll sideways')}else{sc.removeAttribute('role');sc.removeAttribute('aria-label')}};
       fit();phone.addEventListener('change',fit);addEventListener('resize',fit);
     });
-    const mast=document.querySelector('.mast'),small=matchMedia('(max-width:600px)');
+    const mast=document.querySelector('.tnav'),small=matchMedia('(max-width:600px)');
     let lastY=scrollY;
     addEventListener('scroll',()=>{const y=scrollY;if(!small.matches||y<120||y<lastY-4){mast.classList.remove('tuck')}else if(y>lastY+4){mast.classList.add('tuck')}lastY=y},{passive:true});
     addEventListener('hashchange',()=>mast.classList.remove('tuck'));
@@ -3434,6 +4144,443 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
   }
   window.addEventListener('hashchange',route);route();
 }
+</script>
+<script id="rd-js">
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* nav pill + rolling labels */
+const L=$('#links'),pill=$('#npill');
+if(L&&pill){L.querySelectorAll('a').forEach(a=>a.addEventListener('pointerenter',()=>{L.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a));pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)';pill.style.opacity=1}));
+  L.addEventListener('pointerleave',()=>{pill.style.opacity=0;L.querySelectorAll('a').forEach(x=>x.classList.remove('on'))})}
+/* phone menu */
+const NB=$('.nav-menu'),NV=$('#nav');
+if(NB&&NV&&L){const close=()=>{NV.classList.remove('open');NB.setAttribute('aria-expanded','false')};
+  NB.addEventListener('click',()=>{const o=NV.classList.toggle('open');NB.setAttribute('aria-expanded',o)});
+  L.addEventListener('click',e=>{if(e.target.closest('a'))close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  document.addEventListener('click',e=>{if(!NV.contains(e.target))close()});addEventListener('hashchange',close)}
+$$('.rl>span').forEach(sp=>{const t=sp.dataset.t;sp.innerHTML='<span class="inner" data-t="'+t+'">'+t+'</span>'});
+/* masked heading reveals */
+$$('[data-msk]').forEach(h=>{h.innerHTML=h.innerHTML.split('<br>').map(l=>'<span class="msk"><span>'+l+'</span></span>').join('');h.classList.add('rvh')});
+/* footer word */
+const w=$('#word');if(w&&!w.children.length)'the metric lens.'.split('').forEach((c,i)=>{const s=document.createElement('span');s.textContent=c===' '?' ':c;if(c==='.')s.className='o';s.style.transitionDelay=(i*.04)+'s';w.appendChild(s)});
+/* reveal on view */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.tsub .rv,#word,.rvh,[data-in]').forEach(el=>io.observe(el));
+window.TML_IO=io;
+/* nav turns light over dark sections */
+const nav=$('#nav');let tick=false;
+const theme=()=>{tick=false;if(!nav)return;let dark=false;$$('[data-dark]').forEach(s=>{if(s.offsetParent===null)return;const r=s.getBoundingClientRect();if(r.top<40&&r.bottom>40)dark=true});nav.classList.toggle('dark',dark)};
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(theme)}},{passive:true});
+addEventListener('hashchange',()=>setTimeout(theme,50));theme();
+})();
+
+
+(()=>{
+const HOME=document.getElementById('v-home'),STORY=document.getElementById('story');
+if(!HOME||!STORY)return;
+const $=s=>document.querySelector(s);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sm=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eob=t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};
+let vw=innerWidth,vh=innerHeight,mob=vw<640;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------------- teardown data ---------------- */
+const T={
+ blinkit:{app:'Blinkit',tag:'orders per store',t:'Blinkit is built to move orders per store, and it refuses to pull the easiest lever',n:'₹8.3 lakh',l:'sales per store, per day',h:'blinkit'},
+ instamart:{app:'Instamart',tag:'orders per store',t:'Instamart is chasing the same number as Blinkit, from a thinner store base',n:'₹6.1 lakh',l:'per store per day, my calc',h:'instamart'},
+ phonepe:{app:'PhonePe',tag:'revenue per user',t:"PhonePe's most valuable screen is the balance check, not the payment",n:'21% vs 11.5%',l:'UPI growth vs revenue growth',h:'phonepe'},
+ chatgpt:{app:'ChatGPT',tag:'weekly active users',t:'ChatGPT in India: buying weekly users now, and asking ads to pay for them',n:'#1',l:'market by weekly users',h:'chatgpt'},
+ cred:{app:'CRED',tag:'loan uptake',t:'CRED: the rewards are the ad budget, and lending is the business',n:'~₹24,000 cr',l:'managed lending assets',h:'cred'},
+ kite:{app:'Zerodha Kite',tag:'clients who stay',t:'Zerodha Kite talks you out of trades, and its numbers show what that costs',n:'−10.7%',l:'brokerage income, FY26',h:'kite'},
+ linkedin:{app:'LinkedIn',tag:'qualified applicants',t:'LinkedIn: "49 applicants" is the wrong number',n:'11,000',l:'applications a minute',h:'linkedin'},
+ zomato:{app:'Zomato',tag:'fee per order',t:'The ₹2 fee that became ₹17.58: how Zomato and Swiggy made India pay for the app',n:'₹17.58',l:'per order, after tax',h:'zomato-fees'},
+ wrapped:{app:'Spotify Wrapped',tag:'shares per user',t:'Wrapped 2026: built to move one number, and leaking it in three places',n:'2.5 → 2.8',l:'shares per engaged user',h:'wrapped'},
+ swiggy:{app:'Swiggy',tag:'orders per user',pop:1},
+ instagram:{app:'Instagram',tag:'time spent',pop:1},
+ uber:{app:'Uber',tag:'trips per rider',pop:1},
+ netflix:{app:'Netflix',tag:'hours watched',pop:1},
+ zepto:{app:'Zepto',tag:'orders per store',pop:1},
+ duolingo:{app:'Duolingo',tag:'daily streaks',pop:1},
+ myntra:{app:'Myntra',tag:'repeat buyers',pop:1},
+ notion:{app:'Notion',tag:'AI revenue per seat',t:'Notion priced AI three ways in a year. Credits are honest, but nobody can picture one',n:'$15 → $20',l:'Business seat once AI was folded in',h:'notion'}
+};
+const FEAT=[1,4,10,15];
+const ALL=[['blinkit-free','blinkit'],['spotify-home','wrapped'],['swiggy','swiggy'],['phonepe-scan','phonepe'],['zomato-bag','zomato'],['instagram','instagram'],['cred-803','cred'],['linkedin-brand','linkedin'],['uber','uber'],['instamart','instamart'],['chatgpt-ideas','chatgpt'],['netflix','netflix'],['kite-clean','kite'],['notion','notion'],['zepto','zepto'],['blinkit-fruit','blinkit'],['zomato-gold','zomato'],['duolingo','duolingo'],['phonepe-balance','phonepe'],['linkedin-49','linkedin'],['myntra','myntra'],['spotify-lyrics','wrapped'],['cred-rewards','cred'],['chatgpt-voice','chatgpt']];
+
+/* ---------------- dot-matrix headline ---------------- */
+const C={k:[7,45,89],b:[124,196,236],p:[255,46,126],w:[255,255,255],P:[224,21,106]};
+const ICONS=[
+`..kkkkk..
+.kbbbbbk.
+kbbwwbbbk
+kbwbbbbbk
+kbbbbbbbk
+.kbbbbbk.
+..kkkkkp.
+.......pp
+........p`,
+`..kkkkk..
+..kwwwk..
+..kbbbk..
+..kbpbk..
+..kbbbk..
+..kbbbk..
+..kwwwk..
+..kkpkk..
+..kkkkk..`,
+`kk.......
+.kkkkkkkk
+.kbbbbbbk
+.kbbbbbbk
+.kbbbbbk.
+.kkkkkkk.
+.k.......
+.kkkkkkk.
+..p...p..`,
+`..ppppp..
+.pwwwwwp.
+pwkkkkkwp
+pwwwwkwwp
+pwkkkkkwp
+pwwkkwwwp
+pwwwkkwwp
+.pwwwwkp.
+..ppppp..`,
+`.........
+......pp.
+......pp.
+...kk.pp.
+...kk.pp.
+kk.kk.pp.
+kk.kk.pp.
+kkkkkkkkk
+.........`,
+`....k....
+...kkk...
+..kbbbk..
+..kbbbk..
+..kbbbk..
+.kbbbbbk.
+kkkkkkkkk
+....p....
+.........`,
+`.....pppp
+.......pp
+......p.p
+.....p...
+k...p....
+.k.p.....
+..k......
+kkkkkkkkk
+.........`];
+const G={
+O:['.###.','#...#','#...#','#...#','#...#','#...#','.###.'],
+N:['#...#','##..#','#.#.#','#.#.#','#..##','#...#','#...#'],
+E:['#####','#....','#....','####.','#....','#....','#####'],
+U:['#...#','#...#','#...#','#...#','#...#','#...#','.###.'],
+M:['#...#','##.##','#.#.#','#.#.#','#...#','#...#','#...#'],
+B:['####.','#...#','#...#','####.','#...#','#...#','####.'],
+R:['####.','#...#','#...#','####.','#.#..','#..#.','#...#']};
+const cv=$('#dots'),cx=cv.getContext('2d');
+let D=[],dS=10,dW=0,dH=0,t0=performance.now(),mouse={x:-999,y:-999};
+function buildDots(){
+  const lines=mob?['ONE','NUMBER']:['ONE NUMBER'];
+  const iconRows=mob?[ICONS.slice(0,4),ICONS.slice(4)]:[ICONS];
+  const txt=[];let tW=0;const tH=lines.length*7+(lines.length-1)*2;
+  const lineW=l=>[...l].reduce((w,ch,i)=>w+(ch==' '?3:5)+(i<l.length-1?1:0),0);
+  lines.forEach(l=>tW=Math.max(tW,lineW(l)));
+  const ic=[];let iW=0;const iH=iconRows.length*9+(iconRows.length-1)*2;
+  iconRows.forEach(r=>iW=Math.max(iW,r.length*9+(r.length-1)*2));
+  const cols=Math.max(tW,iW),rows=Math.max(tH,iH);
+  dS=Math.min(mob?(vw*.86)/cols:(vw*.8)/cols, mob?11:17, (vh*(mob?.18:.2))/rows);
+  dW=cols*dS;dH=rows*dS;
+  const dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=Math.round(dW*dpr);cv.height=Math.round((dH+40)*dpr);cv.style.width=dW+'px';cv.style.height=(dH+40)+'px';
+  cx.setTransform(dpr,0,0,dpr,0,20*dpr);
+  lines.forEach((l,li)=>{let x=(cols-lineW(l))/2;const y0=(rows-tH)/2+li*9;
+    [...l].forEach((ch,ci)=>{
+      if(ch===' '){x+=4;return}
+      const g=G[ch];const isOne=mob?li===0:ci<3;
+      g.forEach((r,ry)=>[...r].forEach((c,rx)=>{if(c==='#')txt.push({x:x+rx,y:y0+ry,c:isOne?'P':'k'})}));
+      x+=6;
+    });
+  });
+  iconRows.forEach((row,ri)=>{const w=row.length*9+(row.length-1)*2;let x=(cols-w)/2;const y0=(rows-iH)/2+ri*11;
+    row.forEach(icon=>{icon.split('\n').forEach((r,ry)=>[...r].forEach((c,rx)=>{if(c!=='.')ic.push({x:x+rx,y:y0+ry,c})}));x+=11;});
+  });
+  const sx=a=>a.sort((p,q)=>p.x-q.x||p.y-q.y);
+  sx(txt);sx(ic);
+  const M=Math.max(txt.length,ic.length);
+  D=[];
+  for(let i=0;i<M;i++){
+    const a=ic[Math.floor(i*ic.length/M)],b=txt[Math.floor(i*txt.length/M)];
+    const dupA=i>0&&Math.floor((i-1)*ic.length/M)===Math.floor(i*ic.length/M);
+    const dupB=i>0&&Math.floor((i-1)*txt.length/M)===Math.floor(i*txt.length/M);
+    D.push({ax:a.x,ay:a.y,ac:C[a.c],as:dupA?0:1,bx:b.x,by:b.y,bc:C[b.c],bs:dupB?0:1,
+      r1:Math.random(),r2:Math.random(),vx:(Math.random()-.5),vy:(Math.random()-.5)-.6,ox:0,oy:0,
+      sx0:(Math.random()-.5)*cols*1.4,sy0:(Math.random()-.5)*rows*3});
+  }
+}
+let exitE=0;
+function drawDots(now){
+  const t=(now-t0)/1000;
+  cx.clearRect(-20,-20,dW+40,dH+60);
+  const rr=dS*.2;
+  for(const d of D){
+    const appear=RM?1:eob(clamp((t-.1-d.r1*.5)/.6));
+    const lag=(d.bx/(dW/dS))*.35+d.r2*.12;
+    const m=RM?1:eio(clamp((t-1.45-lag)/.95));
+    let x=lerp(d.sx0,d.ax,clamp(appear)),y=lerp(d.sy0,d.ay,clamp(appear));
+    y+=(1-m)*Math.sin(t*3+d.ax*.35)*.12;
+    x=lerp(x,d.bx,m); y=lerp(y,d.by,m);
+    y-=Math.sin(m*Math.PI)*(1.5+d.r1*2);
+    let s=lerp(d.as*clamp(appear,0,1.3),d.bs,m);
+    const col=[0,1,2].map(i=>Math.round(lerp(d.ac[i],d.bc[i],m)));
+    let px=x*dS,py=y*dS;
+    const dx=px-mouse.x,dy=py-mouse.y,dd=Math.hypot(dx,dy),R=dS*5;
+    let tx=0,ty=0;if(dd<R&&dd>0){const f=(1-dd/R)**2*dS*1.6;tx=dx/dd*f;ty=dy/dd*f}
+    d.ox+=(tx-d.ox)*.18;d.oy+=(ty-d.oy)*.18;
+    px+=d.ox+d.vx*exitE*dS*28;py+=d.oy+d.vy*exitE*dS*28;
+    s*=1-exitE*.6;
+    if(s<=0.01)continue;
+    const z=dS*.8*s;
+    cx.globalAlpha=1-exitE*exitE;
+    cx.fillStyle=`rgb(${col})`;
+    cx.beginPath();cx.roundRect(px+(dS-z)/2,py+(dS-z)/2,z,z,rr*s);cx.fill();
+  }
+  cx.globalAlpha=1;
+}
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top-20});
+cv.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-999});
+
+/* ---------------- cards (each one opens its teardown) ---------------- */
+const cardsEl=$('#cards');let CARDS=[];
+function buildCards(){
+  cardsEl.innerHTML='';
+  const list=mob?ALL.slice(0,14):ALL;const seen={};
+  CARDS=list.map(([img,app],i)=>{
+    const d=T[app];const pop=!!d.pop;
+    const el=document.createElement(pop?'div':'a');el.className='card'+(pop?' pop':'');
+    if(!pop){el.href='#'+d.h;el.setAttribute('aria-label',d.app+' teardown')}
+    const first=!seen[app];seen[app]=1;
+    el.innerHTML=`<div class="im"><img src="shots/cards/${img}.jpg" alt="${d.app} app screen"></div><span class="lbl">${d.app}${first?`<span class="m">${d.tag}</span>`:''}${pop?'':'<span class="go">&nbsp;· Read →</span>'}</span>`;
+    cardsEl.appendChild(el);
+    const rnd=(n)=>{const x=Math.sin((i+1)*(n*12.9898+78.233))*43758.5453;return x-Math.floor(x)};
+    return {el,app,pop:!!T[app].pop,i,r:[rnd(1),rnd(2),rnd(3),rnd(4),rnd(5)],x:0,y:vh,rot:0,s:1,o:0,w:.08+rnd(6)*.06,lbl:el.querySelector('.lbl')};
+  });
+}
+let cw=180,ch=240;
+function sizes(){
+  cw=mob?Math.min(104,vw*.27):clamp(vw*.125,130,205);ch=cw*1.32;
+  cardsEl.style.setProperty('--cw',cw+'px');
+}
+function L_fan(c){
+  const F=mob?7:9;const j=c.i;
+  if(j>=F) return {x:(c.r[0]-.5)*vw*.6,y:vh*.5+ch,rot:(c.r[1]-.5)*30,s:.9,o:0};
+  const spread=mob?9:7;const a=(j-(F-1)/2)*spread*Math.PI/180;
+  const R=mob?vh*.9:vh*1.25;const fy=mob?vh*.5-ch*.42:vh*.5-ch*.36;
+  const dep=.4+c.r[1]*.8;
+  return {x:R*Math.sin(a)+par.x*40*dep,y:fy+R*(1-Math.cos(a))+par.y*24*dep,rot:a*180/Math.PI+par.x*3*dep,s:1,o:1};
+}
+let SLOT=[];
+function slots(n){
+  SLOT=[];
+  if(mob){const h=Math.ceil(n/2);for(let k=0;k<n;k++){const top=k<h,j=top?k:k-h,m=top?h:n-h;const x=(j-(m-1)/2)*(vw*.92/(m-1||1))*.92;const y=(top?-1:1)*(vh*.335+(j%2?vh*.075:0));SLOT[k]={x,y}}return}
+  const hx=vw/2-cw*.55,hy=vh/2-ch*.5-(vh>700?14:0),per=4*hx+4*hy;
+  const order=[...Array(n).keys()].sort((a,b)=>((a*7)%n)-((b*7)%n));
+  for(let k=0;k<n;k++){
+    let d=((k+.5)/n*per+per*.03)%per,x,y;
+    if(d<2*hx){x=-hx+d;y=-hy}
+    else if(d<2*hx+2*hy){x=hx;y=-hy+(d-2*hx)}
+    else if(d<4*hx+2*hy){x=hx-(d-2*hx-2*hy);y=hy}
+    else {x=-hx;y=hy-(d-4*hx-2*hy)}
+    SLOT[order[k]]={x,y};
+  }
+}
+function L_scatter(c,n,p){
+  if(SLOT.length!==n)slots(n);
+  const S=SLOT[c.i],pull=mob?0:.06+c.r[0]*.1,drift=(p-.3);
+  return {x:S.x*(1-pull)+drift*(c.r[3]-.5)*vw*.14,y:S.y*(1-pull)+drift*(c.r[4]-.5)*vh*.12,rot:(c.r[2]-.5)*(mob?18:24),s:(mob?.56:.68)+c.r[3]*(mob?.16:.22),o:1};
+}
+let wheelRot=0,topApp=null;
+function L_wheel(c,n){
+  const step=2*Math.PI/n;
+  const R=Math.max(1.12*cw/(2*Math.sin(Math.PI/n)),mob?vw*.78:vw*.48);
+  const topY=mob?-vh*.24:-vh*.2;const cyy=topY+R;
+  let d=((c.i-wheelRot)%n+n)%n;if(d>n/2)d-=n;
+  const th=-Math.PI/2+d*step,near=Math.max(0,1-Math.abs(d));
+  return {x:R*Math.cos(th),y:cyy+R*Math.sin(th),rot:d*step*180/Math.PI,s:1+near*.14,o:1};
+}
+let par={x:0,y:0,tx:0,ty:0};
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;par.tx=e.clientX/vw-.5;par.ty=e.clientY/vh-.5});
+const KF=[[0,'fan'],[.06,'fan'],[.24,'scatter'],[.42,'scatter'],[.57,'wheel'],[1,'wheel']];
+const LAY={fan:L_fan,scatter:L_scatter,wheel:L_wheel};
+function target(c,n,p){
+  let k=0;while(k<KF.length-2&&p>KF[k+1][0])k++;
+  const [p0,a]=KF[k],[p1,b]=KF[k+1];
+  const t=sm(0,1,(p-p0)/(p1-p0||1));
+  const A=LAY[a](c,n,p),B=a===b?A:LAY[b](c,n,p);
+  return {x:lerp(A.x,B.x,t),y:lerp(A.y,B.y,t),rot:lerp(A.rot,B.rot,t),s:lerp(A.s,B.s,t),o:lerp(A.o,B.o,t)};
+}
+
+/* ---------------- about bio letters ---------------- */
+const bio=$('#bio');const BCH=[];
+(()=>{const words=bio.textContent.trim().split(/\s+/);bio.innerHTML='';
+  words.forEach(w=>{const sp=document.createElement('span');sp.style.whiteSpace='nowrap';[...w].forEach(c=>{const s=document.createElement('span');s.className='ch';s.textContent=c;sp.appendChild(s);BCH.push(s)});bio.appendChild(sp);bio.appendChild(document.createTextNode(' '))});})();
+
+/* ---------------- reveal ---------------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+HOME.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* ---------------- portrait magnet ---------------- */
+const port=$('#port');let mg={x:0,y:0,tx:0,ty:0};
+$('#me').addEventListener('pointermove',e=>{const r=port.getBoundingClientRect();mg.tx=clamp((e.clientX-(r.left+r.width/2))/r.width,-1,1);mg.ty=clamp((e.clientY-(r.top+r.height/2))/r.height,-1,1)});
+$('#me').addEventListener('pointerleave',()=>{mg.tx=mg.ty=0});
+
+
+/* ---------------- heading reveals ---------------- */
+HOME.querySelectorAll('.head h2,.h2:not(.hi)').forEach(h=>{h.innerHTML=`<span class="msk"><span>${h.innerHTML}</span></span>`});
+
+(()=>{const h=document.querySelector('.hi');const t=h.textContent.trim();h.innerHTML='';let i=0;t.split(' ').forEach((w,wi)=>{const ws=document.createElement('span');ws.style.cssText='display:inline-block;white-space:nowrap;overflow:hidden;padding-bottom:.08em;vertical-align:top';[...w].forEach(c=>{const s=document.createElement('span');s.className='ltr';s.textContent=c;s.style.transitionDelay=(i++*.035)+'s';ws.appendChild(s)});if(wi)h.appendChild(document.createTextNode(' '));h.appendChild(ws)})})();
+
+/* ---------------- smooth wheel scrolling ---------------- */
+let sTarget=scrollY,sCur=scrollY,sOn=false;
+if(!RM&&matchMedia('(pointer:fine)').matches){
+  addEventListener('wheel',e=>{if(e.ctrlKey||HOME.hidden)return;if(document.body.classList.contains('lock')){if(!e.target.closest('[data-own-scroll]'))e.preventDefault();return}e.preventDefault();
+    const d=e.deltaMode===1?e.deltaY*32:e.deltaY;
+    sTarget=clamp(sTarget+d,0,document.documentElement.scrollHeight-innerHeight);sOn=true},{passive:false});
+  addEventListener('scroll',()=>{if(!sOn){sTarget=sCur=scrollY}});
+  document.addEventListener('click',e=>{if(HOME.hidden)return;const a=e.target.closest('a[href^="#"]');if(!a||a.closest('#more'))return;const t=a.getAttribute('href');const el=t.length>1&&document.querySelector(t);
+    if(el||t==='#'){e.preventDefault();sTarget=el?clamp(el.getBoundingClientRect().top+scrollY-20,0,document.documentElement.scrollHeight-innerHeight):0;sOn=true}});
+}
+function smooth(){if(!sOn)return;sCur+=(sTarget-sCur)*.1;if(Math.abs(sTarget-sCur)<.5){sCur=sTarget;sOn=false}scrollTo(0,sCur)}
+
+
+/* more about me drawer */
+(()=>{const open=()=>{document.body.classList.add('lock');$('#more').setAttribute('aria-hidden','false')},close=()=>{document.body.classList.remove('lock');$('#more').setAttribute('aria-hidden','true')};
+document.addEventListener('click',e=>{if(e.target.closest('[data-more]')){e.preventDefault();open()}else if(e.target.closest('[data-moreclose]')||e.target.id==='mscrim')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const chk=()=>{if(location.hash==='#more'&&!HOME.hidden)setTimeout(()=>{const a=$('#me');scrollTo(0,a.offsetTop);sTarget=sCur=scrollY;open()},300)};chk();addEventListener('hashchange',chk);})();
+/* ---------------- layout ---------------- */
+function layout(){
+  vw=innerWidth;vh=innerHeight;const m=vw<640;
+  const rebuild=m!==mob||!CARDS.length;mob=m;
+  sizes();buildDots();if(rebuild)buildCards();SLOT=[];
+}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120)});
+layout();
+
+/* ---------------- main loop ---------------- */
+const pin=$('#pin'),story=$('#story'),hero=$('#hero'),proc=$('#proc'),wheelc=$('#wheelc'),hint=$('#hint');
+const wt=$('#wt'),wnum=$('#wnum'),wlab=$('#wlab'),wgo=$('#wgo'),wbox=$('#wbox');
+const SC=[...HOME.querySelectorAll('.sc')];
+const cprev=$('#cprev'),cpL=[...document.querySelectorAll('#cplist li')],cpbar=$('#cpbar');
+const meimg=$('#meimg'),disc=$('#disc'),b1=$('#b1'),b2=$('#b2');
+let last=performance.now(),first=true;
+function setTop(app){if(app===topApp)return;topApp=app;const d=T[app];wt.textContent=d.t;wnum.textContent=d.n;wlab.textContent=d.l;wgo.href='#'+d.h;
+  wbox.classList.remove('swap');void wbox.offsetWidth;wbox.classList.add('swap')}
+function frame(now){
+  const dt=Math.min(64,now-last);last=now;
+  if(HOME.hidden){requestAnimationFrame(frame);return}
+  par.x+=(par.tx-par.x)*.06;par.y+=(par.ty-par.y)*.06;
+  smooth();
+  const sr=story.getBoundingClientRect();
+  const p=clamp(-sr.top/(sr.height-vh));
+  const inStory=sr.bottom>0&&sr.top<vh;
+  if(inStory){
+    exitE=sm(.005,.09,p);
+    hero.style.opacity=1-sm(.03,.1,p);
+    hero.style.transform=`translateY(${-p*vh*1.2}px)`;
+    hero.style.visibility=p>.11?'hidden':'visible';
+    hint.style.opacity=1-sm(0,.02,p);
+    if(exitE<1)drawDots(now);
+    const po=sm(.2,.26,p)*(1-sm(.42,.48,p));
+    proc.style.opacity=po;proc.style.visibility=po>.01?'visible':'hidden';
+    proc.style.transform=`translateY(${(1-sm(.16,.23,p))*40-sm(.36,.42,p)*40}px)`;
+    const wo=sm(.55,.61,p);
+    wheelc.style.opacity=wo;wheelc.style.visibility=wo>.01?'visible':'hidden';
+    const n=CARDS.length;
+    const FE=FEAT.filter(i=>i<n),raw=sm(.6,.95,p)*(FE.length-1),fl=Math.min(FE.length-2,Math.floor(raw)),fr=raw-fl;
+    wheelRot=p<.6?FE[0]-(1-sm(.46,.6,p))*2:FE[fl]+(FE[fl+1]-FE[fl])*sm(.25,.8,fr);
+    const tg=sm(.21,.26,p)*(1-sm(.4,.46,p));
+    let best=null,bd=9;
+    CARDS.forEach(c=>{
+      const g=target(c,n,p);
+      const k=RM?1:1-Math.pow(1-c.w,dt/16.67);
+      if(first){c.x=g.x;c.y=g.y;c.rot=g.rot;c.s=g.s;c.o=g.o}
+      c.x+=(g.x-c.x)*k;c.y+=(g.y-c.y)*k;c.rot+=(g.rot-c.rot)*k;c.s+=(g.s-c.s)*k;c.o+=(g.o-c.o)*Math.min(1,k*1.6);
+      c.el.style.transform=`translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) rotate(${c.rot.toFixed(2)}deg) scale(${c.s.toFixed(3)})`;
+      c.el.style.opacity=c.o.toFixed(3);
+      c.el.style.pointerEvents=c.o>.5?'auto':'none';
+      c.lbl.style.setProperty('--tg',clamp(tg*1.25-c.r[0]*.25).toFixed(3));
+      let d=((c.i-wheelRot)%n+n)%n;if(d>n/2)d-=n;if(!c.pop&&Math.abs(d)<bd){bd=Math.abs(d);best=c}
+    });
+    if(p>.5&&best){CARDS.forEach(c=>{let d=((c.i-wheelRot)%n+n)%n;if(d>n/2)d-=n;c.el.style.zIndex=100-Math.round(Math.abs(d)*4)});setTop(best.app)}
+    else CARDS.forEach(c=>c.el.style.zIndex=c.i);
+    if(!topApp)setTop(CARDS[0].app);
+    const topY=mob?-vh*.24:-vh*.2;
+    pin.style.transform=`translate3d(0,${(topY-ch*.5*1.14-8).toFixed(1)}px,0)`;pin.style.opacity=sm(.57,.62,p);
+  }
+  // stacking cards
+  SC.forEach((c,i)=>{let s=1;for(let j=i+1;j<SC.length;j++){const r=SC[j].getBoundingClientRect();const top=parseFloat(getComputedStyle(SC[j]).top);s-=.045*clamp((vh-r.top)/(vh-top))}
+    c.style.transform=`scale(${s.toFixed(4)})`;c.style.filter=s<.999?`brightness(${(1-(1-s)*1.6).toFixed(3)})`:''});
+  SC.forEach(c=>{const r=c.getBoundingClientRect();const k=sm(0,1,(vh-r.top)/(vh*.75));c.querySelector('.ph').style.setProperty('--sp',(.15+k*.85).toFixed(3))});
+  if(cpL.length){const r=cprev.getBoundingClientRect();const f=clamp((vh*.9-r.top)/(r.height*.9));const nd=Math.min(4,Math.floor(f*5));
+    cpL.forEach((li,i)=>{li.classList.toggle('done',i<nd);li.classList.toggle('now',i===nd&&f>.05)});cpbar.style.width=(nd/cpL.length*100+(f>.05?4:0))+'%'}
+  // bio letters
+  const ar=bio.getBoundingClientRect();
+  if(ar.top<vh&&ar.bottom>0){const f=clamp((vh*.85-ar.top)/(ar.height+vh*.35));const nOn=Math.floor(f*BCH.length);BCH.forEach((s,i)=>s.classList.toggle('on',i<nOn))}
+  // portrait magnet
+  mg.x+=(mg.tx-mg.x)*.08;mg.y+=(mg.ty-mg.y)*.08;
+  meimg.style.transform=`translateX(-50%) translate(${(mg.x*22).toFixed(2)}px,${(mg.y*12).toFixed(2)}px) rotate(${(mg.x*2).toFixed(2)}deg)`;
+  disc.style.transform=`translate(${(-mg.x*14).toFixed(2)}px,${(-mg.y*10).toFixed(2)}px)`;
+  b1.style.transform=`translate(${(mg.x*38).toFixed(1)}px,${(mg.y*26).toFixed(1)}px)`;
+  b2.style.transform=`translate(${(mg.x*-30).toFixed(1)}px,${(mg.y*-20).toFixed(1)}px)`;
+  first=false;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+
+/* ===== article extras: lens grid, contents rail, learn nudge ===== */
+(()=>{
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+// keep annotated screens to a readable height (pins are % based, so scale the whole box)
+$$('.mkimg').forEach(b=>{const i=b.querySelector('img');if(!i)return;const w=+i.getAttribute('width'),h=+i.getAttribute('height');if(!w||!h)return;
+  const r=w/h;b.style.maxWidth=Math.round(Math.min(980,(r<1?600:560)*r))+'px';b.style.marginInline='auto'});
+$$('.art').forEach(art=>{
+  // group consecutive lens boxes into one row
+  $$('.lens',art).forEach(l=>{if(l.parentNode.classList.contains('lens3'))return;const run=[l];let n=l.nextElementSibling;while(n&&n.classList.contains('lens')){run.push(n);n=n.nextElementSibling}
+    if(run.length>1){const g=document.createElement('div');g.className='lens3';l.before(g);run.forEach(x=>g.appendChild(x))}});
+  const isTeardown=!art.classList.contains('gw')&&!/^v-(guide-|break-into-pm|privacy)/.test(art.id);
+  if(!isTeardown)return;
+  // a quiet way into the course, before "next teardown"
+  const nx=art.querySelector('.nextg');
+  if(nx&&!art.querySelector('.nudge')){const d=document.createElement('div');d.className='nudge';
+    d.innerHTML='<div><span class="mono dot">Learn the method</span><h3>Want to find the <em>one number</em> yourself?</h3><p>The AI PM path teaches the metric thinking behind every teardown, with exercises you can put in a portfolio.</p></div><a class="btn btn-ink" href="#guide-ai-pm">Start the AI PM path <span class="ar">→</span></a>';
+    nx.before(d)}
+  // contents rail from the h2s
+  const hs=$$('.body h2',art);if(hs.length<3)return;
+  hs.forEach((h,i)=>{if(!h.id)h.id=art.id.replace(/^v-/,'')+'-s'+(i+1)});
+  const rail=document.createElement('nav');rail.className='trail';rail.setAttribute('aria-label','In this teardown');
+  rail.innerHTML='<span class="mono">In this teardown</span><ol><span class="tb"></span>'+hs.map(h=>'<li><a href="#'+h.id+'"><i></i>'+h.textContent.replace(/^The metric:.*/,'The metric')+'</a></li>').join('')+'</ol>';
+  art.appendChild(rail);
+  const lis=$$('li',rail),tb=rail.querySelector('.tb');
+  rail.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-110,behavior:'smooth'})});
+  let tk=false;const upd=()=>{tk=false;if(art.hidden){rail.classList.remove('on');return}const vh=innerHeight;const first=hs[0].getBoundingClientRect().top,ar=art.getBoundingClientRect();
+    const rr=rail.getBoundingClientRect(),rx=rr.right+20;let clash=false;
+    if(rr.width){for(const el of art.querySelectorAll(':scope>*:not(.trail),.col>*,.body>*')){const b=el.getBoundingClientRect();if(b.bottom<rr.top-10||b.top>rr.bottom+10||b.left>rx)continue;if(b.width&&b.height){clash=true;break}}}
+    rail.classList.toggle('on',!clash&&first<vh*.9&&ar.bottom>vh*.6);let on=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<vh*.35)on=i});
+    lis.forEach((l,i)=>{l.classList.toggle('on',i===on);l.classList.toggle('past',i<on)});
+    tb.style.height=Math.max(0,Math.min(100,(vh*.35-first)/(ar.bottom-first)*100))+'%'};
+  addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('hashchange',()=>setTimeout(upd,60));upd();
+});
+})();
+
 </script>
 <script>/* AIP-JS */
 {
@@ -3476,7 +4623,7 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
   };
   const toast=(html)=>{let t=document.querySelector('.aip-toast');if(!t){t=document.createElement('div');t.className='aip-toast';t.setAttribute('role','status');document.body.append(t)}
     t.innerHTML=html;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),4200)};
-  const burst=(el)=>{const r=el.getBoundingClientRect(),cols=['#ff2e7e','#072d59','#ffc2d8','#3a5ba8','#16695e'];
+  const burst=(el)=>{const r=el.getBoundingClientRect(),cols=['#ff2e7e','#06222e','#ffc2d8','#3a5ba8','#16695e'];
     for(let i=0;i<18;i++){const d=document.createElement('i');d.className='aip-burst';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';
       d.style.background=cols[i%cols.length];const a=Math.random()*Math.PI*2,R=50+Math.random()*70;d.style.setProperty('--dx',Math.cos(a)*R+'px');d.style.setProperty('--dy',Math.sin(a)*R-30+'px');document.body.append(d);setTimeout(()=>d.remove(),1000)}};
   boxes.forEach(b=>b.addEventListener('change',()=>{
@@ -3496,19 +4643,19 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
   const cv=document.getElementById('aip-cert-c'),nm=document.getElementById('aip-cert-name'),dl=document.getElementById('aip-cert-dl'),st=document.getElementById('aip-cert-st');
   function drawCert(){
     if(!cv)return;const g=cv.getContext('2d'),W=1200,H=628,all=total&&ids.every(i=>done[i]);
-    g.fillStyle='#dbf2fc';g.fillRect(0,0,W,H);g.fillStyle='#072d59';g.fillRect(0,0,W,14);
+    g.fillStyle='#dff1f7';g.fillRect(0,0,W,H);g.fillStyle='#06222e';g.fillRect(0,0,W,14);
     const cols=['#4a6572','#3a5ba8','#b83a4f','#6650b8','#16695e','#875510','#a83c78','#377a3d','#2a4552'];
     cols.forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(96+i*58,H-90,20,0,Math.PI*2);g.fill()});
     g.fillStyle='#e0156a';g.font='700 28px "Space Grotesk",system-ui,sans-serif';g.fillText('THE METRIC LENS · FREE COURSE',80,110);
-    g.fillStyle='#072d59';g.font='800 64px "Space Grotesk",system-ui,sans-serif';g.fillText('AI product management,',80,200);g.fillText('from zero to interview-ready',80,272);
+    g.fillStyle='#06222e';g.font='800 64px "Space Grotesk",system-ui,sans-serif';g.fillText('AI product management,',80,200);g.fillText('from zero to interview-ready',80,272);
     const name=(nm&&nm.value.trim())||'Your name';
-    g.font='500 30px Inter,system-ui,sans-serif';g.fillStyle='#3e5677';g.fillText('Completed by',80,350);
-    g.font='800 52px "Space Grotesk",system-ui,sans-serif';g.fillStyle='#072d59';g.fillText(name,80,412,W-160);
-    g.font='500 24px Inter,system-ui,sans-serif';g.fillStyle='#3e5677';
+    g.font='500 30px Inter,system-ui,sans-serif';g.fillStyle='#3f5a66';g.fillText('Completed by',80,350);
+    g.font='800 52px "Space Grotesk",system-ui,sans-serif';g.fillStyle='#06222e';g.fillText(name,80,412,W-160);
+    g.font='500 24px Inter,system-ui,sans-serif';g.fillStyle='#3f5a66';
     g.fillText('9 phases · '+total+' lessons · evals, metrics, cost, design and shipping',80,462);
     let when=new Date();try{const s=localStorage.getItem(DKEY);if(s)when=new Date(s)}catch(e){}
     g.textAlign='right';g.fillText(when.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+' · themetriclens.com',W-80,H-80);g.textAlign='left';
-    if(!all){g.fillStyle='rgba(219,242,252,.78)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(140,H/2-50,W-280,80);g.fillStyle='#072d59';g.font='800 40px "Space Grotesk",system-ui,sans-serif';g.textAlign='center';
+    if(!all){g.fillStyle='rgba(223,241,247,.78)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(140,H/2-50,W-280,80);g.fillStyle='#06222e';g.font='800 40px "Space Grotesk",system-ui,sans-serif';g.textAlign='center';
       const k=ids.filter(i=>done[i]).length;g.font='800 34px "Space Grotesk",system-ui,sans-serif';g.fillText('🔒 Unlocks when you finish all '+total+' lessons ('+k+' done)',W/2,H/2+2);g.textAlign='left'}
     if(dl){dl.setAttribute('aria-disabled',all?'false':'true');if(st)st.textContent=all?'Post it on LinkedIn and tag me, I\'d love to see it.':'Finish every lesson to unlock the download.'}
   }

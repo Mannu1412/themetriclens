@@ -29,7 +29,7 @@ SITE = 'https://themetriclens.com'
 NAME = 'The Metric Lens'
 AUTHOR = 'Mayank Tripathi'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html']
+STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html']
 NOT_ARTICLES = {'home', 'about', 'break-into-pm', 'toolkit-all', 'privacy', 'notfound'}
 VIEW_RE = re.compile(r'<(section|article) class="(view[^"]*)" id="v-([a-z0-9-]+)"([^>]*)>')
 

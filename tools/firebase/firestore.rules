@@ -1,0 +1,42 @@
+rules_version = '2';
+// Firestore rules for The Metric Lens course accounts.
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+    // a learner's profile and synced progress
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+
+    // project answers: id is <uid>_<module key>, e.g. abc123_m3
+    match /submissions/{id} {
+      function ownerWrite() {
+        let d = request.resource.data;
+        return signedIn() && request.auth.token.email_verified == true
+          && d.uid == request.auth.uid
+          && id == request.auth.uid + '_' + d.k
+          && d.k is string && d.k.matches('m[0-9]{1,2}')
+          && d.answer is string && d.answer.size() <= 15000
+          && d.link is string && d.link.size() <= 500
+          && d.status == 'submitted';
+      }
+      allow get: if signedIn() && (id.matches(request.auth.uid + '_m[0-9]{1,2}') || isAdmin());
+      allow list: if isAdmin();
+      allow create: if ownerWrite() && !('feedback' in request.resource.data);
+      allow update: if (ownerWrite() && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['answer', 'link', 'status', 'submittedAt', 'name', 'email', 'title', 'lesson']))
+                    || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['feedback', 'feedbackAt', 'status']));
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // reviewers: add a document whose ID is your user ID (shown on /review.html)
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}

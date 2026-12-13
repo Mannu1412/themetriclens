@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Review project answers · The Metric Lens</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#072d59;--bg:#dbf2fc;--line:#c9dbe6;--mute:#4d6780;--pink:#ff2e7e;--red:#e0156a;--paper:#f4fbfe}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:32px 16px 80px}
+h1{font:700 30px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 24px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--red);color:#fff;font:600 15px system-ui,sans-serif;padding:11px 20px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5}
+pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;overflow:auto}
+.rv-sum{font-size:17px}
+.rv-tabs{display:flex;gap:8px;margin:0 0 16px}
+.rv-tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:600 14px system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.rv-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rv-list{display:grid;gap:16px}
+.rv-card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--pink);border-radius:16px;padding:18px 20px}
+.rv-card.done{border-left-color:#3b8b5a}
+.rv-card header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 10px}
+.rv-card header span,.rv-card time{color:var(--mute);font-size:14px}
+.rv-card header em{font-style:normal;font-weight:600;font-size:14px;background:var(--paper);border-radius:999px;padding:2px 10px}
+.rv-ans{background:var(--paper);border-radius:10px;padding:12px 14px;margin:0 0 12px;white-space:normal;overflow-wrap:anywhere}
+.rv-card label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.rv-card textarea{font:15px/1.5 Inter,system-ui,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;width:100%}
+.rv-act{display:flex;align-items:center;gap:12px;margin-top:10px}
+.rv-st{color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.top a{color:var(--ink)}
+.aip-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90vw}
+.aip-toast.show{transform:translate(-50%,0);opacity:1}
+/* sign-in modal (same as the course) */
+.fpj-modal{position:fixed;inset:0;z-index:1000;background:rgba(7,45,89,.45);display:grid;place-items:center;padding:16px}
+.fpj-modal[hidden]{display:none}
+.fpj-mbox{position:relative;width:100%;max-width:430px;background:#fff;border-radius:20px;padding:28px 26px 22px}
+.fpj-mbox h2{margin:0 0 6px}
+.fpj-mx{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;background:none;font-size:26px;cursor:pointer}
+.fpj-mtabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:999px;padding:4px;margin:0 0 16px}
+.fpj-mtabs button{border:0;background:none;border-radius:999px;padding:9px;font-weight:600;cursor:pointer}
+.fpj-mtabs button.on{background:#fff}
+.fpj-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:600;cursor:pointer}
+.fpj-mor{text-align:center;color:var(--mute);font-size:13px}
+.fpj-mform{display:grid;gap:12px}
+.fpj-mform label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.fpj-mform label[hidden],.fpj-mforgot[hidden]{display:none}
+.fpj-mform input{font:16px Inter,system-ui,sans-serif;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px}
+.fpj-merr{color:#b4123e;font-size:14px;margin:0}
+.fpj-mforgot{background:none;border:0;text-decoration:underline;cursor:pointer}
+.fpj-msub,.fpj-mfine{color:var(--mute);font-size:14px}
+</style>
+<script>window.TML_FB=null;</script>
+</head>
+<body>
+<main>
+<div class="top"><a href="/first-pm-job/">← Course</a></div>
+<h1>Project answers</h1>
+<p class="lead">Answers learners sent from the module projects. Write your feedback and send it. The learner sees it under that project.</p>
+<div id="tml-review"><p>Loading…</p></div>
+</main>
+<script type="module">
+if(window.TML_FB){import('/js/tml-auth.js')}else{document.getElementById('tml-review').innerHTML='<p>Accounts aren\'t set up yet: the Firebase config is missing.</p>'}
+</script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+/* The Metric Lens: course accounts (Firebase Auth) and project submissions (Firestore).
+   Source for /js/tml-auth.js. Build: see auth/README.md. Loaded by fpj.js only on course pages,
+   and only when window.TML_FB (the public web config) is set. */
+import { initializeApp } from 'firebase/app';
+import {
+  getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signInWithPopup, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail,
+  updateProfile, signOut, connectAuthEmulator, deleteUser, browserLocalPersistence, setPersistence
+} from 'firebase/auth';
+import {
+  getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc, collection, getDocs,
+  query, orderBy, serverTimestamp, updateDoc
+} from 'firebase/firestore/lite';
+
+const cfg = window.TML_FB;
+const app = initializeApp(cfg);
+const auth = getAuth(app);
+const db = getFirestore(app);
+if (location.hostname === 'localhost' && localStorage.getItem('tml-emu') === '1') {
+  connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, 'localhost', 8080);
+}
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+const root = document.documentElement;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried', 'tml-fpj-date', 'tml-fpj-last'];
+const SUB_KEYS = $$('.fpj-submit').map(b => b.dataset.k);
+let user = null;
+let lastSubs = {};
+
+/* ---------- messages ---------- */
+const ERR = {
+  'auth/invalid-email': 'That email address doesn\'t look right.',
+  'auth/missing-password': 'Please enter a password.',
+  'auth/weak-password': 'Use at least 6 characters for your password.',
+  'auth/email-already-in-use': 'There\'s already an account with this email. Try logging in.',
+  'auth/invalid-credential': 'Email or password is wrong.',
+  'auth/wrong-password': 'Email or password is wrong.',
+  'auth/user-not-found': 'No account with this email. Try signing up.',
+  'auth/too-many-requests': 'Too many tries. Please wait a few minutes and try again.',
+  'auth/popup-closed-by-user': 'The Google window was closed before signing in.',
+  'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
+  'auth/network-request-failed': 'Couldn\'t reach the sign-in service. Check your connection.',
+  'auth/requires-recent-login': 'For safety, please log out, log in again, and then delete your account.',
+  'permission-denied': 'You don\'t have access to that.'
+};
+const msg = e => ERR[e && e.code] || 'Something went wrong. Please try again.';
+
+/* ---------- sign-in modal ---------- */
+let modal;
+function buildModal() {
+  modal = document.createElement('div');
+  modal.className = 'fpj-modal';
+  modal.hidden = true;
+  modal.innerHTML = `<div class="fpj-mbox" role="dialog" aria-modal="true" aria-labelledby="fpj-mt">
+  <button type="button" class="fpj-mx" aria-label="Close">×</button>
+  <p class="aip-lab">Free course</p>
+  <h2 id="fpj-mt">Create your free account</h2>
+  <p class="fpj-msub">Sign up to open every lesson, save your progress across devices, and send your project answers for feedback.</p>
+  <div class="fpj-mtabs" role="tablist"><button type="button" data-mode="up" class="on">Sign up</button><button type="button" data-mode="in">Log in</button></div>
+  <button type="button" class="fpj-google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
+  <p class="fpj-mor"><span>or with email</span></p>
+  <form class="fpj-mform" novalidate>
+    <label class="fpj-mname">Your name<input name="name" type="text" autocomplete="name" maxlength="60" placeholder="As it should appear on your completion card"></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>Password<input name="pw" type="password" autocomplete="new-password" minlength="6" required></label>
+    <p class="fpj-merr" role="alert"></p>
+    <button type="submit" class="btn fpj-mgo">Create account</button>
+    <button type="button" class="fpj-mforgot">Forgot your password?</button>
+  </form>
+  <p class="fpj-mfine">Free. No spam. Your email is used only for your account and my feedback on your projects. <a href="#privacy">Privacy</a></p>
+</div>`;
+  document.body.append(modal);
+  const f = modal.querySelector('form'), err = modal.querySelector('.fpj-merr');
+  modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.fpj-mx')) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+  $$('.fpj-mtabs button', modal).forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  modal.querySelector('.fpj-google').addEventListener('click', async () => {
+    err.textContent = '';
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); closeModal(); } catch (e) { err.textContent = msg(e); }
+  });
+  modal.querySelector('.fpj-mforgot').addEventListener('click', async () => {
+    const em = f.email.value.trim();
+    if (!em) { err.textContent = 'Type your email above first, then tap this again.'; f.email.focus(); return; }
+    try { await sendPasswordResetEmail(auth, em); err.textContent = 'If there\'s an account for that email, a reset link is on its way.'; } catch (e) { err.textContent = msg(e); }
+  });
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.textContent = '';
+    const em = f.email.value.trim(), pw = f.pw.value, nm = f.name.value.trim();
+    const go = f.querySelector('.fpj-mgo'); go.disabled = true;
+    try {
+      if (modal.dataset.mode === 'up') {
+        if (!nm) { err.textContent = 'Please add your name.'; f.name.focus(); go.disabled = false; return; }
+        const cr = await createUserWithEmailAndPassword(auth, em, pw);
+        await updateProfile(cr.user, { displayName: nm });
+        try { await sendEmailVerification(cr.user); } catch (x) {}
+        await saveProfile(cr.user, nm);
+        paintAll(cr.user);
+        toast('Account created. Check your inbox to verify your email, so you can send project answers.');
+      } else {
+        await signInWithEmailAndPassword(auth, em, pw);
+      }
+      closeModal();
+    } catch (x) { err.textContent = msg(x); }
+    go.disabled = false;
+  });
+}
+function setMode(m) {
+  modal.dataset.mode = m;
+  $$('.fpj-mtabs button', modal).forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  modal.querySelector('#fpj-mt').textContent = m === 'up' ? 'Create your free account' : 'Welcome back';
+  modal.querySelector('.fpj-mname').hidden = m !== 'up';
+  modal.querySelector('.fpj-mgo').textContent = m === 'up' ? 'Create account' : 'Log in';
+  modal.querySelector('.fpj-mforgot').hidden = m === 'up';
+  modal.querySelector('input[name=pw]').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+  modal.querySelector('.fpj-merr').textContent = '';
+}
+let lastFocus = null;
+function openModal(m = 'up') {
+  if (!modal) buildModal();
+  lastFocus = document.activeElement;
+  setMode(m); modal.hidden = false; root.classList.add('fpj-modal-open');
+  setTimeout(() => modal.querySelector(m === 'up' ? 'input[name=name]' : 'input[name=email]').focus(), 30);
+}
+function closeModal() {
+  if (!modal) return; modal.hidden = true; root.classList.remove('fpj-modal-open');
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-fpj-auth]');
+  if (!t) return;
+  e.preventDefault();
+  const a = t.dataset.fpjAuth;
+  if (a === 'up' || a === 'in') openModal(a);
+  else if (a === 'out') signOut(auth).then(() => toast('You\'re logged out. Your progress stays saved in your account.'));
+  else if (a === 'verify' && user) sendEmailVerification(user).then(() => toast('Verification email sent. Check your inbox and spam folder.')).catch(x => toast(msg(x)));
+  else if (a === 'delete') deleteAccount();
+});
+
+function toast(t) {
+  let el = document.querySelector('.aip-toast');
+  if (!el) { el = document.createElement('div'); el.className = 'aip-toast'; el.setAttribute('role', 'status'); document.body.append(el); }
+  el.textContent = t; el.classList.add('show'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 5200);
+}
+
+/* ---------- account bar and gate ---------- */
+function paintAll(u) {
+  const name = u ? (u.displayName || (u.email || '').split('@')[0]) : '';
+  $$('[data-fpj-acct]').forEach(el => {
+    el.hidden = false;
+    el.innerHTML = u
+      ? `<span>Signed in as <b>${esc(name)}</b></span>${u.emailVerified ? '' : ' <button type="button" data-fpj-auth="verify">Resend verification email</button>'}<button type="button" data-fpj-auth="out">Log out</button>`
+      : `<span>The course is free with an account.</span><button type="button" class="on" data-fpj-auth="up">Sign up free</button><button type="button" data-fpj-auth="in">Log in</button>`;
+  });
+  $$('[data-fpj-acct-del]').forEach(el => { el.hidden = !u; });
+  const nm = document.getElementById('fpj-cert-name');
+  if (u && nm && !nm.value && u.displayName) { nm.value = u.displayName; nm.dispatchEvent(new Event('input')); }
+}
+
+/* ---------- progress sync ---------- */
+const readLocal = () => { const o = {}; PKEYS.forEach(k => { const v = localStorage.getItem(k); if (v != null) o[k] = v; }); return o; };
+const parse = s => { try { return JSON.parse(s || '{}') || {}; } catch (e) { return {}; } };
+async function saveProfile(u, name) {
+  const d = { email: u.email || '', updatedAt: serverTimestamp() }, nm = name || u.displayName;
+  if (nm) d.name = nm;
+  await setDoc(doc(db, 'users', u.uid), d, { merge: true });
+}
+async function pullProgress(u) {
+  let cloud = {};
+  try { const s = await getDoc(doc(db, 'users', u.uid)); if (s.exists()) cloud = s.data().progress || {}; } catch (e) { return; }
+  const local = readLocal(), merged = {};
+  for (const k of ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried']) merged[k] = JSON.stringify(Object.assign({}, parse(cloud[k]), parse(local[k])));
+  const ln = parse(local['tml-fpj-notes']), cn = parse(cloud['tml-fpj-notes']), notes = Object.assign({}, cn);
+  Object.keys(ln).forEach(k => { if ((ln[k] || '').trim()) notes[k] = ln[k]; });
+  merged['tml-fpj-notes'] = JSON.stringify(notes);
+  for (const k of ['tml-fpj-date', 'tml-fpj-last']) { const v = local[k] || cloud[k]; if (v) merged[k] = v; }
+  Object.entries(merged).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
+  window.dispatchEvent(new Event('tml-progress-sync'));
+  pushProgress(true);
+}
+let pushT = null;
+function pushProgress(now) {
+  if (!user) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => {
+    setDoc(doc(db, 'users', user.uid), { progress: readLocal(), updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+  }, now ? 0 : 1500);
+}
+window.addEventListener('tml-progress-change', () => pushProgress(false));
+
+/* ---------- project submissions ---------- */
+const subId = (uid, k) => uid + '_' + k;
+const fmtDate = ts => { try { return ts.toDate().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
+async function loadSubs(u) {
+  const out = {};
+  await Promise.all(SUB_KEYS.concat(courseSubKeys()).filter((k, i, a) => a.indexOf(k) === i).map(async k => {
+    try { const s = await getDoc(doc(db, 'submissions', subId(u.uid, k))); if (s.exists()) out[k] = s.data(); } catch (e) {}
+  }));
+  return out;
+}
+const courseSubKeys = () => $$('[data-fpj-sub-row]').map(r => r.dataset.fpjSubRow);
+function paintSubmit(box, u, sub) {
+  const st = box.querySelector('.fpj-sst'), fb = box.querySelector('.fpj-sfb'), form = box.querySelector('form');
+  box.classList.toggle('out', !u);
+  form.hidden = !u;
+  box.querySelector('.fpj-sout').hidden = !!u;
+  if (!u) { st.textContent = ''; fb.hidden = true; return; }
+  if (sub && !form.dataset.touched) { form.answer.value = sub.answer || ''; form.link.value = sub.link || ''; }
+  if (sub && sub.status === 'reviewed') st.innerHTML = `<b>Feedback ready</b> · sent ${esc(fmtDate(sub.submittedAt))}`;
+  else if (sub) st.innerHTML = `<b>Sent ${esc(fmtDate(sub.submittedAt))}.</b> I'll reply within 2 to 3 working days, right here.`;
+  else st.textContent = '';
+  form.querySelector('button[type=submit]').textContent = sub ? 'Update my answer' : 'Send my answer';
+  if (sub && sub.feedback) { fb.hidden = false; fb.innerHTML = `<p class="aip-lab">My feedback · ${esc(fmtDate(sub.feedbackAt))}</p><div>${esc(sub.feedback).replace(/\n/g, '<br>')}</div>`; }
+  else fb.hidden = true;
+  box.querySelector('.fpj-sverify').hidden = u.emailVerified || (u.providerData || []).some(p => p.providerId === 'google.com');
+}
+function wireSubmit(box) {
+  const form = box.querySelector('form');
+  form.addEventListener('input', () => { form.dataset.touched = '1'; });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!user) { openModal('up'); return; }
+    const err = box.querySelector('.fpj-serr'); err.textContent = '';
+    const answer = form.answer.value.trim(), link = form.link.value.trim();
+    if (answer.length < 40 && !link) { err.textContent = 'Write your answer (at least a few lines), or add a link to your doc.'; return; }
+    if (link && !/^https:\/\/\S+$/.test(link)) { err.textContent = 'The link should start with https://'; return; }
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    try {
+      await user.reload(); user = auth.currentUser; await user.getIdToken(true);
+      const ref = doc(db, 'submissions', subId(user.uid, box.dataset.k));
+      const data = { uid: user.uid, k: box.dataset.k, lesson: box.dataset.n, title: box.dataset.t, name: user.displayName || '', email: user.email || '', answer: answer.slice(0, 15000), link: link.slice(0, 500), status: 'submitted', submittedAt: serverTimestamp() };
+      await setDoc(ref, data, { merge: true });
+      delete form.dataset.touched;
+      const s = await getDoc(ref);
+      lastSubs[box.dataset.k] = s.data();
+      paintSubmit(box, user, s.data());
+      toast('Answer sent. I\'ll reply with feedback within 2 to 3 working days.');
+    } catch (x) {
+      err.textContent = x && x.code === 'permission-denied' ? 'Please verify your email first (check your inbox), then send again.' : msg(x);
+    }
+    btn.disabled = false;
+  });
+}
+function paintCourseSubs(u, subs) {
+  $$('[data-fpj-sub-row]').forEach(r => {
+    const s = subs && subs[r.dataset.fpjSubRow], em = r.querySelector('em');
+    em.textContent = !u ? '' : !s ? 'Not sent' : s.status === 'reviewed' ? 'Feedback ready' : 'Waiting for feedback';
+    r.classList.toggle('fb', !!(s && s.status === 'reviewed'));
+  });
+}
+
+/* ---------- delete account ---------- */
+async function deleteAccount() {
+  if (!user) return;
+  if (!confirm('Delete your account, your saved progress and your project answers? This can\'t be undone.')) return;
+  try {
+    const subs = Object.keys(lastSubs).length ? lastSubs : await loadSubs(user);
+    await Promise.all(Object.keys(subs).map(k => deleteDoc(doc(db, 'submissions', subId(user.uid, k))).catch(() => {})));
+    await deleteDoc(doc(db, 'users', user.uid)).catch(() => {});
+    await deleteUser(user);
+    toast('Your account has been deleted.');
+  } catch (x) { toast(msg(x)); }
+}
+
+/* ---------- reviewer page (review.html) ---------- */
+async function reviewPage(u) {
+  const el = document.getElementById('tml-review');
+  if (!el) return;
+  if (!u) { el.innerHTML = '<p>Log in with the account you use for the course.</p><button class="btn" data-fpj-auth="in">Log in</button>'; return; }
+  let isAdmin = false;
+  try { isAdmin = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch (e) {}
+  if (!isAdmin) {
+    el.innerHTML = `<p>This account can't review submissions yet.</p><p>To make it a reviewer: in the Firebase console, open Firestore, create a collection called <code>admins</code>, and add a document whose ID is:</p><pre>${esc(u.uid)}</pre><p>Leave the document's fields empty (or add <code>name</code>), save, and reload this page.</p><button class="btn ghost" data-fpj-auth="out">Log out</button>`;
+    return;
+  }
+  el.innerHTML = '<p>Loading submissions…</p>';
+  let rows = [];
+  try { rows = (await getDocs(query(collection(db, 'submissions'), orderBy('submittedAt', 'desc')))).docs.map(d => ({ id: d.id, ...d.data() })); }
+  catch (x) { el.innerHTML = `<p>${esc(msg(x))}</p>`; return; }
+  const pend = rows.filter(r => r.status !== 'reviewed');
+  const card = r => `<article class="rv-card ${r.status === 'reviewed' ? 'done' : ''}" data-id="${esc(r.id)}">
+    <header><b>${esc(r.name || '(no name)')}</b> <span>${esc(r.email)}</span><em>${esc(r.lesson)} ${esc(r.title || '')}</em><time>${esc(fmtDate(r.submittedAt))}</time></header>
+    ${r.link ? `<p><a href="${esc(r.link)}" target="_blank" rel="noopener nofollow">${esc(r.link)}</a></p>` : ''}
+    <div class="rv-ans">${esc(r.answer).replace(/\n/g, '<br>')}</div>
+    <label>Your feedback<textarea rows="6">${esc(r.feedback || '')}</textarea></label>
+    <div class="rv-act"><button class="btn" type="button">${r.status === 'reviewed' ? 'Update feedback' : 'Send feedback'}</button><span class="rv-st">${r.status === 'reviewed' ? 'Sent ' + esc(fmtDate(r.feedbackAt)) : 'Waiting'}</span></div>
+  </article>`;
+  el.innerHTML = `<p class="rv-sum"><b>${pend.length}</b> waiting for feedback · ${rows.length} in total</p>
+    <div class="rv-tabs"><button type="button" class="on" data-f="pend">Waiting</button><button type="button" data-f="all">All</button></div>
+    <div class="rv-list">${rows.map(card).join('') || '<p>No submissions yet.</p>'}</div>`;
+  const setF = f => { $$('.rv-tabs button', el).forEach(b => b.classList.toggle('on', b.dataset.f === f)); $$('.rv-card', el).forEach(c => { c.hidden = f === 'pend' && c.classList.contains('done'); }); };
+  $$('.rv-tabs button', el).forEach(b => b.addEventListener('click', () => setF(b.dataset.f))); setF('pend');
+  $$('.rv-card', el).forEach(c => c.querySelector('.rv-act button').addEventListener('click', async () => {
+    const t = c.querySelector('textarea').value.trim(); if (!t) return;
+    const b = c.querySelector('.rv-act button'); b.disabled = true;
+    try { await updateDoc(doc(db, 'submissions', c.dataset.id), { feedback: t.slice(0, 15000), feedbackAt: serverTimestamp(), status: 'reviewed' }); c.classList.add('done'); c.querySelector('.rv-st').textContent = 'Sent just now'; b.textContent = 'Update feedback'; }
+    catch (x) { c.querySelector('.rv-st').textContent = msg(x); }
+    b.disabled = false;
+  }));
+}
+
+/* ---------- start ---------- */
+$$('.fpj-submit').forEach(wireSubmit);
+onAuthStateChanged(auth, async u => {
+  user = u;
+  root.classList.remove('fpj-pend');
+  root.classList.toggle('fpj-in', !!u);
+  root.classList.toggle('fpj-out', !u);
+  paintAll(u);
+  window.dispatchEvent(new Event('tml-auth-change'));
+  $$('.fpj-submit').forEach(b => paintSubmit(b, u, null));
+  paintCourseSubs(u, null);
+  if (u) {
+    saveProfile(u).catch(() => {});
+    pullProgress(u);
+    const subs = await loadSubs(u);
+    lastSubs = subs;
+    $$('.fpj-submit').forEach(b => paintSubmit(b, u, subs[b.dataset.k]));
+    paintCourseSubs(u, subs);
+  }
+  reviewPage(u);
+});
+window.tmlAuth = { open: openModal };

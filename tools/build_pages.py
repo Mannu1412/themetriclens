@@ -185,7 +185,7 @@ def main(out):
                   'publisher': {'@type': 'Organization', 'name': NAME, 'url': SITE + '/'}}
         else:
             ld = None
-        boot = '<script>window.TML_HOME="v-%s";(function(m){window.TML_GO=function(h){if(m[h])return m[h];var x=/^aip(\\d)-\\d+$/.exec(h);return x?"/guide-ai-pm-"+x[1]+"/#"+h:null}})(%s);</script>' % (
+        boot = '<script>window.TML_HOME="v-%s";(function(m){window.TML_GO=function(h){if(m[h])return m[h];var x=/^aip(\\d)-\\d+$/.exec(h);if(x)return "/guide-ai-pm-"+x[1]+"/#"+h;x=/^fpj(\\d+)-\\d+$/.exec(h);return x?"/first-pm-job-"+x[1]+"/#"+h:null}})(%s);</script>' % (
             r, json.dumps(go_map, separators=(',', ':')))
         extra = boot + ('\n<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False) if ld else '')
         page = page.replace('</title>', '</title>\n' + extra, 1)

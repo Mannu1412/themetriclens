@@ -171,7 +171,7 @@ def main(out):
                 page = sub_meta(page, 'name', 'description', desc)
                 page = sub_meta(page, 'property', 'og:description', desc)
                 page = sub_meta(page, 'name', 'twitter:description', desc)
-        if r == 'privacy':
+        if r in ('privacy', 'profile'):
             page = page.replace('</title>', '</title>\n<meta name="robots" content="noindex">', 1)
 
         # structured data
@@ -207,7 +207,7 @@ def main(out):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='utf-8') as f:
             f.write(page)
-        if r != 'privacy':
+        if r not in ('privacy', 'profile'):
             pages.append(canon)
 
     with open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8') as f:

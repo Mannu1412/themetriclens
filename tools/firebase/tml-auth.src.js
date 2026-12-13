@@ -75,6 +75,7 @@ function setMode(root, m) {
   root.querySelector('.fpj-mgo').textContent = m === 'up' ? 'Create account' : 'Log in';
   root.querySelector('.fpj-mforgot').hidden = m === 'up';
   root.querySelector('input[name=pw]').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+  root.querySelector('input[name=pw]').placeholder = m === 'up' ? 'At least 6 characters' : '';
   root.querySelector('.fpj-merr').textContent = '';
 }
 function wireForm(root, done) {
@@ -113,7 +114,7 @@ function wireForm(root, done) {
 }
 $$('[data-fpj-form]').forEach(h => {
   const card = document.createElement('div'); card.className = 'fpj-fcard'; card.innerHTML = formMarkup();
-  h.append(card); wireForm(card, () => {});
+  h.append(card); wireForm(card, () => {}); if (h.dataset.modeStart) setMode(card, h.dataset.modeStart);
 });
 let modal;
 function buildModal() {
@@ -169,13 +170,45 @@ function paintAll(u) {
   $$('[data-fpj-acct]').forEach(el => {
     el.hidden = !u;
     el.innerHTML = u
-      ? `<span class="fpj-av">${esc((name || '?').charAt(0).toUpperCase())}</span><span>Signed in as <b>${esc(name)}</b></span>${u.emailVerified || (u.providerData || []).some(p => p.providerId === 'google.com') ? '' : '<button type="button" data-fpj-auth="verify">Resend verification email</button>'}<button type="button" data-fpj-auth="out">Log out</button>`
+      ? `<a class="fpj-me" href="#profile"><span class="fpj-av">${esc((name || '?').charAt(0).toUpperCase())}</span><span>Signed in as <b>${esc(name)}</b></span></a><a class="fpj-mylink" href="#profile">My profile</a><button type="button" data-fpj-auth="out">Log out</button>`
       : '';
   });
   $$('[data-fpj-acct-del]').forEach(el => { el.hidden = !u; });
   const nm = document.getElementById('fpj-cert-name');
   if (u && nm && !nm.value && u.displayName) { nm.value = u.displayName; nm.dispatchEvent(new Event('input')); }
 }
+
+/* ---------- profile page ---------- */
+const isGoogle = u => (u.providerData || []).some(p => p.providerId === 'google.com');
+const hasPassword = u => (u.providerData || []).some(p => p.providerId === 'password');
+function paintProfile(u) {
+  const pv = document.getElementById('v-profile');
+  if (!pv || !u) return;
+  const name = u.displayName || (u.email || '').split('@')[0];
+  const since = (() => { try { return new Date(u.metadata.creationTime).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); } catch (e) { return ''; } })();
+  const set = (sel, t) => $$(sel, pv).forEach(el => { el.textContent = t; });
+  set('[data-prof-name]', name);
+  set('[data-prof-av]', (name || '?').charAt(0).toUpperCase());
+  set('[data-prof-meta]', [u.email, since && 'learning since ' + since].filter(Boolean).join(' · '));
+  set('[data-prof-email]', u.email || '');
+  set('[data-prof-provider]', [isGoogle(u) && 'Google', hasPassword(u) && 'Email and password'].filter(Boolean).join(', ') || 'Email');
+  set('[data-prof-since]', since);
+  const vb = pv.querySelector('[data-prof-verify]'); if (vb) vb.hidden = u.emailVerified || isGoogle(u);
+  const rb = pv.querySelector('[data-prof-reset]'); if (rb) rb.hidden = !hasPassword(u);
+  const f = pv.querySelector('.pf-nameform'); if (f && !f.dataset.touched) f.name.value = u.displayName || '';
+}
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('.pf-nameform'); if (!f) return;
+  e.preventDefault(); const ok = f.querySelector('.pf-ok'); const nm = f.name.value.trim();
+  if (!user || !nm) { ok.textContent = 'Please type a name.'; return; }
+  try { await updateProfile(user, { displayName: nm }); await saveProfile(user, nm); delete f.dataset.touched; paintAll(user); paintProfile(user); ok.textContent = 'Saved.'; }
+  catch (x) { ok.textContent = msg(x); }
+});
+document.addEventListener('input', e => { const f = e.target.closest('.pf-nameform'); if (f) f.dataset.touched = '1'; });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-prof-reset]'); if (!b || !user) return;
+  try { await sendPasswordResetEmail(auth, user.email); toast('Reset link sent to ' + user.email + '. Check your inbox.'); } catch (x) { toast(msg(x)); }
+});
 
 /* ---------- progress sync ---------- */
 const readLocal = () => { const o = {}; PKEYS.forEach(k => { const v = localStorage.getItem(k); if (v != null) o[k] = v; }); return o; };
@@ -266,7 +299,13 @@ function paintCourseSubs(u, subs) {
     const s = subs && subs[r.dataset.fpjSubRow], em = r.querySelector('em');
     em.textContent = !u ? '' : !s ? 'Not sent' : s.status === 'reviewed' ? 'Feedback ready' : 'Waiting for feedback';
     r.classList.toggle('fb', !!(s && s.status === 'reviewed'));
+    r.classList.toggle('sent', !!s);
+    const fb = r.querySelector('[data-fpj-sub-fb]');
+    if (fb) { fb.hidden = !(s && s.feedback); if (s && s.feedback) fb.innerHTML = `<p class="aip-lab">My feedback · ${esc(fmtDate(s.feedbackAt))}</p><div>${esc(s.feedback).replace(/\n/g, '<br>')}</div>`; }
   });
+  const all = Object.values(subs || {});
+  $$('[data-prof-sent]').forEach(el => { el.textContent = all.length; });
+  $$('[data-prof-fb]').forEach(el => { el.textContent = all.filter(x => x.status === 'reviewed').length; });
 }
 
 /* ---------- delete account ---------- */
@@ -327,6 +366,7 @@ onAuthStateChanged(auth, async u => {
   root.classList.toggle('fpj-in', !!u);
   root.classList.toggle('fpj-out', !u);
   paintAll(u);
+  paintProfile(u);
   window.dispatchEvent(new Event('tml-auth-change'));
   $$('.fpj-submit').forEach(b => paintSubmit(b, u, null));
   paintCourseSubs(u, null);

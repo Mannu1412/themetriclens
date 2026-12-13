@@ -964,6 +964,9 @@ table th[scope=row]{text-align:left;font-weight:700}
 @media(max-width:600px){.aip-toast{bottom:72px}}
 
 /* /AIP-CSS */
+/* Learn page: start button in ink like every other page (must sit in this layer to beat the AIP-CSS !important) */
+.aip-course .aip-hero .aip-go{background:var(--ink)!important;color:#fff!important}
+.aip-course .aip-hero .aip-go:hover{background:#04203f!important}
 }/* /RD-LAYERED */</style>
 <style id="rd-css">
 :root{
@@ -1542,6 +1545,18 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .tnav.solid::before{opacity:1}
 .tnav.dark::before{background:color-mix(in srgb,#072d59 86%,transparent);border-bottom-color:rgba(255,255,255,.08)}
 .tnav.open::before{opacity:1}
+
+/* ===== Learn page opens like Guides and Toolkit: same intro, same blue page, cards on top ===== */
+#v-guide-ai-pm .aip-hero h1{font:500 clamp(46px,6.2vw,96px)/.95 var(--disp);letter-spacing:-.045em}
+#v-guide-ai-pm .aip-hero .dek{font-size:clamp(17px,1.4vw,20px);color:var(--muted)}
+#v-guide-ai-pm.art{background:var(--bg);box-shadow:0 0 0 100vmax var(--bg)}
+#v-guide-ai-pm .aip-side{background:#fff}
+#v-guide-ai-pm .aip-cta{margin-top:24px}
+@media (max-width:900px){
+  #v-guide-ai-pm .aip-side{display:none}
+  #v-guide-ai-pm .aip-cta{flex-direction:column;align-items:stretch;gap:14px}
+  #v-guide-ai-pm .aip-hero .aip-go{justify-content:center;width:100%}
+}
 </style>
 </head>
 <body>
@@ -3076,8 +3091,7 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <!-- GUIDE-GEN guide-ai-pm -->
 <article class="view art gw aip aip-course aip-home" id="v-guide-ai-pm" hidden style="--pc:#2a4552;--pt:#edf3f6">
 <header class="aip-hero">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
-  <p class="aip-phk">Free course · Break into PM</p>
+  <p class="aip-phk">Learn · Free course</p>
   <h1>AI product management, from zero to interview-ready</h1>
   <p class="dek">The job is still "pick the problem, pick the metric". The new part is that the product is probabilistic. Short lessons, real exercises, no code.</p>
   <div class="aip-chips"><span>No code needed</span><span>3 to 8 min lessons</span><span>Ends with a portfolio</span><span>By Mayank Tripathi</span></div>

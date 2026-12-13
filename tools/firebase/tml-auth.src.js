@@ -1,6 +1,7 @@
 /* The Metric Lens: course accounts (Firebase Auth) and project submissions (Firestore).
-   Source for /js/tml-auth.js. Build: see auth/README.md. Loaded by fpj.js only on course pages,
-   and only when window.TML_FB (the public web config) is set. */
+   Source for /js/tml-auth.js. Build: see auth/README.md. Loaded by the site-wide account script
+   (acct.js) on course and profile pages, for signed-in visitors, or when someone clicks Log in.
+   Only runs when window.TML_FB (the public web config) is set. */
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
@@ -25,7 +26,11 @@ setPersistence(auth, browserLocalPersistence).catch(() => {});
 const root = document.documentElement;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried', 'tml-fpj-date', 'tml-fpj-last'];
+/* every course's progress keys, synced to users/{uid}.progress. tml-courses: when each course was started and last opened */
+const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried', 'tml-fpj-date', 'tml-fpj-last',
+  'tml-aip-done', 'tml-aip-port', 'tml-aip-date', 'tml-aip-last', 'tml-courses'];
+const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port'];
+const VALS = ['tml-fpj-date', 'tml-fpj-last', 'tml-aip-date', 'tml-aip-last'];
 const SUB_KEYS = $$('.fpj-submit').map(b => b.dataset.k);
 let user = null;
 let lastSubs = {};
@@ -101,7 +106,7 @@ function wireForm(root, done) {
         await updateProfile(cr.user, { displayName: nm });
         try { await sendEmailVerification(cr.user); } catch (x) {}
         await saveProfile(cr.user, nm);
-        paintAll(cr.user);
+        paintAll(cr.user); announce(cr.user);
         toast('Account created. Check your inbox to verify your email, so you can send project answers.');
       } else {
         await signInWithEmailAndPassword(auth, em, pw);
@@ -154,7 +159,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   const a = t.dataset.fpjAuth;
   if (a === 'up' || a === 'in') openModal(a);
-  else if (a === 'out') signOut(auth).then(() => toast('You\'re logged out. Your progress stays saved in your account.'));
+  else if (a === 'out') logOut();
   else if (a === 'verify' && user) sendEmailVerification(user).then(() => toast('Verification email sent. Check your inbox and spam folder.')).catch(x => toast(msg(x)));
   else if (a === 'delete') deleteAccount();
 });
@@ -167,13 +172,6 @@ function toast(t) {
 /* ---------- account bar and gate ---------- */
 function paintAll(u) {
   const name = u ? (u.displayName || (u.email || '').split('@')[0]) : '';
-  $$('[data-fpj-acct]').forEach(el => {
-    el.hidden = !u;
-    el.innerHTML = u
-      ? `<a class="fpj-me" href="#profile"><span class="fpj-av">${esc((name || '?').charAt(0).toUpperCase())}</span><span>Signed in as <b>${esc(name)}</b></span></a><a class="fpj-mylink" href="#profile">My profile</a><button type="button" data-fpj-auth="out">Log out</button>`
-      : '';
-  });
-  $$('[data-fpj-acct-del]').forEach(el => { el.hidden = !u; });
   const nm = document.getElementById('fpj-cert-name');
   if (u && nm && !nm.value && u.displayName) { nm.value = u.displayName; nm.dispatchEvent(new Event('input')); }
 }
@@ -201,7 +199,7 @@ document.addEventListener('submit', async e => {
   const f = e.target.closest('.pf-nameform'); if (!f) return;
   e.preventDefault(); const ok = f.querySelector('.pf-ok'); const nm = f.name.value.trim();
   if (!user || !nm) { ok.textContent = 'Please type a name.'; return; }
-  try { await updateProfile(user, { displayName: nm }); await saveProfile(user, nm); delete f.dataset.touched; paintAll(user); paintProfile(user); ok.textContent = 'Saved.'; }
+  try { await updateProfile(user, { displayName: nm }); await saveProfile(user, nm); delete f.dataset.touched; paintAll(user); paintProfile(user); announce(user); ok.textContent = 'Saved.'; }
   catch (x) { ok.textContent = msg(x); }
 });
 document.addEventListener('input', e => { const f = e.target.closest('.pf-nameform'); if (f) f.dataset.touched = '1'; });
@@ -222,22 +220,41 @@ async function pullProgress(u) {
   let cloud = {};
   try { const s = await getDoc(doc(db, 'users', u.uid)); if (s.exists()) cloud = s.data().progress || {}; } catch (e) { return; }
   const local = readLocal(), merged = {};
-  for (const k of ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried']) merged[k] = JSON.stringify(Object.assign({}, parse(cloud[k]), parse(local[k])));
+  for (const k of MAPS) if (cloud[k] || local[k]) merged[k] = JSON.stringify(Object.assign({}, parse(cloud[k]), parse(local[k])));
+  const cc = parse(cloud['tml-courses']), lc = parse(local['tml-courses']), courses = {};
+  new Set([...Object.keys(cc), ...Object.keys(lc)]).forEach(id => {
+    const a = cc[id] || {}, b = lc[id] || {}, pick = (x, y, f) => (x && y) ? f(x, y) : (x || y);
+    courses[id] = { since: pick(a.since, b.since, (x, y) => x < y ? x : y), seen: pick(a.seen, b.seen, (x, y) => x > y ? x : y) };
+  });
+  if (Object.keys(courses).length) merged['tml-courses'] = JSON.stringify(courses);
   const ln = parse(local['tml-fpj-notes']), cn = parse(cloud['tml-fpj-notes']), notes = Object.assign({}, cn);
   Object.keys(ln).forEach(k => { if ((ln[k] || '').trim()) notes[k] = ln[k]; });
   merged['tml-fpj-notes'] = JSON.stringify(notes);
-  for (const k of ['tml-fpj-date', 'tml-fpj-last']) { const v = local[k] || cloud[k]; if (v) merged[k] = v; }
+  for (const k of VALS) { const v = local[k] || cloud[k]; if (v) merged[k] = v; }
   Object.entries(merged).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
+  pulled = true;
   window.dispatchEvent(new Event('tml-progress-sync'));
   pushProgress(true);
 }
-let pushT = null;
+let pushT = null, pulled = false;
+/* mergeFields: the progress map is replaced as a whole, so a course reset also clears it in the account */
+const writeProgress = u => setDoc(doc(db, 'users', u.uid), { progress: readLocal(), updatedAt: serverTimestamp() }, { mergeFields: ['progress', 'updatedAt'] });
 function pushProgress(now) {
-  if (!user) return;
+  if (!user || !pulled) return;
   clearTimeout(pushT);
-  pushT = setTimeout(() => {
-    setDoc(doc(db, 'users', user.uid), { progress: readLocal(), updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
-  }, now ? 0 : 1500);
+  pushT = setTimeout(() => { writeProgress(user).catch(() => {}); }, now ? 0 : 1500);
+}
+/* on log out or delete, this device forgets the account's progress (it stays in the account), so the next person on a shared computer starts clean */
+const clearLocal = () => {
+  PKEYS.concat('tml-acct').forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  window.dispatchEvent(new Event('tml-progress-sync'));
+};
+async function logOut() {
+  clearTimeout(pushT);
+  if (user && pulled) await writeProgress(user).catch(() => {});
+  await signOut(auth);
+  clearLocal();
+  toast('You\'re logged out. Your progress is saved in your account.');
 }
 window.addEventListener('tml-progress-change', () => pushProgress(false));
 
@@ -317,6 +334,7 @@ async function deleteAccount() {
     await Promise.all(Object.keys(subs).map(k => deleteDoc(doc(db, 'submissions', subId(user.uid, k))).catch(() => {})));
     await deleteDoc(doc(db, 'users', user.uid)).catch(() => {});
     await deleteUser(user);
+    clearLocal();
     toast('Your account has been deleted.');
   } catch (x) { toast(msg(x)); }
 }
@@ -359,20 +377,27 @@ async function reviewPage(u) {
 }
 
 /* ---------- start ---------- */
+window.tmlAuth = { open: openModal, logOut, user: null, admin: false };
 $$('.fpj-submit').forEach(wireSubmit);
+const info = u => u && { name: u.displayName || (u.email || '').split('@')[0], email: u.email || '', verified: !!u.emailVerified || isGoogle(u), since: u.metadata && u.metadata.creationTime };
+function announce(u) {
+  window.tmlAuth.user = info(u);
+  window.dispatchEvent(new CustomEvent('tml-auth-change', { detail: info(u) }));
+}
 onAuthStateChanged(auth, async u => {
-  user = u;
+  user = u; pulled = false; window.tmlAuth.admin = false;
   root.classList.remove('fpj-pend');
   root.classList.toggle('fpj-in', !!u);
   root.classList.toggle('fpj-out', !u);
   paintAll(u);
   paintProfile(u);
-  window.dispatchEvent(new Event('tml-auth-change'));
+  announce(u);
   $$('.fpj-submit').forEach(b => paintSubmit(b, u, null));
   paintCourseSubs(u, null);
   if (u) {
     saveProfile(u).catch(() => {});
     pullProgress(u);
+    getDoc(doc(db, 'admins', u.uid)).then(d => { if (d.exists() && user === u) { window.tmlAuth.admin = true; window.dispatchEvent(new Event('tml-admin')); } }).catch(() => {});
     const subs = await loadSubs(u);
     lastSubs = subs;
     $$('.fpj-submit').forEach(b => paintSubmit(b, u, subs[b.dataset.k]));
@@ -380,4 +405,4 @@ onAuthStateChanged(auth, async u => {
   }
   reviewPage(u);
 });
-window.tmlAuth = { open: openModal };
+

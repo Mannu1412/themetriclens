@@ -30,3 +30,12 @@ In the browser set `localStorage.tml-emu = "1"` on localhost to use the emulator
 - `users/{uid}`: name, email, progress (localStorage keys tml-fpj-*).
 - `submissions/{uid}_m{N}`: answer, link, status submitted/reviewed, feedback, timestamps.
 - `admins/{uid}`: reviewers. /review.html shows a signed-in user their UID and how to add it.
+
+## Site-wide account (added 2026-12-13)
+- `acct.js` (concatenated before fpj.js into the FPJ-JS block, with the config filled in) puts **Log in** or the avatar menu in the header of every page. On phones it sits inside the menu panel. Its styles are `acct.css`, written unlayered as `<style id="acct-css">` before `</head>`.
+- tml-auth.js loads only when needed: on course and profile pages, when the browser is idle for someone signed in on this device (`tml-acct` hint in localStorage), or on a Log in click.
+- Progress for both courses syncs: `tml-fpj-*`, `tml-aip-*` and `tml-courses` (when each course was started and last opened). A course counts as started once a lesson is opened or ticked.
+- Pushes replace the whole `progress` map (mergeFields), so a course reset also clears it in the account.
+- Log out and delete clear this device's progress keys (the account keeps them), for shared computers.
+- /profile/ is built from `<script id="tml-cat">` (lesson ids and titles for both courses; the AI PM path's are read from its sidebar in index.html). Course cards: `course_card()` in gen.py, `COURSE_INFO`, covers in `visuals.COURSE`.
+- Firestore rules did not change.

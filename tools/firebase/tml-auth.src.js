@@ -48,40 +48,43 @@ const ERR = {
 };
 const msg = e => ERR[e && e.code] || 'Something went wrong. Please try again.';
 
-/* ---------- sign-in modal ---------- */
-let modal;
-function buildModal() {
-  modal = document.createElement('div');
-  modal.className = 'fpj-modal';
-  modal.hidden = true;
-  modal.innerHTML = `<div class="fpj-mbox" role="dialog" aria-modal="true" aria-labelledby="fpj-mt">
-  <button type="button" class="fpj-mx" aria-label="Close">×</button>
-  <p class="aip-lab">Free course</p>
-  <h2 id="fpj-mt">Create your free account</h2>
-  <p class="fpj-msub">Sign up to open every lesson, save your progress across devices, and send your project answers for feedback.</p>
+/* ---------- sign-in form (inline on module pages, modal elsewhere) ---------- */
+const GOOGLE_SVG = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+let fid = 0;
+function formMarkup() {
+  const n = ++fid;
+  return `<h3 class="fpj-mt" id="fpj-mt${n}">Create your free account</h3>
   <div class="fpj-mtabs" role="tablist"><button type="button" data-mode="up" class="on">Sign up</button><button type="button" data-mode="in">Log in</button></div>
-  <button type="button" class="fpj-google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
+  <button type="button" class="fpj-google">${GOOGLE_SVG}<span>Continue with Google</span></button>
   <p class="fpj-mor"><span>or with email</span></p>
   <form class="fpj-mform" novalidate>
     <label class="fpj-mname">Your name<input name="name" type="text" autocomplete="name" maxlength="60" placeholder="Shown on your completion card"></label>
     <label>Email<input name="email" type="email" autocomplete="email" required></label>
-    <label>Password<input name="pw" type="password" autocomplete="new-password" minlength="6" required></label>
+    <label>Password<input name="pw" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters"></label>
     <p class="fpj-merr" role="alert"></p>
     <button type="submit" class="btn fpj-mgo">Create account</button>
     <button type="button" class="fpj-mforgot">Forgot your password?</button>
   </form>
-  <p class="fpj-mfine">Free. No spam. Your email is used only for your account and my feedback on your projects. <a href="#privacy">Privacy</a></p>
-</div>`;
-  document.body.append(modal);
-  const f = modal.querySelector('form'), err = modal.querySelector('.fpj-merr');
-  modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.fpj-mx')) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
-  $$('.fpj-mtabs button', modal).forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-  modal.querySelector('.fpj-google').addEventListener('click', async () => {
+  <p class="fpj-mfine">No spam. Your email is used only for your account and my feedback on your projects. <a href="#privacy">Privacy</a></p>`;
+}
+function setMode(root, m) {
+  root.dataset.mode = m;
+  $$('.fpj-mtabs button', root).forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  root.querySelector('.fpj-mt').textContent = m === 'up' ? 'Create your free account' : 'Welcome back';
+  root.querySelector('.fpj-mname').hidden = m !== 'up';
+  root.querySelector('.fpj-mgo').textContent = m === 'up' ? 'Create account' : 'Log in';
+  root.querySelector('.fpj-mforgot').hidden = m === 'up';
+  root.querySelector('input[name=pw]').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+  root.querySelector('.fpj-merr').textContent = '';
+}
+function wireForm(root, done) {
+  const f = root.querySelector('form'), err = root.querySelector('.fpj-merr');
+  $$('.fpj-mtabs button', root).forEach(b => b.addEventListener('click', () => setMode(root, b.dataset.mode)));
+  root.querySelector('.fpj-google').addEventListener('click', async () => {
     err.textContent = '';
-    try { await signInWithPopup(auth, new GoogleAuthProvider()); closeModal(); } catch (e) { err.textContent = msg(e); }
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); done(); } catch (e) { err.textContent = msg(e); }
   });
-  modal.querySelector('.fpj-mforgot').addEventListener('click', async () => {
+  root.querySelector('.fpj-mforgot').addEventListener('click', async () => {
     const em = f.email.value.trim();
     if (!em) { err.textContent = 'Type your email above first, then tap this again.'; f.email.focus(); return; }
     try { await sendPasswordResetEmail(auth, em); err.textContent = 'If there\'s an account for that email, a reset link is on its way.'; } catch (e) { err.textContent = msg(e); }
@@ -91,7 +94,7 @@ function buildModal() {
     const em = f.email.value.trim(), pw = f.pw.value, nm = f.name.value.trim();
     const go = f.querySelector('.fpj-mgo'); go.disabled = true;
     try {
-      if (modal.dataset.mode === 'up') {
+      if (root.dataset.mode === 'up') {
         if (!nm) { err.textContent = 'Please add your name.'; f.name.focus(); go.disabled = false; return; }
         const cr = await createUserWithEmailAndPassword(auth, em, pw);
         await updateProfile(cr.user, { displayName: nm });
@@ -102,27 +105,43 @@ function buildModal() {
       } else {
         await signInWithEmailAndPassword(auth, em, pw);
       }
-      closeModal();
+      done();
     } catch (x) { err.textContent = msg(x); }
     go.disabled = false;
   });
+  setMode(root, 'up');
 }
-function setMode(m) {
-  modal.dataset.mode = m;
-  $$('.fpj-mtabs button', modal).forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  modal.querySelector('#fpj-mt').textContent = m === 'up' ? 'Create your free account' : 'Welcome back';
-  modal.querySelector('.fpj-mname').hidden = m !== 'up';
-  modal.querySelector('.fpj-mgo').textContent = m === 'up' ? 'Create account' : 'Log in';
-  modal.querySelector('.fpj-mforgot').hidden = m === 'up';
-  modal.querySelector('input[name=pw]').autocomplete = m === 'up' ? 'new-password' : 'current-password';
-  modal.querySelector('.fpj-merr').textContent = '';
+$$('[data-fpj-form]').forEach(h => {
+  const card = document.createElement('div'); card.className = 'fpj-fcard'; card.innerHTML = formMarkup();
+  h.append(card); wireForm(card, () => {});
+});
+let modal;
+function buildModal() {
+  modal = document.createElement('div');
+  modal.className = 'fpj-modal';
+  modal.hidden = true;
+  modal.innerHTML = `<div class="fpj-mbox fpj-fcard" role="dialog" aria-modal="true"><button type="button" class="fpj-mx" aria-label="Close">×</button>${formMarkup()}</div>`;
+  document.body.append(modal);
+  const box = modal.querySelector('.fpj-mbox');
+  box.setAttribute('aria-labelledby', box.querySelector('.fpj-mt').id);
+  modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.fpj-mx')) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+  wireForm(box, closeModal);
 }
 let lastFocus = null;
 function openModal(m = 'up') {
+  const inline = $$('[data-fpj-form] .fpj-fcard').find(c => c.offsetParent);
+  if (inline) {
+    setMode(inline, m);
+    inline.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => inline.querySelector(m === 'up' ? 'input[name=name]' : 'input[name=email]').focus({ preventScroll: true }), 350);
+    return;
+  }
   if (!modal) buildModal();
   lastFocus = document.activeElement;
-  setMode(m); modal.hidden = false; root.classList.add('fpj-modal-open');
-  setTimeout(() => modal.querySelector(m === 'up' ? 'input[name=name]' : 'input[name=email]').focus(), 30);
+  const box = modal.querySelector('.fpj-mbox');
+  setMode(box, m); modal.hidden = false; root.classList.add('fpj-modal-open');
+  setTimeout(() => box.querySelector(m === 'up' ? 'input[name=name]' : 'input[name=email]').focus(), 30);
 }
 function closeModal() {
   if (!modal) return; modal.hidden = true; root.classList.remove('fpj-modal-open');
@@ -138,7 +157,6 @@ document.addEventListener('click', e => {
   else if (a === 'verify' && user) sendEmailVerification(user).then(() => toast('Verification email sent. Check your inbox and spam folder.')).catch(x => toast(msg(x)));
   else if (a === 'delete') deleteAccount();
 });
-
 function toast(t) {
   let el = document.querySelector('.aip-toast');
   if (!el) { el = document.createElement('div'); el.className = 'aip-toast'; el.setAttribute('role', 'status'); document.body.append(el); }
@@ -149,10 +167,10 @@ function toast(t) {
 function paintAll(u) {
   const name = u ? (u.displayName || (u.email || '').split('@')[0]) : '';
   $$('[data-fpj-acct]').forEach(el => {
-    el.hidden = false;
+    el.hidden = !u;
     el.innerHTML = u
-      ? `<span>Signed in as <b>${esc(name)}</b></span>${u.emailVerified ? '' : ' <button type="button" data-fpj-auth="verify">Resend verification email</button>'}<button type="button" data-fpj-auth="out">Log out</button>`
-      : `<span>The course is free with an account.</span><button type="button" class="on" data-fpj-auth="up">Sign up free</button><button type="button" data-fpj-auth="in">Log in</button>`;
+      ? `<span class="fpj-av">${esc((name || '?').charAt(0).toUpperCase())}</span><span>Signed in as <b>${esc(name)}</b></span>${u.emailVerified || (u.providerData || []).some(p => p.providerId === 'google.com') ? '' : '<button type="button" data-fpj-auth="verify">Resend verification email</button>'}<button type="button" data-fpj-auth="out">Log out</button>`
+      : '';
   });
   $$('[data-fpj-acct-del]').forEach(el => { el.hidden = !u; });
   const nm = document.getElementById('fpj-cert-name');

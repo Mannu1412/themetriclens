@@ -28,8 +28,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 /* every course's progress keys, synced to users/{uid}.progress. tml-courses: when each course was started and last opened */
 const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried', 'tml-fpj-date', 'tml-fpj-last',
-  'tml-aip-done', 'tml-aip-port', 'tml-aip-date', 'tml-aip-last', 'tml-courses'];
-const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port'];
+  'tml-aip-done', 'tml-aip-port', 'tml-aip-notes', 'tml-aip-tried', 'tml-aip-date', 'tml-aip-last', 'tml-courses'];
+const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried'];
 const VALS = ['tml-fpj-date', 'tml-fpj-last', 'tml-aip-date', 'tml-aip-last'];
 const SUB_KEYS = $$('.fpj-submit').map(b => b.dataset.k);
 let user = null;
@@ -227,9 +227,11 @@ async function pullProgress(u) {
     courses[id] = { since: pick(a.since, b.since, (x, y) => x < y ? x : y), seen: pick(a.seen, b.seen, (x, y) => x > y ? x : y) };
   });
   if (Object.keys(courses).length) merged['tml-courses'] = JSON.stringify(courses);
-  const ln = parse(local['tml-fpj-notes']), cn = parse(cloud['tml-fpj-notes']), notes = Object.assign({}, cn);
-  Object.keys(ln).forEach(k => { if ((ln[k] || '').trim()) notes[k] = ln[k]; });
-  merged['tml-fpj-notes'] = JSON.stringify(notes);
+  for (const nk of ['tml-fpj-notes', 'tml-aip-notes']) {
+    const ln = parse(local[nk]), cn = parse(cloud[nk]), notes = Object.assign({}, cn);
+    Object.keys(ln).forEach(k => { if ((ln[k] || '').trim()) notes[k] = ln[k]; });
+    if (Object.keys(notes).length) merged[nk] = JSON.stringify(notes);
+  }
   for (const k of VALS) { const v = local[k] || cloud[k]; if (v) merged[k] = v; }
   Object.entries(merged).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
   pulled = true;

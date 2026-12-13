@@ -1982,6 +1982,78 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .cnext .offer .btn{flex:none;white-space:nowrap;width:auto;overflow:visible}
 @media (max-width:640px){.cnext .offer{flex-direction:column;align-items:flex-start}.ccard .cc-go{align-self:stretch;justify-content:center}}
 </style>
+<style id="site-css">
+/* SITE-CSS: one site. Shared bits for Teardowns, Courses, Guides, Toolkit and About (unlayered, after rd-css) */
+/* home hero: a quiet way into the new course */
+#v-home .hero .hnew{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;margin:0 auto clamp(14px,2.2vh,24px);padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(7,45,89,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:500 14px/1.2 var(--body);color:var(--ink);text-decoration:none;opacity:0;animation:up .9s var(--ease) .05s forwards;transition:background .3s,transform .3s var(--ease)}
+#v-home .hero .hnew b{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--pink);color:#fff;padding:6px 9px;border-radius:999px}
+#v-home .hero .hnew i{font-style:normal;color:var(--pinkf);transition:transform .3s var(--ease)}
+#v-home .hero .hnew:hover{background:#fff;transform:translateY(-1px)}
+#v-home .hero .hnew:hover i{transform:translateX(3px)}
+#v-home .hero .hnew .hn-s{display:none}
+@media (max-width:480px){#v-home .hero .hnew .hn-l{display:none}#v-home .hero .hnew .hn-s{display:inline}}
+@media (max-height:700px) and (max-width:640px){#v-home .hero .hnew{display:none}}
+#v-home .allt .head .more{display:inline-block;margin-top:10px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:4px}
+
+/* teardowns page */
+.tdbar{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 22px}
+.tdbar button{font:600 14px/1 var(--body);padding:11px 16px;border-radius:999px;border:1px solid rgba(7,45,89,.14);background:rgba(255,255,255,.6);color:var(--ink);cursor:pointer;transition:background .25s,color .25s}
+.tdbar button:hover{background:#fff}
+.tdbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tdposts .pc[hidden]{display:none}
+#v-teardowns .fpj-banner{margin-top:40px}
+
+/* courses page: covers, instructor */
+.ccard .cc-cv{display:block;margin:-8px -8px 4px;border-radius:20px;background:var(--pt);padding:16px 22px 4px;line-height:0}
+.ccard .cc-cv .fv-svg{width:100%;height:auto;max-height:220px}
+.inst,.author:has(.av-ph){display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;align-items:center}
+.inst{background:#fff;border-radius:24px;padding:24px 28px;box-shadow:0 0 0 1px rgba(7,45,89,.06)}
+.inst h3{font:500 26px/1.1 var(--disp);letter-spacing:-.03em;margin:0 0 8px}
+.inst p{color:var(--muted);margin:0 0 10px;max-width:70ch;line-height:1.6}
+.inst a{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:4px}
+.av-ph{display:block;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 50% 120%,#ff2e7e 0 55%,#ffc2d8 56%) no-repeat;position:relative;overflow:hidden;box-shadow:0 0 0 5px #fff,0 18px 34px -16px rgba(7,45,89,.45)}
+.av-ph::after{content:"";position:absolute;inset:6% -6% 0;background:url(/shots/me.webp) 50% 0/cover no-repeat}
+.author .av.av-ph{width:120px;height:120px;font-size:0}
+@media (max-width:600px){.inst,.author:has(.av-ph){grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:start}.av-ph,.author .av.av-ph{width:84px;height:84px}.inst{padding:20px}}
+
+/* about page */
+.abh{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:center;padding-block:clamp(28px,5vw,56px) 12px}
+.abh-ph{position:relative;aspect-ratio:760/888;max-width:440px;width:100%;justify-self:center}
+.abh-disc{position:absolute;left:6%;right:6%;bottom:0;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ff5c9a,#e0156a 70%)}
+.abh-ph img{position:relative;width:100%;height:100%;object-fit:contain;object-position:bottom;display:block}
+.abh-tx .kick{margin-bottom:6px}
+.abh-tx h1{font:500 clamp(46px,6vw,88px)/.95 var(--disp);letter-spacing:-.045em;margin:0}
+.abh-role{font:400 italic clamp(20px,2vw,28px)/1.2 var(--serif);color:var(--pinkf);margin:12px 0 20px!important}
+.abh-tx > p{font-size:18px;line-height:1.65;color:var(--muted);margin:0 0 12px;max-width:62ch}
+.abh-cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 24px}
+.abh-cta .btn.ghost{background:rgba(255,255,255,.7);color:var(--ink);border:1px solid rgba(7,45,89,.14)}
+.abh-facts{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid rgba(7,45,89,.12);display:grid;gap:8px}
+.abh-facts li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;font-size:15.5px;margin:0}
+.abh-facts b{font:500 11.5px/1.9 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.abh-facts a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:3px}
+.abfigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:34px 0 8px}
+.abfigs div{background:#fff;border-radius:20px;padding:20px 22px;box-shadow:0 0 0 1px rgba(7,45,89,.06)}
+.abfigs b{display:block;font:500 clamp(26px,2.6vw,36px)/1.05 var(--disp);letter-spacing:-.03em;color:var(--ink)}
+.abfigs span{display:block;margin-top:6px;font-size:14.5px;color:var(--muted);line-height:1.45}
+.abgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.abgrid a{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:22px;padding:22px;color:var(--ink);text-decoration:none;box-shadow:0 0 0 1px rgba(7,45,89,.06);transition:transform .35s var(--ease),box-shadow .35s}
+.abgrid a:hover{transform:translateY(-3px);box-shadow:0 24px 40px -28px rgba(4,32,63,.5),0 0 0 1px rgba(7,45,89,.08)}
+.abgrid .mono{font:500 12px/1 var(--mono);color:var(--pinkf)}
+.abgrid h3{font:500 24px/1.1 var(--disp);letter-spacing:-.03em;margin:0}
+.abgrid p{color:var(--muted);font-size:15.5px;line-height:1.5;margin:0}
+.abgrid em{margin-top:auto;padding-top:6px;font-style:normal;font-weight:600;font-size:14.5px}
+.abhow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.abhow div{border-top:2px solid var(--pink);padding-top:14px}
+.abhow b{font:500 22px/1.15 var(--disp);letter-spacing:-.02em}
+.abhow p{color:var(--muted);margin:8px 0 0;line-height:1.6}
+#v-about .contact .mono{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#ffc2d8;margin:0 0 12px}
+@media (max-width:1000px){.abgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.abh{grid-template-columns:minmax(0,1fr)}.abh-ph{max-width:300px}.abfigs,.abhow{grid-template-columns:minmax(0,1fr)}.abhow{gap:18px}}
+@media (max-width:520px){.abgrid{grid-template-columns:minmax(0,1fr)}.abh-facts li{grid-template-columns:minmax(0,1fr);gap:0}}
+/* toolkit: one template per row, so a group never leaves an empty column and an open template reads full width */
+#v-toolkit-all .tpls{grid-template-columns:minmax(0,1fr);gap:12px}
+/* /SITE-CSS */
+</style>
 <style id="acct-css">
 /* Site-wide account in the header (unlayered, next to the header's own styles). Written by first-pm-job-build/gen.py from acct.css */
 .nav-acct{position:relative;display:flex;align-items:center}
@@ -2018,7 +2090,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 <header class="tnav" id="nav">
   <a class="logo" href="#home" aria-label="The Metric Lens, home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a>
   <nav class="links" id="links" aria-label="Main"><span class="npill" id="npill" aria-hidden="true"></span>
-    <a href="#teardowns">Teardowns</a><a href="#break-into-pm">Guides</a><a href="#courses">Learn</a><a href="#toolkit-all">Toolkit</a><a href="#about">About</a><a class="m-only" href="#subscribe">Subscribe</a>
+    <a href="#teardowns">Teardowns</a><a href="#courses">Courses</a><a href="#break-into-pm">Guides</a><a href="#toolkit-all">Toolkit</a><a href="#about">About</a><a class="m-only" href="#subscribe">Subscribe</a>
   </nav>
   <div class="nav-r"><a class="nav-sub rl" href="#subscribe"><span data-t="Subscribe">Subscribe</span></a><a class="nav-cta rl" href="#courses"><i></i><span data-t="Start learning">Start learning</span></a><button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div>
 </header>
@@ -2034,13 +2106,14 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
     <div class="pin" id="pin"></div>
 
     <div class="layer hero" id="hero">
+      <a class="hnew" href="#first-pm-job"><b>New</b><span>Free course: Break into <span class="hn-l">product management</span><span class="hn-s">PM</span></span><i aria-hidden="true">→</i></a>
       <p class="eyebrow">Every screen is built to move</p>
       <h1 class="sr">Every screen is built to move one number. Learn to find it.</h1>
       <canvas id="dots" aria-hidden="true"></canvas>
       <p class="lede"><b>Learn to find it.</b> I pick apps you use every day, find the number each screen is built to move, show where it leaks, and say what I'd ship to fix it.</p>
       <div class="ctas on">
         <a class="btn btn-ink" href="#start">Read the teardowns <span class="ar">→</span></a>
-        <a class="btn btn-ghost" href="#learn">Start the AI PM path</a>
+        <a class="btn btn-ghost" href="#courses">Browse the courses</a>
       </div>
     </div>
     <div class="hint mono" id="hint">Scroll<span></span></div>
@@ -2069,7 +2142,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 <section class="read hwrap" id="start">
   <div class="head rv">
     <h2>Start <em>reading</em></h2>
-    <p>Everything here is open. Pick a teardown, a guide for your next interview, or the AI PM path.</p>
+    <p>Pick a teardown, a course, a guide for your next interview, or a template to copy.</p>
   </div>
   <div class="rows" id="rows">
     <a class="row rv" href="#teardowns">
@@ -2077,14 +2150,14 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
       <div><p>Apps you open every day. The number each screen pushes, where it leaks, and the fix I'd ship.</p><div class="hchips"><span>Quick commerce</span><span>Payments</span><span>AI</span><span>Pricing</span></div></div>
       <span class="go">→</span>
     </a>
-    <a class="row rv" href="#break-into-pm">
-      <span class="n">02</span><h3>Break into PM</h3>
-      <div><p>Step-by-step guides for interviews, resumes and switching into product, from my own switch from BD.</p><div class="hchips"><span>90-day plan</span><span>Resume</span><span>Metrics and RCA</span></div></div>
+    <a class="row rv" href="#courses">
+      <span class="n">02</span><h3>Courses</h3>
+      <div><p>Step-by-step courses with lessons, quizzes and a project you build as you go. One for getting your first PM job, one for AI product work.</p><div class="hchips"><span>Break into PM</span><span>AI PM</span><span>Free</span></div></div>
       <span class="go">→</span>
     </a>
-    <a class="row rv" href="#guide-ai-pm">
-      <span class="n">03</span><h3>The AI PM path</h3>
-      <div><p>How models work, how they fail, evals, AI metrics and pricing. Short lessons, real exercises, no code.</p><div class="hchips"><span>Evals</span><span>AI metrics</span><span>Cost</span></div></div>
+    <a class="row rv" href="#break-into-pm">
+      <span class="n">03</span><h3>Guides</h3>
+      <div><p>Step-by-step guides for interviews, resumes and switching into product, from my own switch from BD.</p><div class="hchips"><span>90-day plan</span><span>Resume</span><span>Metrics and RCA</span></div></div>
       <span class="go">→</span>
     </a>
     <a class="row rv" href="#toolkit-all">
@@ -2169,8 +2242,8 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
   </article>
 </section>
 
-<section class="allt hwrap" id="teardowns">
-  <div class="head rv"><h2>Every <em>teardown</em></h2><p>Newest first. Each one has real screens, public numbers and one fix.</p></div>
+<section class="allt hwrap" id="latest">
+  <div class="head rv"><h2>Latest <em>teardowns</em></h2><p>Real screens, public numbers and one fix in each. <a class="more" href="#teardowns">See every teardown →</a></p></div>
   <div class="posts">
     <a class="pc" href="#zomato-fees"><img src="shots/zomato-home.jpg" alt="" width="278" height="600" loading="lazy"><div><span class="tag deep">Deep dive · Pricing</span><h3>The ₹2 fee that became ₹17.58</h3><p>How Zomato and Swiggy made India pay for the app, and a version I'd ship instead.</p></div></a>
     <a class="pc" href="#blinkit"><img src="shots/blinkit-1.jpg" alt="" width="752" height="455" loading="lazy" style="object-position:0 0"><div><span class="tag deep">Deep dive · Quick commerce</span><h3>Blinkit is built to move orders per store, and it refuses to pull the easiest lever</h3><p>Every screen pushes one thing: more orders through each dark store, every day.</p></div></a>
@@ -2178,9 +2251,6 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
     <a class="pc" href="#phonepe"><img src="shots/phonepe-1.jpg" alt="" width="504" height="455" loading="lazy" style="object-position:0 0"><div><span class="tag deep">Deep dive · Payments</span><h3>PhonePe&#x27;s most valuable screen is the balance check, not the payment</h3><p>UPI payments are free. The money is made in the seconds after you check your balance or finish a payment.</p></div></a>
     <a class="pc" href="#chatgpt"><img src="shots/chatgpt-1.jpg" alt="" width="752" height="444" loading="lazy" style="object-position:0 0"><div><span class="tag deep">Deep dive · AI</span><h3>ChatGPT in India: buying weekly users now, and asking ads to pay for them</h3><p>India became ChatGPT&#x27;s biggest market by weekly users. A sub-$5 plan, a free year and now ads tell you exactly which number OpenAI is moving here.</p></div></a>
     <a class="pc" href="#kite"><img src="shots/kite-order.jpg" alt="" width="337" height="600" loading="lazy"><div><span class="tag deep">Deep dive · Behavioural design</span><h3>Zerodha Kite talks you out of trades, and its numbers show what that costs</h3><p>Most trading apps are built to make you trade more. Kite is built for trust, and FY26 shows the price of that choice in a down market.</p></div></a>
-    <a class="pc" href="#cred"><img src="shots/cred-rewards.jpg" alt="" width="337" height="600" loading="lazy"><div><span class="tag deep">Deep dive · Business model</span><h3>CRED: the rewards are the ad budget, and lending is the business</h3><p>CRED looks like a rewards app. It&#x27;s a lending business that pays for its users with cashback and coins.</p></div></a>
-    <a class="pc" href="#linkedin"><img src="shots/linkedin-job.jpg" alt="" width="337" height="600" loading="lazy"><div><span class="tag deep">Deep dive · AI and marketplaces</span><h3>LinkedIn: &quot;49 applicants&quot; is the wrong number</h3><p>I&#x27;m job hunting, so this one is personal. The job card leads with how crowded the job is, when what I need to know is whether I fit.</p></div></a>
-    <a class="pc" href="#notion"><img src="shots/notion-pricing.jpg" alt="" width="750" height="390" loading="lazy" style="object-position:55% 0"><div><span class="tag deep">Deep dive · AI pricing</span><h3>Notion priced AI three ways in a year. Credits are honest, but nobody can picture one</h3><p>From a $10 add-on, to bundling, to credits. Each change is a bet on the same unknown: what an AI action costs.</p></div></a>
   </div>
 </section>
 
@@ -2206,7 +2276,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
           <div class="fact"><b>BD → PM</b><span>Made the switch into product myself</span></div>
           <div class="fact"><b>In public</b><span>Every teardown shows its working</span></div>
         </div>
-        <button class="btn btn-ink" style="margin-top:28px;border:0;cursor:pointer" data-more>More about me <span class="ar">→</span></button>
+        <a class="btn btn-ink" style="margin-top:28px" href="#about">More about me <span class="ar">→</span></a>
       </div>
     </div>
   </div>
@@ -2244,7 +2314,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 <!-- WRAPPED DEEP DIVE -->
 <article class="view art" id="v-wrapped" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · Spotify Wrapped 2026 · with my own Wrapped</p>
     <h1>Wrapped 2026: built to move one number, and leaking it in three places</h1>
     <p class="dek">Every new story is designed to raise shares per user. Most of them do. Three design choices hold it back.</p>
@@ -2354,10 +2424,35 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 
 <!-- ABOUT -->
 <section class="view" id="v-about" hidden><div class="wrap">
-  <div class="intro about-intro">
-    <div><p class="kick">About the author</p><h1>Mayank Tripathi</h1></div>
-    <div><p>I'm a product manager who builds analytics products. I've priced and packaged B2B products, and I was a founding PM on a SaaS that went from zero to paying customers.</p><p style="margin-top:10px">I write The Metric Lens because the best way to show how I think is to do it in public, on products everyone already knows.</p></div>
-    <div class="figs"><div><b><i class="cnt" data-count="7">7</i>x ARR</b><span>Grew a B2B analytics product I own, $55K to $400K</span></div><div><b>0 → 1</b><span>Founding PM on a SaaS</span></div></div>
+  <div class="abh">
+    <div class="abh-ph"><span class="abh-disc" aria-hidden="true"></span><img src="shots/me.webp" alt="Mayank Tripathi" width="760" height="888"></div>
+    <div class="abh-tx">
+      <p class="kick">About</p>
+      <h1>Mayank Tripathi</h1>
+      <p class="abh-role">Product manager. I write The Metric Lens.</p>
+      <p>I build analytics products. I've priced and packaged B2B products, and I was a founding PM on a SaaS that went from zero to paying customers. Before product, I was in business development, so I've made the switch most of my readers are trying to make.</p>
+      <p>I write here because the best way to show how I think is to do it in public, on products everyone already knows.</p>
+      <div class="abh-cta"><a class="btn" href="https://www.linkedin.com/in/mayankt141">Connect on LinkedIn</a><a class="btn ghost" href="mailto:mayank141.pm@gmail.com">Email me</a></div>
+      <ul class="abh-facts"><li><b>Based in</b><span>Noida, India</span></li><li><b>Studied</b><span>Duke University (PM) · COER (B.Tech)</span></li><li><b>Writes on</b><span><a href="https://themetriclens.substack.com">Substack</a> and <a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a></span></li></ul>
+    </div>
+  </div>
+  <div class="abfigs">
+    <div><b>7x ARR</b><span>Grew a B2B analytics product I own, $55K to $400K</span></div>
+    <div><b>0 → 1</b><span>Founding PM on a SaaS, from zero to paying customers</span></div>
+    <div><b>BD → PM</b><span>Moved into product from business development</span></div>
+  </div>
+  <div class="sec-h"><h2>What you'll find here</h2></div>
+  <div class="abgrid">
+    <a href="#teardowns"><span class="mono">01</span><h3>Teardowns</h3><p>Apps you use every day: the number each screen moves, where it leaks, and the fix I'd ship.</p><em>Read the teardowns →</em></a>
+    <a href="#courses"><span class="mono">02</span><h3>Courses</h3><p>Step-by-step courses with lessons, quizzes and a project you build as you go.</p><em>See the courses →</em></a>
+    <a href="#break-into-pm"><span class="mono">03</span><h3>Guides</h3><p>Shorter reads for interviews, resumes and switching into product.</p><em>Browse the guides →</em></a>
+    <a href="#toolkit-all"><span class="mono">04</span><h3>Toolkit</h3><p>The templates I use for teardowns, PRDs, experiments and pricing.</p><em>Open the toolkit →</em></a>
+  </div>
+  <div class="sec-h"><h2>How I look at a product</h2></div>
+  <div class="abhow">
+    <div><b>Start from the number</b><p>Every screen is built to move one number. Find it first, and the design choices start making sense.</p></div>
+    <div><b>Show the working</b><p>Real screens, public filings and my maths on the page. If I'm wrong, you can see where.</p></div>
+    <div><b>Ship one fix</b><p>Not ten ideas. One change I'd ship, and the number it should move.</p></div>
   </div>
   <div class="sec-h" id="career-sec"><h2>Career</h2></div>
   <div class="career">
@@ -2391,35 +2486,59 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
     <div><h3>Education</h3><p style="font-size:15.5px;margin:0">Duke University, PG Diploma in Product Management (2022)<br>College of Engineering Roorkee, B.Tech Mechanical (2018)</p></div>
   </div>
   <div class="contact" id="contact">
-    <div><h2>Want a teardown of your product, or a PM on your team?</h2><p style="margin-top:12px;opacity:.8">I'm looking for Product Manager and Senior PM roles in B2B SaaS, data or AI, in Delhi NCR, Bengaluru, Mumbai, Pune or remote.</p><a class="btn" href="https://www.linkedin.com/in/mayankt141">Message me on LinkedIn</a></div>
+    <div><p class="mono">Get in touch</p><h2>Want a teardown of your product, or a PM on your team?</h2><p style="margin-top:12px;opacity:.8">I'm looking for Product Manager and Senior PM roles in B2B SaaS, data or AI, in Delhi NCR, Bengaluru, Mumbai, Pune or remote.</p><a class="btn" href="https://www.linkedin.com/in/mayankt141">Message me on LinkedIn</a></div>
     <dl><dt>Email</dt><dd><a href="mailto:mayank141.pm@gmail.com">mayank141.pm@gmail.com</a></dd><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/mayankt141">linkedin.com/in/mayankt141</a></dd><dt>Based in</dt><dd>Noida, India</dd></dl>
   </div>
 </div></section>
 
 <!-- BREAK INTO PM -->
+<section class="view" id="v-teardowns" hidden><div class="wrap">
+  <div class="intro">
+    <div><p class="kick">Teardowns</p><h1>Every teardown</h1></div>
+    <div><p>Apps you open every day. For each one I find the number every screen is built to move, show where it leaks with real screens and public numbers, and say what I'd ship to fix it.</p></div>
+  </div>
+  <div class="tdbar" role="group" aria-label="Filter teardowns"><button type="button" class="on" data-f="all">All</button><button type="button" data-f="Commerce">Commerce</button><button type="button" data-f="Fintech">Fintech</button><button type="button" data-f="AI">AI</button><button type="button" data-f="Pricing">Pricing</button><button type="button" data-f="Growth">Growth</button></div>
+  <div class="posts tdposts">
+    <a class="pc" data-cat="Pricing" href="#zomato-fees"><img src="shots/zomato-home.jpg" alt="" width="278" height="600" loading="lazy"><div><span class="tag deep">Deep dive · Pricing</span><h3>The ₹2 fee that became ₹17.58</h3><p>How Zomato and Swiggy made India pay for the app, and a version I'd ship instead.</p></div></a>
+    <a class="pc" data-cat="Commerce" href="#blinkit"><img src="shots/blinkit-1.jpg" alt="" width="752" height="455" loading="lazy" style="object-position:0 0"><div><span class="tag deep">Deep dive · Quick commerce</span><h3>Blinkit is built to move orders per store, and it refuses to pull the easiest lever</h3><p>Every screen pushes one thing: more orders through each dark store, every day.</p></div></a>
+    <a class="pc" data-cat="Commerce" href="#instamart"><img src="shots/instamart-1.jpg" alt="" width="752" height="455" loading="lazy" style="object-position:0 0"><div><span class="tag deep">Deep dive · Quick commerce</span><h3>Instamart is chasing the same number as Blinkit, from a thinner store base</h3><p>Same model, same metric. Each store does about a quarter less business, so Instamart is pulling the lever Blinkit refuses: its own brand.</p></div></a>
+    <a class="pc" data-cat="Fintech" href="#phonepe"><img src="shots/phonepe-1.jpg" alt="" width="504" height="455" loading="lazy" style="object-position:0 0"><div><span class="tag deep">Deep dive · Payments</span><h3>PhonePe&#x27;s most valuable screen is the balance check, not the payment</h3><p>UPI payments are free. The money is made in the seconds after you check your balance or finish a payment.</p></div></a>
+    <a class="pc" data-cat="AI" href="#chatgpt"><img src="shots/chatgpt-1.jpg" alt="" width="752" height="444" loading="lazy" style="object-position:0 0"><div><span class="tag deep">Deep dive · AI</span><h3>ChatGPT in India: buying weekly users now, and asking ads to pay for them</h3><p>India became ChatGPT&#x27;s biggest market by weekly users. A sub-$5 plan, a free year and now ads tell you exactly which number OpenAI is moving here.</p></div></a>
+    <a class="pc" data-cat="Fintech" href="#kite"><img src="shots/kite-order.jpg" alt="" width="337" height="600" loading="lazy"><div><span class="tag deep">Deep dive · Behavioural design</span><h3>Zerodha Kite talks you out of trades, and its numbers show what that costs</h3><p>Most trading apps are built to make you trade more. Kite is built for trust, and FY26 shows the price of that choice in a down market.</p></div></a>
+    <a class="pc" data-cat="Fintech" href="#cred"><img src="shots/cred-rewards.jpg" alt="" width="337" height="600" loading="lazy"><div><span class="tag deep">Deep dive · Business model</span><h3>CRED: the rewards are the ad budget, and lending is the business</h3><p>CRED looks like a rewards app. It&#x27;s a lending business that pays for its users with cashback and coins.</p></div></a>
+    <a class="pc" data-cat="AI" href="#linkedin"><img src="shots/linkedin-job.jpg" alt="" width="337" height="600" loading="lazy"><div><span class="tag deep">Deep dive · AI and marketplaces</span><h3>LinkedIn: &quot;49 applicants&quot; is the wrong number</h3><p>I&#x27;m job hunting, so this one is personal. The job card leads with how crowded the job is, when what I need to know is whether I fit.</p></div></a>
+    <a class="pc" data-cat="AI" href="#notion"><img src="shots/notion-pricing.jpg" alt="" width="750" height="390" loading="lazy" style="object-position:55% 0"><div><span class="tag deep">Deep dive · AI pricing</span><h3>Notion priced AI three ways in a year. Credits are honest, but nobody can picture one</h3><p>From a $10 add-on, to bundling, to credits. Each change is a bet on the same unknown: what an AI action costs.</p></div></a>
+    <a class="pc" data-cat="Growth" href="#wrapped"><img src="shots/w26-cards.jpg" alt="" loading="lazy" style="object-position:50% 0"><div><span class="tag deep">Deep dive · Growth loops</span><h3>Wrapped 2026: built to move one number, and leaking it in three places</h3><p>Every new story is designed to raise shares per user. Most of them do. Three design choices hold it back.</p></div></a>
+  </div>
+  <a class="fpj-banner" href="#courses"><span class="mono">Learn the method</span><b>Want to do this yourself?</b><span>The courses teach the same steps: pick the number, find the leak, ship the fix, with a project you build as you go.</span><em>See the courses →</em></a>
+</div></section>
 <section class="view" id="v-courses" hidden><div class="wrap">
   <div class="intro">
     <div><p class="kick">Learn</p><h1>Courses</h1></div>
-    <div><p>Self-paced courses built from the same method as the teardowns: pick the number, find where it leaks, ship the fix. Short lessons, real exercises on apps you already use, and something for your portfolio at the end. Free while I build them out.</p></div>
+    <div><p>Self-paced courses built from the same method as the teardowns: pick the number, find where it leaks, ship the fix. Short lessons, real exercises on apps you already use, and something for your portfolio at the end. Longer and more guided than the guides.</p></div>
   </div>
   <div class="ccards">
     <!-- NEEDS:first-pm-job -->
-    <a class="ccard" href="#first-pm-job">
+    <a class="ccard" href="#first-pm-job" style="--pc:#c0245e;--pt:#fdeef3">
+      <span class="cc-cv fpj-cv" aria-hidden="true"><svg class="fv-svg" viewBox="0 0 400 300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect class="c-w" x="6" y="6" width="388" height="288" rx="26"/><path class="fa-draw s-ink" d="M50 236 C 120 236, 120 170, 190 170 S 260 104, 340 96" pathLength="1"/><g class="fa-pop" style="--d:0.09s"><circle class="c-pt2" cx="50" cy="236" r="15"/><text class="t-sm t-c" x="50" y="272">FRESHER</text></g><g class="fa-pop" style="--d:0.36s"><circle class="c-pc" cx="190" cy="170" r="15"/><text class="t-sm t-c" x="190" y="206">CASE STUDY</text></g><g class="fa-stamp" style="--d:.9s"><circle class="c-pink" cx="340" cy="96" r="24"/><path class="s-w thick" d="M329 96 l8 9 l15 -17"/><text class="t-lab t-c" x="340" y="146">PM OFFER</text></g><text class="t-lab" x="34" y="44">YOUR FIRST PM JOB</text></svg></span>
       <span class="cc-for">For students and freshers</span>
       <h2>Break into product management</h2>
       <p>From zero to your first PM job. You learn the job by doing it: one app, studied from every side, until you have a case study worth showing in an interview.</p>
-      <span class="cc-chips"><span>No experience needed</span><span>A project in every module</span></span>
-      <span class="cc-go">Start the course <span class="ar">→</span></span>
+      <span class="cc-chips"><span>No experience needed</span><span>A project in every module</span><span>Free account</span></span>
+      <span class="cc-go" data-course-go="fpj">Start the course <span class="ar">→</span></span>
     </a>
     <!-- /NEEDS -->
-    <a class="ccard" href="#guide-ai-pm">
+    <a class="ccard" href="#guide-ai-pm" style="--pc:#3a5ba8;--pt:#edf1fa">
+      <span class="cc-cv fpj-cv" aria-hidden="true"><svg class="fv-svg" viewBox="0 0 400 300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect class="c-w" x="6" y="6" width="388" height="288" rx="26"/><text class="t-lab" x="34" y="44">AI PRODUCT MANAGEMENT</text><g class="fa-pop"><rect class="c-bg" x="40" y="104" width="96" height="62" rx="12"/><text class="t-ink t-c" x="88" y="140">prompt</text></g><path class="fa-draw s-ink" d="M140 135 H 172" pathLength="1" style="--d:.3s"/><g class="fa-pop" style="--d:.35s"><rect class="c-pc" x="176" y="92" width="96" height="86" rx="16"/><text class="t-w t-c" x="224" y="141">LLM</text></g><path class="fa-draw s-ink" d="M276 135 H 304" pathLength="1" style="--d:.6s"/><g class="fa-pop" style="--d:.7s"><rect class="c-pt2" x="300" y="70" width="70" height="132" rx="12"/><circle class="c-pc" cx="322" cy="96" r="7"/><rect class="c-line" x="336" y="92" width="24" height="8" rx="4"/><circle class="c-pc" cx="322" cy="122" r="7"/><rect class="c-line" x="336" y="118" width="24" height="8" rx="4"/><circle class="c-pink" cx="322" cy="148" r="7"/><rect class="c-line" x="336" y="144" width="24" height="8" rx="4"/><circle class="c-pc" cx="322" cy="174" r="7"/><rect class="c-line" x="336" y="170" width="24" height="8" rx="4"/></g><g class="fa-pop" style="--d:1s"><rect class="c-ink" x="40" y="220" width="190" height="34" rx="17"/><text class="t-w" x="58" y="242">evals before Python</text></g></svg></span>
       <span class="cc-for">For PMs moving into AI</span>
       <h2>AI product management, from zero to interview-ready</h2>
       <p>How models work, how they fail, evals, metrics and pricing for AI features. No code. You finish with a portfolio project built one lesson at a time.</p>
-      <span class="cc-chips"><span>No code needed</span><span>Ends with a portfolio</span></span>
-      <span class="cc-go">Start the course <span class="ar">→</span></span>
+      <span class="cc-chips"><span>No code needed</span><span>Ends with a portfolio</span><span>No sign-up</span></span>
+      <span class="cc-go" data-course-go="aip">Start the course <span class="ar">→</span></span>
     </a>
   </div>
+  <div class="sec-h"><h2>Meet your instructor</h2></div>
+  <div class="inst"><span class="av-ph" role="img" aria-label="Photo of Mayank Tripathi"></span><div><h3>Mayank Tripathi</h3><p>A product manager who builds analytics products. I moved into product from business development, was a founding PM on a SaaS that went from zero to paying customers, and now mentor people making the same move. Every course is written the way I write teardowns: start from the number, show the working.</p><a href="#about">More about me →</a></div></div>
   <div class="sec-h"><h2>Coming next</h2></div>
   <div class="offers cnext">
     <div class="offer"><div><h3>1:1 sessions <small>Opening soon</small></h3><p>Mock interviews, portfolio reviews and teardown feedback, one person at a time.</p></div><a class="btn btn-ghost" href="#subscribe">Join the list</a></div>
@@ -2428,8 +2547,8 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 </div></section>
 <section class="view" id="v-break-into-pm" hidden><div class="wrap">
   <div class="intro">
-    <div><p class="kick">Break into PM</p><h1>Guides for getting into product, and getting ahead</h1></div>
-    <div><p>Structured, step-by-step guides with templates you can copy, from my own switch from BD into product and from mentoring people making the same move. Start with the 90-day plan if you're new.</p>
+    <div><p class="kick">Guides</p><h1>Guides for getting into product, and getting ahead</h1></div>
+    <div><p>One topic, one sitting. Step-by-step guides with templates you can copy, from my own switch from BD into product and from mentoring people making the same move. Start with the 90-day plan if you're new.</p>
     <div class="herocta"><a class="btn" href="#guide-roadmap">Start with the 90-day plan</a><a class="btn ghost" href="#guide-questions">60 interview questions</a></div></div>
   </div>
   <a class="fpj-banner" href="#first-pm-job"><span class="mono">New · Free course</span><b>New to product? Start with the course.</b><span>Break into product management takes you from what a PM does to your first offer, one lesson at a time, with a case study you build as you go.</span><em>Start the course →</em></a>
@@ -2438,7 +2557,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
   <div class="sec-h"><h2>Interviews</h2></div>
   <div class="gcards"><a class="gc" href="#guide-product-sense"><span class="tag">14 min read</span><h3>Product sense: design questions, worked through</h3><p>Most people treat &quot;design a product for X&quot; as a creativity round. It's really about what you choose to leave out.</p></a><a class="gc" href="#guide-metrics-rca"><span class="tag">13 min read</span><h3>Metrics and RCA: &quot;Orders dropped 10%. Why?&quot;</h3><p>Interviewers want to watch you narrow a problem down without panicking. Getting the exact cause is a bonus.</p></a><a class="gc" href="#guide-estimation"><span class="tag">12 min read</span><h3>Estimation (guesstimates), with a check against real data</h3><p>The number doesn't matter. The tree does. But it's nice when the number is close.</p></a><a class="gc" href="#guide-questions"><span class="tag">12 min read</span><h3>PM interview question bank: 60 questions by round</h3><p>The questions Indian and global product teams actually ask, grouped so you can practise one round at a time.</p></a><a class="gc" href="#guide-takehome"><span class="tag">11 min read</span><h3>Take-home case studies: a deck structure that works</h3><p>Most take-homes fail on structure, not ideas. Reviewers skim.</p></a><a class="gc" href="#guide-improve"><span class="tag">12 min read</span><h3>&quot;How would you improve X?&quot; Answer it like a teardown</h3><p>Metric, screen, leak, fix, test. A five-move answer, with Spotify Wrapped worked through.</p></a></div>
   <div class="sec-h"><h2>Skills</h2></div>
-  <div class="gcards"><a class="gc" href="#guide-technical"><span class="tag">13 min read</span><h3>Technical skills every PM is expected to have</h3><p>You don&#x27;t need to code. You do need to read a query, an API response and an error rate.</p></a><a class="gc" href="#guide-ai-pm"><span class="tag">Full course</span><h3>AI product management, from zero to interview-ready</h3><p>How AI works and fails, evals, metrics, cost, design and shipping, in short lessons with exercises. No code needed.</p></a></div>
+  <div class="gcards"><a class="gc" href="#guide-technical"><span class="tag">13 min read</span><h3>Technical skills every PM is expected to have</h3><p>You don&#x27;t need to code. You do need to read a query, an API response and an error rate.</p></a></div>
   <div class="sec-h"><h2>Career</h2></div>
   <div class="gcards"><a class="gc" href="#guide-india"><span class="tag">12 min read</span><h3>The Indian PM job market: companies, levels and pay</h3><p>Where the roles are, what each level earns, and how hiring loops differ.</p></a><a class="gc" href="#guide-portfolio"><span class="tag">10 min read</span><h3>Build a PM portfolio that gets replies</h3><p>Hiring managers spend about a minute on it. Design for that minute.</p></a><a class="gc" href="#guide-resume"><span class="tag">10 min read</span><h3>PM resume bullets that get shortlisted</h3><p>One verb, one number, one &quot;how&quot;. Before and after, using my own resume.</p></a></div>
   <div class="news" style="margin-top:36px"><div><h2>Want 1:1 help?</h2><p>I mentor aspiring and early PMs: mock interviews, resume reviews and case practice.</p></div><div class="newsbtns"><a class="btn" href="https://www.linkedin.com/in/mayankt141">Message me on LinkedIn</a></div></div>
@@ -2792,7 +2911,7 @@ RULES
 <!-- GUIDE: IMPROVE X -->
 <article class="view art gw" id="v-guide-improve" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Interviews</p>
   <h1>"How would you improve X?" Answer it like a teardown</h1>
   <p class="dek">Most candidates answer with a feature. Interviewers are listening for a metric. Five moves, in the order you say them, with two full answers you can copy the shape of.</p>
@@ -2843,7 +2962,7 @@ Ship if: primary rises __% and guardrail holds, in __ weeks, for __ users</pre><
 <!-- GUIDE: RESUME -->
 <article class="view art gw" id="v-guide-resume" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Resume</p>
   <h1>PM resume bullets that get shortlisted</h1>
   <p class="dek">One verb, one number, one "how". Everything else is decoration. The formula, before-and-after rewrites, a verb list, how to translate non-PM work, and a page layout that gets read.</p>
@@ -2879,7 +2998,7 @@ Ship if: primary rises __% and guardrail holds, in __ weeks, for __ users</pre><
 <!-- GUIDE-GEN guide-roadmap -->
 <article class="view art gw" id="v-guide-roadmap" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Start here</p>
   <h1>The 90-day plan to your first PM interview</h1>
   <p class="dek">For working professionals switching into product in India. Five phases, each with what to do, what to make, and how you know you're done.</p>
@@ -3185,7 +3304,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <!-- GUIDE-GEN guide-product-sense -->
 <article class="view art gw" id="v-guide-product-sense" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Interviews</p>
   <h1>Product sense: design questions, worked through</h1>
   <p class="dek">Most people treat "design a product for X" as a creativity round. It's really about what you choose to leave out. A 7-step frame, a time budget for a 40-minute round, and two answers worked end to end.</p>
@@ -3223,7 +3342,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <!-- GUIDE-GEN guide-metrics-rca -->
 <article class="view art gw" id="v-guide-metrics-rca" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Interviews</p>
   <h1>Metrics and RCA: "Orders dropped 10%. Why?"</h1>
   <p class="dek">Interviewers want to watch you narrow a problem down without panicking. Getting the exact cause is a bonus. Part 1 is picking the metric. Part 2 is the five-step diagnosis.</p>
@@ -3277,7 +3396,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <!-- GUIDE-GEN guide-estimation -->
 <article class="view art gw" id="v-guide-estimation" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Interviews</p>
   <h1>Estimation (guesstimates), with a check against real data</h1>
   <p class="dek">The number doesn't matter. The tree does. But it's nice when the number is close. A method, the India numbers worth memorising, and two worked answers checked against public data.</p>
@@ -3311,7 +3430,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <!-- GUIDE-GEN guide-questions -->
 <article class="view art gw" id="v-guide-questions" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Interviews</p>
   <h1>PM interview question bank: 60 questions by round</h1>
   <p class="dek">The questions Indian and global product teams actually ask, grouped by round. Each round shows what it tests, how long to answer, and how to open.</p>
@@ -3351,7 +3470,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <!-- GUIDE-GEN guide-switch -->
 <article class="view art gw" id="v-guide-switch" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Start here</p>
   <h1>Switching into PM from BD, engineering, analytics or consulting</h1>
   <p class="dek">Don't hide your old job. Sell it. Your edge and your gap by background, the internal move, bridge roles, and a one-line story you can say in any interview.</p>
@@ -3384,7 +3503,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <!-- GUIDE-GEN guide-india -->
 <article class="view art gw" id="v-guide-india" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Career</p>
   <h1>The Indian PM job market: companies, levels and pay</h1>
   <p class="dek">Where the roles are, what each level earns, how hiring loops run, where to find openings, and how to negotiate without leaving money on the table.</p>
@@ -3417,7 +3536,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <!-- GUIDE-GEN guide-portfolio -->
 <article class="view art gw" id="v-guide-portfolio" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Career</p>
   <h1>Build a PM portfolio that gets replies</h1>
   <p class="dek">Hiring managers spend about a minute on it. Design for that minute. What to put in, a case study template you can copy, handling confidential work, and where to host it.</p>
@@ -3460,7 +3579,7 @@ VISUAL: one before/after screen or one chart</pre></div></section>
 <!-- GUIDE-GEN guide-takehome -->
 <article class="view art gw" id="v-guide-takehome" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Interviews</p>
   <h1>Take-home case studies: a deck structure that works</h1>
   <p class="dek">Most take-homes fail on structure, not ideas. Reviewers skim. A 3-day plan, a 10-slide skeleton you can copy, where to find evidence fast, and the checks to run before you hit send.</p>
@@ -3507,7 +3626,7 @@ Appendix: extra screens, review tags, sizing maths</pre></div></section>
 <!-- GUIDE-GEN guide-technical -->
 <article class="view art gw" id="v-guide-technical" hidden>
 <div class="gw-head">
-  <a class="back" href="#break-into-pm">← Break into PM</a>
+  <a class="back" href="#break-into-pm">← All guides</a>
   <p class="kick">Break into PM · Skills</p>
   <h1>Technical skills every PM is expected to have</h1>
   <p class="dek">You don't need to code. You do need to read a query, an API response and an error rate. Five SQL queries, APIs in plain words, event tracking, A/B test maths, and a 4-week plan to learn it all.</p>
@@ -3602,8 +3721,8 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <section id="aip-check"><h2>Already know some of this?</h2>
 <details class="ex"><summary>Take the 10-question check to find where to start</summary><ol class="aip-sc"><li>Can you explain precision and recall with an example, and say which one a fraud team should care about more? <span class="aip-skip">If not, start at <a href="#aip1-2">1.2</a>.</span></li><li>Can you say what a token is and roughly how many tokens a 300-word answer uses? <span class="aip-skip">If not, start at <a href="#aip1-3">1.3</a>.</span></li><li>Do you know why a long chat gets worse answers than a fresh one? <span class="aip-skip">If not, start at <a href="#aip1-4">1.4</a>.</span></li><li>Could you explain RAG to a sales head in two sentences? <span class="aip-skip">If not, start at <a href="#aip1-5">1.5</a>.</span></li><li>Can you list four ways an LLM feature fails, other than hallucination? <span class="aip-skip">If not, start at <a href="#aip2-2">2.2</a>.</span></li><li>Have you written an eval set with a rubric and a ship rule? <span class="aip-skip">If not, start at <a href="#aip3-1">3.1</a>.</span></li><li>Do you know when to trust a model as the grader, and how to check it? <span class="aip-skip">If not, start at <a href="#aip3-3">3.3</a>.</span></li><li>Can you name a product metric and a business metric for an AI feature, not just model accuracy? <span class="aip-skip">If not, start at <a href="#aip4-1">4.1</a>.</span></li><li>Could you work out cost per user per month for a chat feature from a price list? <span class="aip-skip">If not, start at <a href="#aip5-1">5.1</a>.</span></li><li>Can you say what goes in an AI PRD that doesn't go in a normal one? <span class="aip-skip">If not, start at <a href="#aip7-1">7.1</a>.</span></li></ol></details>
 </section>
-<section id="aip-who"><h2>Your instructor</h2><div class="author"><div class="av">MT</div><div><h3>Mayank Tripathi</h3><p>A product manager who builds analytics products. I've priced and packaged B2B products and was a founding PM on a SaaS that went from zero to paying customers. This path is written the way I write teardowns: start from the number, show the working.</p><a href="#about">More about me →</a></div></div></section>
-<section id="aip-faq"><h2>Questions</h2><details class="ex"><summary>Do I need to know how to code?</summary><p>No. Everything here works with a spreadsheet and a free AI chat app. Lesson 8.1 covers when Python is worth learning, and why SQL comes first.</p></details><details class="ex"><summary>Is it free?</summary><p>Yes. No sign-up, no paywall.</p></details><details class="ex"><summary>How long does it take?</summary><p>About 33 hours including exercises. At five hours a week, that's roughly seven weeks.</p></details><details class="ex"><summary>Where is my progress saved?</summary><p>Only in this browser, on this device. Nothing is sent anywhere. Clear your browser data and it resets.</p></details><details class="ex"><summary>Do I get a certificate?</summary><p>You get a completion card to download and share once you've finished every lesson. It isn't an accredited certificate. The portfolio you build along the way is what will impress a hiring manager.</p></details><details class="ex"><summary>I already work on AI. Where should I start?</summary><p>Take the 10-question check below and start at the first question you can't answer well.</p></details></section>
+<section id="aip-who"><h2>Meet your instructor</h2><div class="author"><span class="av av-ph" role="img" aria-label="Photo of Mayank Tripathi"></span><div><h3>Mayank Tripathi</h3><p>A product manager who builds analytics products. I've priced and packaged B2B products and was a founding PM on a SaaS that went from zero to paying customers. This path is written the way I write teardowns: start from the number, show the working.</p><a href="#about">More about me →</a></div></div></section>
+<section id="aip-faq"><h2>Questions</h2><details class="ex"><summary>Do I need to know how to code?</summary><p>No. Everything here works with a spreadsheet and a free AI chat app. Lesson 8.1 covers when Python is worth learning, and why SQL comes first.</p></details><details class="ex"><summary>Is it free?</summary><p>Yes. No sign-up, no paywall.</p></details><details class="ex"><summary>How long does it take?</summary><p>About 33 hours including exercises. At five hours a week, that's roughly seven weeks.</p></details><details class="ex"><summary>Where is my progress saved?</summary><p>In this browser, with no sign-up needed. If you log in with a free account, it's also saved to your account, so it follows you to any device.</p></details><details class="ex"><summary>Do I get a certificate?</summary><p>You get a completion card to download and share once you've finished every lesson. It isn't an accredited certificate. The portfolio you build along the way is what will impress a hiring manager.</p></details><details class="ex"><summary>I already work on AI. Where should I start?</summary><p>Take the 10-question check below and start at the first question you can't answer well.</p></details></section>
 <section id="aip-gloss"><h2>Glossary</h2><details class="ex"><summary>All 59 terms used in the course, in plain words</summary><dl class="aip-gl"><div><dt>A/B test</dt><dd>Show two versions to random groups of users and compare a metric. For AI, the model or prompt is often the thing that changes.</dd></div><div><dt>Agent</dt><dd>A model that can take several steps on its own: call tools, read the result, decide the next step.</dd></div><div><dt>Adversarial input</dt><dd>An input written to break the system: trick questions, abuse, prompt injection.</dd></div><div><dt>API</dt><dd>The way one piece of software asks another for something. Most teams use models through a provider's API.</dd></div><div><dt>Base model</dt><dd>A model after pre-training only. It continues text; it doesn't follow instructions well yet.</dd></div><div><dt>Batch processing</dt><dd>Sending many requests together to run later, usually at a lower price than real-time calls.</dd></div><div><dt>Bias</dt><dd>When a model is systematically worse or unfair for some group, language or region.</dd></div><div><dt>Caching</dt><dd>Saving an answer, or the processed part of a prompt, so the same work isn't paid for twice.</dd></div><div><dt>Chunking</dt><dd>Cutting documents into smaller pieces before storing them for retrieval.</dd></div><div><dt>Classification</dt><dd>Putting an input into one of a fixed set of buckets: fraud or not, spam or not, which category.</dd></div><div><dt>Confusion matrix</dt><dd>A 2×2 table of a classifier's results: true positives, false positives, false negatives, true negatives.</dd></div><div><dt>Context window</dt><dd>The maximum amount of text (in tokens) a model can look at in one call, prompt and answer together.</dd></div><div><dt>Data drift</dt><dd>When real inputs slowly change from what the system was built and tested on.</dd></div><div><dt>Distillation</dt><dd>Training a smaller, cheaper model to copy a bigger model's answers on your task.</dd></div><div><dt>Embedding</dt><dd>A list of numbers that represents the meaning of a piece of text. Similar meanings get similar numbers.</dd></div><div><dt>Eval (evaluation)</dt><dd>A repeatable test of an AI system: a set of inputs, what good looks like, and a grade for each.</dd></div><div><dt>Eval set</dt><dd>The list of test inputs and expected answers used for an eval. The AI feature's acceptance criteria.</dd></div><div><dt>F1 score</dt><dd>One number that balances precision and recall. Useful for comparing, bad for deciding a threshold.</dd></div><div><dt>Failure cost</dt><dd>What it costs the user and the business when the AI is wrong. Decides almost everything else.</dd></div><div><dt>False negative</dt><dd>The model said no when the answer was yes. A fraud that got through.</dd></div><div><dt>False positive</dt><dd>The model said yes when the answer was no. A real payment blocked as fraud.</dd></div><div><dt>Few-shot prompting</dt><dd>Putting a handful of worked examples in the prompt so the model copies the pattern.</dd></div><div><dt>Fine-tuning</dt><dd>Further training a model on your own examples to teach it a format, style or narrow skill.</dd></div><div><dt>Function calling / tool use</dt><dd>The model outputs a structured request ("check order status for order 123") that your code then runs.</dd></div><div><dt>Golden set</dt><dd>Another name for a carefully checked eval set, often the one that decides ship or no-ship.</dd></div><div><dt>Grounding</dt><dd>Making the model answer from given sources (your documents, search results) instead of memory.</dd></div><div><dt>Guardrail</dt><dd>A check that blocks or changes unsafe output, or a metric that must not get worse in a test.</dd></div><div><dt>Hallucination</dt><dd>A confident answer that is false or not supported by the sources the model was given.</dd></div><div><dt>Human in the loop</dt><dd>A person reviews, approves or corrects the AI's output before it takes effect.</dd></div><div><dt>Inference</dt><dd>Using a trained model to produce an answer. Every inference call costs compute, and so money.</dd></div><div><dt>Inter-rater agreement</dt><dd>How often two human graders give the same grade. Low agreement means the rubric is unclear.</dd></div><div><dt>Jailbreak</dt><dd>A prompt that gets a model to ignore its safety rules.</dd></div><div><dt>Label</dt><dd>The correct answer attached to a training or test example.</dd></div><div><dt>Latency</dt><dd>How long the user waits. For chat, time to first word matters more than time to the last word.</dd></div><div><dt>LLM</dt><dd>Large language model. A model trained on huge amounts of text to predict the next token.</dd></div><div><dt>LLM-as-judge</dt><dd>Using a model to grade another model's answers against a rubric. Fast, but must be checked against humans.</dd></div><div><dt>MCP</dt><dd>Model Context Protocol. A common standard for connecting models to tools and data sources.</dd></div><div><dt>Model routing</dt><dd>Sending easy requests to a small cheap model and hard ones to a bigger model.</dd></div><div><dt>Multimodal</dt><dd>A model that takes or produces more than text: images, audio, video.</dd></div><div><dt>Offline eval</dt><dd>Testing on a fixed eval set before launch. Online eval is measuring with real users after.</dd></div><div><dt>Open-weight model</dt><dd>A model whose weights you can download and run on your own servers.</dd></div><div><dt>Overfitting</dt><dd>A model that learnt its training examples too exactly and does badly on new ones.</dd></div><div><dt>Precision</dt><dd>Of everything the model flagged, the share that was right.</dd></div><div><dt>Pre-training</dt><dd>The first, most expensive stage: learning to predict the next token over a huge amount of text.</dd></div><div><dt>Prompt</dt><dd>Everything sent to the model in one call: instructions, examples, context, the user's message.</dd></div><div><dt>Prompt injection</dt><dd>Hidden instructions inside content the model reads (a web page, an email) that try to take control of it.</dd></div><div><dt>RAG</dt><dd>Retrieval-augmented generation. Look up relevant documents first, then have the model answer using them.</dd></div><div><dt>Recall</dt><dd>Of everything that should have been flagged, the share the model caught.</dd></div><div><dt>Red-teaming</dt><dd>Deliberately trying to make the system fail or misbehave before users do.</dd></div><div><dt>Re-ranking</dt><dd>A second pass that re-orders retrieved chunks so the most relevant come first.</dd></div><div><dt>RLHF</dt><dd>Reinforcement learning from human feedback. Training a model on people's preferences between answers.</dd></div><div><dt>Rubric</dt><dd>The written checklist of what a good answer must contain, and what makes it wrong or harmful.</dd></div><div><dt>Ship rule</dt><dd>The pass mark agreed before testing: e.g. 85% correct and zero harmful on every split.</dd></div><div><dt>System prompt</dt><dd>Standing instructions the product sends with every call: role, rules, tone, format.</dd></div><div><dt>Temperature</dt><dd>A setting for how random the model's word choice is. Low for factual tasks, higher for creative ones.</dd></div><div><dt>Threshold</dt><dd>The score above which a classifier says yes. Moving it trades precision for recall.</dd></div><div><dt>Token</dt><dd>The unit models read and are priced in. Roughly ¾ of an English word; usually more per word in Hindi.</dd></div><div><dt>Training data</dt><dd>The examples a model learnt from.</dd></div><div><dt>Vector database</dt><dd>A store that finds embeddings close to a query's embedding. The search engine behind most RAG.</dd></div></dl></details></section>
 <button class="aip-reset" type="button">Reset my progress</button>
 </div></div>
@@ -3996,7 +4115,7 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
 <div class="aip-cert"><canvas id="fpj-cert-c" width="1200" height="628" role="img" aria-label="Completion card preview"></canvas>
 <div class="aip-certf"><label>Your name on the card<input id="fpj-cert-name" type="text" maxlength="40" placeholder="Your name" autocomplete="name"></label><button class="btn" id="fpj-cert-dl" type="button" aria-disabled="true">Download card</button><p class="aip-certs" id="fpj-cert-st"></p></div></div>
 </section>
-<section id="fpj-who"><h2>Your instructor</h2><div class="author"><div class="av">MT</div><div><h3>Mayank Tripathi</h3><p>A product manager who builds analytics products. I moved into product from business development, was a founding PM on a SaaS that went from zero to paying customers, and now mentor people making the same move. I write The Metric Lens to show how I think about products, in public.</p><a href="#about">More about me →</a></div></div></section>
+<section id="fpj-who"><h2>Meet your instructor</h2><div class="author"><span class="av av-ph" role="img" aria-label="Photo of Mayank Tripathi"></span><div><h3>Mayank Tripathi</h3><p>A product manager who builds analytics products. I moved into product from business development, was a founding PM on a SaaS that went from zero to paying customers, and now mentor people making the same move. I write The Metric Lens to show how I think about products, in public.</p><a href="#about">More about me →</a></div></div></section>
 <section id="fpj-faq"><h2>Questions</h2><details class="ex"><summary>Who is this for?</summary><p>Final-year students, recent grads, and anyone in their first year or two of another job (developer, QA, analyst, sales, support, ops) who wants a first PM, APM or product analyst role. If you already work as a PM, the guides on the <a href="#break-into-pm">Break into PM page</a> will be more useful.</p></details><details class="ex"><summary>Do I need an MBA or an engineering degree?</summary><p>No. Plenty of PMs in India have neither. What gets you hired is proof that you can think like a PM, and this course is built around making that proof.</p></details><details class="ex"><summary>Do I need to code?</summary><p>No. Module 5 teaches just enough Excel and SQL to pull your own numbers, and Module 6 teaches enough tech to follow an engineering discussion.</p></details><details class="ex"><summary>How long does it take?</summary><p>About 12 weeks at 5 to 6 hours a week, including the projects. You can go faster. The projects are what take the time, and they are what matter.</p></details><details class="ex"><summary>Is it really free?</summary><p>Yes. You need a free account to open the lessons, so your progress and project answers are saved, but there's no paywall and no card details.</p></details><details class="ex"><summary>Where is my progress saved?</summary><p>In your account, so it follows you to any device you log in on. Your project answers are visible only to you and me. You can delete your account and everything in it at any time, from the bottom of this page.</p></details><details class="ex"><summary>Do I get a certificate?</summary><p>You get a completion card to download and share once every lesson is done. It isn't an accredited certificate. The case study you publish in Module 10 is what a hiring manager will actually look at.</p></details><details class="ex"><summary>I'm already learning about AI products. Is there a course for that?</summary><p>Yes, the AI PM path. Do this course first if you are new to product, then the AI PM path.</p></details></section>
 <div class="fpj-foot"><a class="aip-reset-look fpj-acc-only" href="#profile">Your profile</a><button class="fpj-reset aip-reset-look" type="button">Reset my progress</button></div>
 </div></div>
@@ -4544,7 +4663,7 @@ Thanks,
 <!-- TD-GEN blinkit -->
 <article class="view art" id="v-blinkit" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · Blinkit · Quick commerce</p>
     <h1>Blinkit is built to move orders per store, and it refuses to pull the easiest lever</h1>
     <p class="dek">Every screen pushes one thing: more orders through each dark store, every day. The private label that would make each order richer is the one move it says no to.</p>
@@ -4583,7 +4702,7 @@ Thanks,
 <!-- TD-GEN instamart -->
 <article class="view art" id="v-instamart" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · Swiggy Instamart · Quick commerce</p>
     <h1>Instamart is chasing the same number as Blinkit, from a thinner store base</h1>
     <p class="dek">Same model, same metric. Each store does about a quarter less business, so Instamart is pulling the lever Blinkit refuses: its own brand.</p>
@@ -4622,7 +4741,7 @@ Thanks,
 <!-- TD-GEN phonepe -->
 <article class="view art" id="v-phonepe" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · PhonePe · Fintech</p>
     <h1>PhonePe&#x27;s most valuable screen is the balance check, not the payment</h1>
     <p class="dek">UPI payments are free. The money is made in the seconds after you check your balance or finish a payment.</p>
@@ -4661,7 +4780,7 @@ Thanks,
 <!-- TD-GEN chatgpt -->
 <article class="view art" id="v-chatgpt" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · ChatGPT · AI</p>
     <h1>ChatGPT in India: buying weekly users now, and asking ads to pay for them</h1>
     <p class="dek">India became ChatGPT&#x27;s biggest market by weekly users. A sub-$5 plan, a free year and now ads tell you exactly which number OpenAI is moving here.</p>
@@ -4700,7 +4819,7 @@ Thanks,
 <!-- TD-GEN kite -->
 <article class="view art" id="v-kite" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · Zerodha Kite · Fintech</p>
     <h1>Zerodha Kite talks you out of trades, and its numbers show what that costs</h1>
     <p class="dek">Most trading apps are built to make you trade more. Kite is built for trust, and FY26 shows the price of that choice in a down market.</p>
@@ -4739,7 +4858,7 @@ Thanks,
 <!-- TD-GEN cred -->
 <article class="view art" id="v-cred" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · CRED · Fintech</p>
     <h1>CRED: the rewards are the ad budget, and lending is the business</h1>
     <p class="dek">CRED looks like a rewards app. It&#x27;s a lending business that pays for its users with cashback and coins.</p>
@@ -4778,7 +4897,7 @@ Thanks,
 <!-- TD-GEN linkedin -->
 <article class="view art" id="v-linkedin" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · LinkedIn · AI and marketplaces</p>
     <h1>LinkedIn: &quot;49 applicants&quot; is the wrong number</h1>
     <p class="dek">I&#x27;m job hunting, so this one is personal. The job card leads with how crowded the job is, when what I need to know is whether I fit.</p>
@@ -4817,7 +4936,7 @@ Thanks,
 <!-- TD-GEN notion -->
 <article class="view art" id="v-notion" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Metric Lens · Notion · AI pricing</p>
     <h1>Notion priced AI three ways in a year. Credits are honest, but nobody can picture one</h1>
     <p class="dek">From a $10 add-on, to bundling, to credits. Each change is a bet on the same unknown: what an AI action costs.</p>
@@ -4856,7 +4975,7 @@ Thanks,
 <!-- DEEP DIVE -->
 <article class="view art" id="v-zomato-fees" hidden>
   <div class="col">
-    <a class="back" href="#home">← All teardowns</a>
+    <a class="back" href="#teardowns">← All teardowns</a>
     <p class="kick">Deep dive · Pricing · Behavioural design</p>
     <h1>The ₹2 fee that became ₹17.58: how Zomato and Swiggy made India pay for the app</h1>
     <p class="dek">Eight small hikes in three years, each matched within days. Here's where the fee hides in the ordering flow, why nobody quits over it, and a version I'd ship instead.</p>
@@ -5075,19 +5194,21 @@ Thanks,
     <h2>Subscribing</h2>
     <p>If you subscribe, your email goes straight to Substack, which runs the newsletter. Substack's privacy policy applies to it, and you can unsubscribe from any email.</p>
     <h2>Course progress</h2>
-    <p>Lessons you tick in the AI PM course, your portfolio ticks and your last lesson are saved only in your own browser (local storage). They never leave your device. Clearing your browser data, or the "Reset my progress" button, removes them.</p>
+    <p>Lessons you tick, your portfolio ticks and your last lesson are saved in your own browser (local storage). If you're logged in, they're also saved to your account so they follow you to other devices. When you log out, this browser forgets them. The "Reset my progress" button on a course page clears that course.</p>
     <h2>Accounts for the Break into PM course</h2>
     <p>The Break into product management course is free, but you need an account to open the lessons. Accounts run on Google Firebase.</p>
     <ul>
       <li><b>What's stored:</b> your name, your email, which lessons you've ticked, the notes you save, and any project answers you send me, with my feedback on them. If you sign in with Google, Google shares your name and email with the site, nothing else.</li>
       <li><b>Who sees it:</b> you, and me when I review your project answers. Your password goes to Firebase and is never visible to me.</li>
       <li><b>Emails:</b> Firebase sends a link to confirm your email and, if you ask, a password reset. I don't add you to the newsletter unless you subscribe yourself.</li>
-      <li><b>Deleting:</b> the "Delete my account" button at the bottom of the course page removes your account, progress and answers.</li>
+      <li><b>Deleting:</b> the "Delete my account" button on your profile page removes your account, progress and answers.</li>
     </ul>
     <p>Google's Firebase privacy terms cover how they store this data.</p>
+    <h2>Screenshots</h2>
+    <p>App screenshots in the teardowns come from official Google Play listings, company websites and press pages, and are used for commentary. They belong to their owners.</p>
     <h2>Questions</h2>
     <p>Message me on <a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a> and I'll answer.</p>
-  </div>
+</div>
 </div></section>
 
 <!-- NOT FOUND -->
@@ -5118,14 +5239,14 @@ Thanks,
       </div>
     </div>
     <div class="foot">
-      <div><a class="logo" href="#home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a><p class="me">Product teardowns, PM guides and an AI PM path by Mayank Tripathi.</p></div>
-      <div><h4>Read</h4><a href="#teardowns">Teardowns</a><a href="#break-into-pm">Break into PM</a><a href="#toolkit-all">Toolkit</a></div>
-      <div><h4>Learn</h4><a href="#courses">All courses</a><a href="#first-pm-job">Break into PM course</a><a href="#guide-ai-pm">AI PM path</a><a href="#subscribe">1:1 sessions, soon</a><a href="#about">About me</a></div>
-      <div><h4>Elsewhere</h4><a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a><a href="https://themetriclens.substack.com">Substack</a><a href="#privacy">Privacy</a></div>
+      <div><a class="logo" href="#home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a><p class="me">Product teardowns, courses, guides and templates by Mayank Tripathi.</p></div>
+      <div><h4>Read</h4><a href="#teardowns">Teardowns</a><a href="#break-into-pm">Guides</a><a href="#toolkit-all">Toolkit</a></div>
+      <div><h4>Learn</h4><a href="#courses">All courses</a><a href="#first-pm-job">Break into product management</a><a href="#guide-ai-pm">AI product management</a><a href="#subscribe">1:1 sessions, soon</a></div>
+      <div><h4>About</h4><a href="#about">About me</a><a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a><a href="https://themetriclens.substack.com">Substack</a><a href="#privacy">Privacy</a></div>
     </div>
   </div>
   <div class="word" id="word" aria-hidden="true"></div>
-  <div class="hwrap legal"><span>© Mayank Tripathi</span><span>App screenshots come from official Google Play listings, company websites and press pages, used here for commentary. They belong to their owners.</span></div>
+  <div class="hwrap legal"><span>© Mayank Tripathi</span><span><a href="#privacy">Privacy</a></span></div>
 </section>
 <!-- /RD-FOOT -->
 
@@ -5148,8 +5269,7 @@ Thanks,
     const mod=tgt&&tgt.closest('.aip-mod');
     const name=mod?mod.dataset.n+' '+mod.dataset.short:(v.id==='v-home'||!h1?'':h1.textContent.trim());
     document.title=name?name+' · '+SITE:SITE+': PM teardowns, guides and templates';
-    let sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':/^v-first-pm-job/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(privacy|notfound)$/.test(v.id)?'':'#teardowns';
-    if(v.id==='v-courses'||sec==='#guide-ai-pm')sec='#courses';
+    const sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':(v.id==='v-courses'||/^v-(first-pm-job|guide-ai-pm)/.test(v.id))?'#courses':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(home|privacy|notfound|profile)$/.test(v.id)?'':'#teardowns';
     const norm=x=>(x||'').replace(/^\/+/,'').replace(/\/$/,'').replace(/^#/,'');
     document.querySelectorAll('#links a').forEach(a=>{if(sec&&norm(a.getAttribute('href'))===norm(sec))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     if(window.tmlTrack)tmlTrack(v.id);
@@ -5919,6 +6039,16 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
 }
 
 </script>
+<script id="site-js">
+/* SITE-JS: teardowns page filter */
+{
+  const bar=document.querySelector('.tdbar');
+  if(bar){const cards=[...document.querySelectorAll('.tdposts .pc')];
+    bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+      bar.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
+      cards.forEach(c=>{c.hidden=b.dataset.f!=='all'&&c.dataset.cat!==b.dataset.f})});}
+}
+</script>
 <script>/* FPJ-JS */
 {
   /* Site-wide account: Log in / avatar menu in the header on every page, a record of which courses
@@ -6092,8 +6222,19 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     }
   }
 
+  /* course cards anywhere on the site (Courses page): Continue once started */
+  function paintCards() {
+    document.querySelectorAll('[data-course-go]').forEach(el => {
+      const c = COURSES.find(x => x.id === el.dataset.courseGo); if (!c) return;
+      const ar = el.querySelector('.ar'); const t = active(c) ? 'Continue the course ' : 'Start the course ';
+      el.firstChild && el.firstChild.nodeType === 3 ? (el.firstChild.textContent = t) : el.prepend(t);
+      if (ar && !el.contains(ar)) el.append(ar);
+    });
+  }
   track();
   paintProfile();
+  paintCards();
+  addEventListener('tml-progress-sync', paintCards);
   addEventListener('hashchange', () => setTimeout(track, 0));
   addEventListener('tml-progress-change', () => { setTimeout(track, 0); });
   addEventListener('tml-progress-sync', () => { track(); paintProfile(); });

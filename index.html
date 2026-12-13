@@ -1557,6 +1557,27 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
   #v-guide-ai-pm .aip-cta{flex-direction:column;align-items:stretch;gap:14px}
   #v-guide-ai-pm .aip-hero .aip-go{justify-content:center;width:100%}
 }
+
+/* ===== Courses page ===== */
+.ccards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:10px}
+.ccard{display:flex;flex-direction:column;gap:14px;background:#fff;border-radius:28px;padding:clamp(24px,3vw,36px);color:var(--ink);text-decoration:none;box-shadow:0 30px 60px -44px rgba(4,32,63,.5),0 0 0 1px rgba(7,45,89,.06);transition:transform .5s var(--ease),box-shadow .4s}
+.ccard:hover{transform:translateY(-4px);box-shadow:0 40px 70px -40px rgba(4,32,63,.55),0 0 0 1px rgba(7,45,89,.08)}
+.ccard .cc-for{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pinkf);display:flex;align-items:center;gap:10px}
+.ccard .cc-for::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pink);flex:none}
+.ccard h2{font:500 clamp(28px,2.8vw,40px)/1.02 var(--disp);letter-spacing:-.04em;margin:0}
+.ccard p{color:var(--muted);font-size:17px;line-height:1.55;margin:0}
+.ccard .cc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ccard .cc-chips span{font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:8px 10px;border-radius:999px;background:var(--bg)}
+.ccard .cc-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;font:600 15px/1 var(--body);padding:15px 20px;border-radius:999px}
+.ccard .cc-go .ar{color:var(--pink)}
+.cnext{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.cnext .offer{display:flex;justify-content:space-between;align-items:center;gap:18px;background:#fff;border-radius:22px;padding:22px 24px}
+.cnext .offer h3{font:500 22px/1.1 var(--disp);letter-spacing:-.02em;margin:0 0 6px}
+.cnext .offer h3 small{font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pinkf);margin-left:8px;vertical-align:middle}
+.cnext .offer p{color:var(--muted);font-size:15px;margin:0}
+.cnext .offer>div{flex:1;min-width:0}
+.cnext .offer .btn{flex:none;white-space:nowrap;width:auto;overflow:visible}
+@media (max-width:640px){.cnext .offer{flex-direction:column;align-items:flex-start}.ccard .cc-go{align-self:stretch;justify-content:center}}
 </style>
 </head>
 <body>
@@ -1565,9 +1586,9 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 <header class="tnav" id="nav">
   <a class="logo" href="#home" aria-label="The Metric Lens, home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a>
   <nav class="links" id="links" aria-label="Main"><span class="npill" id="npill" aria-hidden="true"></span>
-    <a href="#teardowns">Teardowns</a><a href="#break-into-pm">Guides</a><a href="#guide-ai-pm">Learn</a><a href="#toolkit-all">Toolkit</a><a href="#about">About</a><a class="m-only" href="#subscribe">Subscribe</a>
+    <a href="#teardowns">Teardowns</a><a href="#break-into-pm">Guides</a><a href="#courses">Learn</a><a href="#toolkit-all">Toolkit</a><a href="#about">About</a><a class="m-only" href="#subscribe">Subscribe</a>
   </nav>
-  <div class="nav-r"><a class="nav-sub rl" href="#subscribe"><span data-t="Subscribe">Subscribe</span></a><a class="nav-cta rl" href="#guide-ai-pm"><i></i><span data-t="Start learning">Start learning</span></a><button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div>
+  <div class="nav-r"><a class="nav-sub rl" href="#subscribe"><span data-t="Subscribe">Subscribe</span></a><a class="nav-cta rl" href="#courses"><i></i><span data-t="Start learning">Start learning</span></a><button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div>
 </header>
 <!-- /RD-NAV -->
 
@@ -1943,6 +1964,35 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 </div></section>
 
 <!-- BREAK INTO PM -->
+<section class="view" id="v-courses" hidden><div class="wrap">
+  <div class="intro">
+    <div><p class="kick">Learn</p><h1>Courses</h1></div>
+    <div><p>Self-paced courses built from the same method as the teardowns: pick the number, find where it leaks, ship the fix. Short lessons, real exercises on apps you already use, and something for your portfolio at the end. Free while I build them out.</p></div>
+  </div>
+  <div class="ccards">
+    <!-- NEEDS:first-pm-job -->
+    <a class="ccard" href="#first-pm-job">
+      <span class="cc-for">For students and freshers</span>
+      <h2>Break into product management</h2>
+      <p>From zero to your first PM job. You learn the job by doing it: one app, studied from every side, until you have a case study worth showing in an interview.</p>
+      <span class="cc-chips"><span>No experience needed</span><span>A project in every module</span></span>
+      <span class="cc-go">Start the course <span class="ar">→</span></span>
+    </a>
+    <!-- /NEEDS -->
+    <a class="ccard" href="#guide-ai-pm">
+      <span class="cc-for">For PMs moving into AI</span>
+      <h2>AI product management, from zero to interview-ready</h2>
+      <p>How models work, how they fail, evals, metrics and pricing for AI features. No code. You finish with a portfolio project built one lesson at a time.</p>
+      <span class="cc-chips"><span>No code needed</span><span>Ends with a portfolio</span></span>
+      <span class="cc-go">Start the course <span class="ar">→</span></span>
+    </a>
+  </div>
+  <div class="sec-h"><h2>Coming next</h2></div>
+  <div class="offers cnext">
+    <div class="offer"><div><h3>1:1 sessions <small>Opening soon</small></h3><p>Mock interviews, portfolio reviews and teardown feedback, one person at a time.</p></div><a class="btn btn-ghost" href="#subscribe">Join the list</a></div>
+    <div class="offer"><div><h3>More courses <small>In the works</small></h3><p>Deeper courses on metrics and product sense, built from the teardowns. Subscribe and you'll hear first.</p></div><a class="btn btn-ghost" href="#subscribe">Get notified</a></div>
+  </div>
+</div></section>
 <section class="view" id="v-break-into-pm" hidden><div class="wrap">
   <div class="intro">
     <div><p class="kick">Break into PM</p><h1>Guides for getting into product, and getting ahead</h1></div>
@@ -3091,6 +3141,7 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <!-- GUIDE-GEN guide-ai-pm -->
 <article class="view art gw aip aip-course aip-home" id="v-guide-ai-pm" hidden style="--pc:#2a4552;--pt:#edf3f6">
 <header class="aip-hero">
+  <a class="back" href="#courses">← All courses</a>
   <p class="aip-phk">Learn · Free course</p>
   <h1>AI product management, from zero to interview-ready</h1>
   <p class="dek">The job is still "pick the problem, pick the metric". The new part is that the product is probabilistic. Short lessons, real exercises, no code.</p>
@@ -4026,7 +4077,7 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
   <div class="intro">
     <div><p class="kick">404</p><h1>Page not found</h1></div>
     <div><p>That link doesn't point to anything here. It may be old or mistyped. Try one of these instead.</p>
-    <nav class="jump"><a href="#home">Home</a><a href="#teardowns">Teardowns</a><a href="#break-into-pm">Break into PM guides</a><a href="#guide-ai-pm">AI PM course</a><a href="#toolkit-all">Toolkit</a></nav></div>
+    <nav class="jump"><a href="#home">Home</a><a href="#teardowns">Teardowns</a><a href="#break-into-pm">Break into PM guides</a><a href="#courses">Courses</a><a href="#toolkit-all">Toolkit</a></nav></div>
   </div>
 </div></section>
 
@@ -4051,7 +4102,7 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
     <div class="foot">
       <div><a class="logo" href="#home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a><p class="me">Product teardowns, PM guides and an AI PM path by Mayank Tripathi.</p></div>
       <div><h4>Read</h4><a href="#teardowns">Teardowns</a><a href="#break-into-pm">Break into PM</a><a href="#toolkit-all">Toolkit</a></div>
-      <div><h4>Learn</h4><a href="#guide-ai-pm">AI PM path</a><a href="#subscribe">1:1 sessions, soon</a><a href="#about">About me</a></div>
+      <div><h4>Learn</h4><a href="#courses">All courses</a><a href="#guide-ai-pm">AI PM path</a><a href="#subscribe">1:1 sessions, soon</a><a href="#about">About me</a></div>
       <div><h4>Elsewhere</h4><a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a><a href="https://themetriclens.substack.com">Substack</a><a href="#privacy">Privacy</a></div>
     </div>
   </div>
@@ -4079,7 +4130,8 @@ LINK TO THE EVAL SHEET</pre></div><div class="aip-box aip-ex"><p class="aip-lab"
     const mod=tgt&&tgt.closest('.aip-mod');
     const name=mod?mod.dataset.n+' '+mod.dataset.short:(v.id==='v-home'||!h1?'':h1.textContent.trim());
     document.title=name?name+' · '+SITE:SITE+': PM teardowns, guides and templates';
-    const sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(privacy|notfound)$/.test(v.id)?'':'#teardowns';
+    let sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-guide-ai-pm/.test(v.id)?'#guide-ai-pm':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(privacy|notfound)$/.test(v.id)?'':'#teardowns';
+    if(v.id==='v-courses'||sec==='#guide-ai-pm')sec='#courses';
     const norm=x=>(x||'').replace(/^\/+/,'').replace(/\/$/,'').replace(/^#/,'');
     document.querySelectorAll('#links a').forEach(a=>{if(sec&&norm(a.getAttribute('href'))===norm(sec))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     if(window.tmlTrack)tmlTrack(v.id);

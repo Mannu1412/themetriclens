@@ -2081,6 +2081,8 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .gx-links small{font:600 12px/1.3 "Space Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--pinkf)}
 .gx-links b{font:700 16.5px/1.3 "Space Grotesk",sans-serif}
 .gx-links b::after{content:" →"}
+/* long file names in checklists must wrap on 320px phones */
+.checks li{overflow-wrap:anywhere}
 @media (max-width:600px){.gx-fig .fv{padding:8px;border-radius:16px}.gx-rem,.gx-prac{padding:18px}}
 /* /GX-CSS */
 </style>
@@ -2979,12 +2981,7 @@ Ship if: primary rises __% and guardrail holds, in __ weeks, for __ users</pre><
 <section id="ix-mis"><h2>Mistakes I hear most</h2><div class="mist"><div><b>Leading with the feature</b>Without the metric it's a wishlist.</div><div><b>Five ideas, no depth</b>One idea with a test beats five without one.</div><div><b>No user</b>Say who the leak hurts. "Casual listeners who tap through fast."</div><div><b>Talking past the question</b>"Improve X for Y" means for Y. Repeat the question back first.</div><div><b>No trade-off</b>Say what you're not doing. It's the sentence that sounds senior.</div><div><b>Skipping the test</b>Without move 5 the interviewer has to guess whether you'd know if it worked.</div></div><p class="aside"><b>Practise it</b>Pick any app from the <a href="#home">teardowns</a>. Set a 2-minute timer and record the five moves. Watch it back and check one thing: did every sentence contain a number, a screen or a decision?</p></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>One metric, defended in one breath.</li><li>Point to the exact screen.</li><li>Find one leak and say who it hurts.</li><li>The smallest fix, then a primary metric, a guardrail and a ship rule.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj1-2"><small>Break into PM · Lesson 1.2</small><b>Taking apart an app you use every day</b></a><a href="#fpj1-6"><small>Break into PM · Lesson 1.6</small><b>Module project: a one-screen improvement note</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-technical"><span>Next guide</span><b>Technical skills every PM is expected to have</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>One metric, defended in one breath.</li><li>Point to the exact screen.</li><li>Find one leak and say who it hurts.</li><li>The smallest fix, then a primary metric, a guardrail and a ship rule.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj1-2"><small>Break into PM · Lesson 1.2</small><b>Taking apart an app you use every day</b></a><a href="#fpj1-6"><small>Break into PM · Lesson 1.6</small><b>Module project: a one-screen improvement note</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-technical"><span>Next guide</span><b>Technical skills every PM is expected to have</b></a>
 </div></div>
 </article>
 
@@ -3020,12 +3017,7 @@ Ship if: primary rises __% and guardrail holds, in __ weeks, for __ users</pre><
 <section id="rs-mis"><h2>Mistakes</h2><div class="mist"><div><b>Duties, not results</b>"Responsible for" tells them nothing about what happened.</div><div><b>Two numbers per bullet</b>They fight for attention. Keep the bigger one.</div><div><b>A skills wall</b>Outcomes get interviews. Tools go at the bottom.</div><div><b>No numbers at all</b>Use scale: users, accounts, hours saved, articles processed. "Cut trend research from weeks to hours across 5M+ articles" works without revenue.</div></div></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Verb, what changed, by how much, and how.</li><li>One number per bullet, best bullet first.</li><li>Translate your old job into PM work.</li><li>Run the 10-second test before you send it.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj11-2"><small>Break into PM · Lesson 11.2</small><b>A one-page PM resume for a fresher (with a scorecard)</b></a><a href="#fpj11-3"><small>Break into PM · Lesson 11.3</small><b>LinkedIn and messages that get replies</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#first-pm-job"><span>Up next</span><b>Break into product management, the free course</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Verb, what changed, by how much, and how.</li><li>One number per bullet, best bullet first.</li><li>Translate your old job into PM work.</li><li>Run the 10-second test before you send it.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj11-2"><small>Break into PM · Lesson 11.2</small><b>A one-page PM resume for a fresher (with a scorecard)</b></a><a href="#fpj11-3"><small>Break into PM · Lesson 11.3</small><b>LinkedIn and messages that get replies</b></a></div></aside><!--/GX--><a class="nextg" href="#first-pm-job"><span>Up next</span><b>Break into product management, the free course</b></a>
 </div></div>
 </article>
 
@@ -3332,11 +3324,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <p class="srcs">Sources: <a href="https://www.ashbyhq.com/talent-trends-report/reports/referrals?read=full">Ashby Talent Trends: referrals, 2021–2024</a> · <a href="https://www.careerplug.com/blog/recruiting-metrics/">CareerPlug Recruiting Metrics 2025</a> · <a href="https://sites.google.com/flipkart.com/apm/about">Flipkart APM programme (campus only)</a> · <a href="https://www.productleadership.com/wp-content/uploads/2026/07/Product-Management-Hiring-Trends-Insights-Report-Jan-Jun-2026.pdf">IPL PM hiring trends, H1 2026</a>. Riya is a made-up example, and her numbers are illustrative.</p>
 
 
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Pick one lane, where your old job is an advantage.</li><li>Build proof before you apply: two teardowns and one case study.</li><li>Practise out loud, and repeat the question back first.</li><li>Thirty applications through people beat 300 through portals.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj11-6"><small>Break into PM · Lesson 11.6</small><b>Running your search (tracker template)</b></a><a href="#fpj0-4"><small>Break into PM · Lesson 0.4</small><b>The ways in for a fresher in India</b></a><a href="#fpj10-1"><small>Break into PM · Lesson 10.1</small><b>Why a portfolio beats a certificate</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-switch"><span>Next guide</span><b>Switching into PM from BD, engineering, analytics or consulting</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Pick one lane, where your old job is an advantage.</li><li>Build proof before you apply: two teardowns and one case study.</li><li>Practise out loud, and repeat the question back first.</li><li>Thirty applications through people beat 300 through portals.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj11-6"><small>Break into PM · Lesson 11.6</small><b>Running your search (tracker template)</b></a><a href="#fpj0-4"><small>Break into PM · Lesson 0.4</small><b>The ways in for a fresher in India</b></a><a href="#fpj10-1"><small>Break into PM · Lesson 10.1</small><b>Why a portfolio beats a certificate</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-switch"><span>Next guide</span><b>Switching into PM from BD, engineering, analytics or consulting</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3374,12 +3362,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <section id="ps-mis"><h2>Six mistakes that cost offers</h2><div class="mist"><div><b>Solving for "everyone"</b>Pick one segment and say why.</div><div><b>Features in minute one</b>The interviewer wants to watch the funnel narrow.</div><div><b>No trade-offs</b>Say what you're not building, and why.</div><div><b>Metrics as an afterthought</b>Name a primary and a guardrail.</div><div><b>No summary</b>End with one sentence: segment, pain, solution, metric.</div><div><b>Not listening</b>If they say "for rural users", every step must be about rural users.</div></div></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Pick one segment and say who you're leaving out.</li><li>Rank pains by frequency, severity and how badly they're solved today.</li><li>Three ideas, then choose one and say what you're not building.</li><li>End with a primary metric, a guardrail and a ship rule.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj1-1"><small>Break into PM · Lesson 1.1</small><b>Users, problems and jobs to be done</b></a><a href="#fpj1-4"><small>Break into PM · Lesson 1.4</small><b>Prioritising with impact, effort and confidence</b></a><a href="#fpj1-6"><small>Break into PM · Lesson 1.6</small><b>Module project: a one-screen improvement note</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-metrics-rca"><span>Next guide</span><b>Metrics and RCA: "Orders dropped 10%. Why?"</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Pick one segment and say who you're leaving out.</li><li>Rank pains by frequency, severity and how badly they're solved today.</li><li>Three ideas, then choose one and say what you're not building.</li><li>End with a primary metric, a guardrail and a ship rule.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj1-1"><small>Break into PM · Lesson 1.1</small><b>Users, problems and jobs to be done</b></a><a href="#fpj1-4"><small>Break into PM · Lesson 1.4</small><b>Prioritising with impact, effort and confidence</b></a><a href="#fpj1-6"><small>Break into PM · Lesson 1.6</small><b>Module project: a one-screen improvement note</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-metrics-rca"><span>Next guide</span><b>Metrics and RCA: "Orders dropped 10%. Why?"</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3433,12 +3416,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <section id="mr-mis"><h2>What interviewers listen for</h2><div class="mist"><div><b>Clarifying first</b>You ask for the window and the comparison before any guess.</div><div><b>Segmenting first</b>You slice before you hypothesise.</div><div><b>Fix and prevent</b>You end with an action, not only a cause.</div><div><b>Calm</b>You say "most drops are data issues" and check that first.</div><div><b>Specific slices</b>"Android, new version, checkout step", not "let's look at users".</div><div><b>Size of the effect</b>You check whether your cause explains the whole 10%, not 2% of it.</div></div><details class="ex"><summary>Practice prompts</summary><ul><li>Swiggy delivery time rose 4 minutes in Pune this week</li><li>LinkedIn job applications per job fell 15% after a redesign</li><li>PhonePe weekly active users dropped 3% in one state</li><li>Notion AI usage per seat halved after a pricing change</li><li>Zerodha new account opens fell 20% month on month</li><li>A B2B dashboard's weekly active accounts fell 8% in one region</li></ul></details></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>A good north star means value, a team can move it, and it moves before revenue.</li><li>Ask the window, the comparison, the measure and what changed before you guess.</li><li>Real? Expected? Where? What changed? Then fix and prevent.</li><li>Check that your cause explains the whole drop.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj5-1"><small>Break into PM · Lesson 5.1</small><b>The North Star and the metric tree</b></a><a href="#fpj5-8"><small>Break into PM · Lesson 5.8</small><b>Module project: metric tree and funnel analysis</b></a><a href="#aip4-4"><small>AI product management · Lesson 4.4</small><b>When an AI metric drops</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-estimation"><span>Next guide</span><b>Estimation (guesstimates), with a check against real data</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>A good north star means value, a team can move it, and it moves before revenue.</li><li>Ask the window, the comparison, the measure and what changed before you guess.</li><li>Real? Expected? Where? What changed? Then fix and prevent.</li><li>Check that your cause explains the whole drop.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj5-1"><small>Break into PM · Lesson 5.1</small><b>The North Star and the metric tree</b></a><a href="#fpj5-8"><small>Break into PM · Lesson 5.8</small><b>Module project: metric tree and funnel analysis</b></a><a href="#aip4-4"><small>AI product management · Lesson 4.4</small><b>When an AI metric drops</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-estimation"><span>Next guide</span><b>Estimation (guesstimates), with a check against real data</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3472,12 +3450,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <section id="es-mis"><h2>Mistakes</h2><div class="mist"><div><b>Numbers before the tree</b>Draw the branches first, always.</div><div><b>False precision</b>"43.7%" sounds made up. "About 45%" sounds honest.</div><div><b>A missing segment</b>Businesses, not just people. Rural, not just urban.</div><div><b>No sanity check</b>One second route, or one known fact, every time.</div><div><b>Silent maths</b>Say every multiplication out loud so they can follow.</div><div><b>Arguing with your own answer</b>If it looks off, say which branch you'd revisit, then move on.</div></div></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Clarify the unit, then draw the tree before any number.</li><li>Say every assumption with a reason.</li><li>Check with a second route, and say which branch you trust less.</li><li>Round numbers sound honest.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj2-2"><small>Break into PM · Lesson 2.2</small><b>Guesstimates, step by step</b></a><a href="#fpj2-1"><small>Break into PM · Lesson 2.1</small><b>Market size without the jargon (TAM, SAM, SOM)</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-questions"><span>Next guide</span><b>PM interview question bank: 60 questions by round</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Clarify the unit, then draw the tree before any number.</li><li>Say every assumption with a reason.</li><li>Check with a second route, and say which branch you trust less.</li><li>Round numbers sound honest.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj2-2"><small>Break into PM · Lesson 2.2</small><b>Guesstimates, step by step</b></a><a href="#fpj2-1"><small>Break into PM · Lesson 2.1</small><b>Market size without the jargon (TAM, SAM, SOM)</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-questions"><span>Next guide</span><b>PM interview question bank: 60 questions by round</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3517,12 +3490,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <section id="qb-mis"><h2>Mistakes when practising</h2><div class="mist"><div><b>Reading answers instead of saying them</b>Reading feels like progress. Only speaking out loud is.</div><div><b>Practising only your favourite round</b>Your weakest round decides the offer.</div><div><b>No timer</b>Real rounds run out of time. Practise with the clock.</div><div><b>Talking past the question</b>Repeat it back in one line before you start.</div></div></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>One round per sitting, timer on, out loud.</li><li>Your weakest round decides the offer.</li><li>Repeat the question back before you start.</li><li>After each answer, write one line: what would I say differently?</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj11-4"><small>Break into PM · Lesson 11.4</small><b>The interview rounds: product sense, metrics, guesstimates, behavioural</b></a><a href="#aip8-4"><small>AI product management · Lesson 8.4</small><b>The interview question bank</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-takehome"><span>Next guide</span><b>Take-home case studies: a deck structure that works</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>One round per sitting, timer on, out loud.</li><li>Your weakest round decides the offer.</li><li>Repeat the question back before you start.</li><li>After each answer, write one line: what would I say differently?</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj11-4"><small>Break into PM · Lesson 11.4</small><b>The interview rounds: product sense, metrics, guesstimates, behavioural</b></a><a href="#aip8-4"><small>AI product management · Lesson 8.4</small><b>The interview question bank</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-takehome"><span>Next guide</span><b>Take-home case studies: a deck structure that works</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3555,12 +3523,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <section id="sw-mis"><h2>Mistakes switchers make</h2><div class="mist"><div><b>Apologising for your background</b>Lead with what it gives you. Nobody else in the loop knows sales, or the codebase, like you do.</div><div><b>Waiting for permission</b>Do a PM-shaped project first. The title follows proof.</div><div><b>Aiming too high</b>A first PM role at a level below your current one is normal. You'll catch up in 2 years.</div><div><b>Courses instead of output</b>One shipped project beats three certificates.</div></div></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Sell your old job. Don't hide it.</li><li>Do a PM-shaped project before you ask for the title.</li><li>Have one sentence for "why PM", and say it the same way every time.</li><li>A bridge role counts if it puts you where decisions are made.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj0-4"><small>Break into PM · Lesson 0.4</small><b>The ways in for a fresher in India</b></a><a href="#fpj11-5"><small>Break into PM · Lesson 11.5</small><b>Telling your story as a fresher</b></a><a href="#aip8-5"><small>AI product management · Lesson 8.5</small><b>Telling your story</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-product-sense"><span>Next guide</span><b>Product sense: design questions, worked through</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Sell your old job. Don't hide it.</li><li>Do a PM-shaped project before you ask for the title.</li><li>Have one sentence for "why PM", and say it the same way every time.</li><li>A bridge role counts if it puts you where decisions are made.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj0-4"><small>Break into PM · Lesson 0.4</small><b>The ways in for a fresher in India</b></a><a href="#fpj11-5"><small>Break into PM · Lesson 11.5</small><b>Telling your story as a fresher</b></a><a href="#aip8-5"><small>AI product management · Lesson 8.5</small><b>Telling your story</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-product-sense"><span>Next guide</span><b>Product sense: design questions, worked through</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3595,10 +3558,7 @@ HOW I'D KNOW: primary = day-1 activation; guardrail = trial abuse;
 <p class="srcs">Sources: <a href="https://www.scaler.com/blog/product-manager-salary-in-india/">Scaler PM salary bands, Aug 2026</a> · <a href="https://www.productleadership.com/wp-content/uploads/2026/07/Product-Management-Hiring-Trends-Insights-Report-Jan-Jun-2026.pdf">IPL PM hiring trends, H1 2026</a></p>
 
 
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Pick the type of employer before the company.</li><li>Ask for the band before you give a number.</li><li>Compare fixed pay, variable pay and ESOPs separately.</li><li>Referrals still get the most replies.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj11-1"><small>Break into PM · Lesson 11.1</small><b>How PM hiring works in India: rounds and APM programs</b></a><a href="#fpj11-7"><small>Break into PM · Lesson 11.7</small><b>Offers and negotiation</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-portfolio"><span>Next guide</span><b>Build a PM portfolio that gets replies</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Pick the type of employer before the company.</li><li>Ask for the band before you give a number.</li><li>Compare fixed pay, variable pay and ESOPs separately.</li><li>Referrals still get the most replies.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj11-1"><small>Break into PM · Lesson 11.1</small><b>How PM hiring works in India: rounds and APM programs</b></a><a href="#fpj11-7"><small>Break into PM · Lesson 11.7</small><b>Offers and negotiation</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-portfolio"><span>Next guide</span><b>Build a PM portfolio that gets replies</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3641,12 +3601,7 @@ VISUAL: one before/after screen or one chart</pre></div></section>
 <section id="pf-ok"><h2>Checklist</h2><ul class=checks><li>Your domain and best number are visible without scrolling</li><li>Every teardown uses the same structure</li><li>At least one case study from real work</li><li>Every link works on a phone</li><li>Your email and LinkedIn are one click away</li></ul></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Design for the first 60 seconds.</li><li>Two or three teardowns in one format, one or two real case studies, one thing you built.</li><li>Use percentages and categories for confidential work.</li><li>Your domain and best number go above the fold.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj10-1"><small>Break into PM · Lesson 10.1</small><b>Why a portfolio beats a certificate</b></a><a href="#fpj10-6"><small>Break into PM · Lesson 10.6</small><b>Module project: your published case study</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-resume"><span>Next guide</span><b>PM resume bullets that get shortlisted</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>Design for the first 60 seconds.</li><li>Two or three teardowns in one format, one or two real case studies, one thing you built.</li><li>Use percentages and categories for confidential work.</li><li>Your domain and best number go above the fold.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj10-1"><small>Break into PM · Lesson 10.1</small><b>Why a portfolio beats a certificate</b></a><a href="#fpj10-6"><small>Break into PM · Lesson 10.6</small><b>Module project: your published case study</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-resume"><span>Next guide</span><b>PM resume bullets that get shortlisted</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3693,12 +3648,7 @@ Appendix: extra screens, review tags, sizing maths</pre></div></section>
 <section id="th-mis"><h2>Common mistakes</h2><div class="mist"><div><b>Company history</b>Three slides on what they already know.</div><div><b>Ten features</b>No prioritisation, so no judgement on show.</div><div><b>Pretty mock-ups, no metric</b>Design is not the test. The decision is.</div><div><b>Ignoring the brief</b>Answering the question you wish they'd asked.</div></div></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>The recommendation goes on slide 1 or 2.</li><li>Slide titles are full sentences that carry the argument.</li><li>Compare three options before you choose one.</li><li>Say what you're not building, and how you'd know it worked.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj10-3"><small>Break into PM · Lesson 10.3</small><b>Put the case together</b></a><a href="#fpj10-4"><small>Break into PM · Lesson 10.4</small><b>Write your teardown, the Metric Lens way</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-improve"><span>Next guide</span><b>"How would you improve X?" Answer it like a teardown</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>The recommendation goes on slide 1 or 2.</li><li>Slide titles are full sentences that carry the argument.</li><li>Compare three options before you choose one.</li><li>Say what you're not building, and how you'd know it worked.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj10-3"><small>Break into PM · Lesson 10.3</small><b>Put the case together</b></a><a href="#fpj10-4"><small>Break into PM · Lesson 10.4</small><b>Write your teardown, the Metric Lens way</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-improve"><span>Next guide</span><b>"How would you improve X?" Answer it like a teardown</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -3766,12 +3716,7 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <section class="phase" id="te-plan"><div class="ph-head"><span class="ph-n">5</span><div><p class="ph-w">About 4 hours a week</p><h2>A 4-week plan to get fluent</h2></div></div><div class="scroll"><table><thead><tr><th>Week</th><th>Learn</th><th>Prove it</th></tr></thead><tbody><tr><td>1</td><td>SELECT, WHERE, GROUP BY, JOIN</td><td>Write queries 1 and 4 from memory</td></tr><tr><td>2</td><td>CASE WHEN, window functions, dates</td><td>Write the funnel and retention queries</td></tr><tr><td>3</td><td>Read 3 public API docs (e.g. Razorpay, Stripe)</td><td>Explain one endpoint to a non-technical friend</td></tr><tr><td>4</td><td>Event specs and A/B maths</td><td>Write a tracking spec and a sample size for a real feature idea</td></tr></tbody></table></div></section>
 
 
-
-
-
-
-<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>You don't need to code. You do need to read a query, an API response and an error rate.</li><li>Name events object_action, and write the "when" precisely.</li><li>Fix sample size and duration before a test starts.</li><li>Four hours a week for four weeks gets you fluent.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj6-5"><small>Break into PM · Lesson 6.5</small><b>Tech for PMs: apps, APIs, releases and feature flags</b></a><a href="#fpj5-6"><small>Break into PM · Lesson 5.6</small><b>Excel and SQL: how much is enough</b></a><a href="#aip8-1"><small>AI product management · Lesson 8.1</small><b>Should you learn Python?</b></a></div></aside><!--/GX-->
-<a class="nextg" href="#guide-india"><span>Next guide</span><b>The Indian PM job market: companies, levels and pay</b></a>
+<!--GX--><div class="gx-rem"><p class="gx-lab">Remember</p><ol><li>You don't need to code. You do need to read a query, an API response and an error rate.</li><li>Name events object_action, and write the "when" precisely.</li><li>Fix sample size and duration before a test starts.</li><li>Four hours a week for four weeks gets you fluent.</li></ol></div><aside class="gx-prac"><p class="gx-lab">Practise this</p><h3>Do it in a free course</h3><p>Each lesson has a short exercise and a quiz, and every module ends with a project. Free with an account.</p><div class="gx-links"><a href="#fpj6-5"><small>Break into PM · Lesson 6.5</small><b>Tech for PMs: apps, APIs, releases and feature flags</b></a><a href="#fpj5-6"><small>Break into PM · Lesson 5.6</small><b>Excel and SQL: how much is enough</b></a><a href="#aip8-1"><small>AI product management · Lesson 8.1</small><b>Should you learn Python?</b></a></div></aside><!--/GX--><a class="nextg" href="#guide-india"><span>Next guide</span><b>The Indian PM job market: companies, levels and pay</b></a>
 </div></div>
 </article>
 <!-- /GUIDE-GEN -->
@@ -6199,7 +6144,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     if(dl){dl.setAttribute('aria-disabled',all?'false':'true');if(st)st.textContent=all?'Post it on LinkedIn and tag me, I\'d love to see it.':'Finish every lesson to unlock the download.'}
   }
   if(nm)nm.addEventListener('input',drawCert);
-  if(dl)dl.addEventListener('click',()=>{if(dl.getAttribute('aria-disabled')==='true')return;const a=document.createElement('a');a.download='ai-pm-path-complete.png';a.href=cv.toDataURL('image/png');document.body.append(a);a.click();a.remove()});
+  if(dl)dl.addEventListener('click',()=>{if(dl.getAttribute('aria-disabled')==='true')return;const a=document.createElement('a');a.download='ai-product-management-complete.png';a.href=cv.toDataURL('image/png');document.body.append(a);a.click();a.remove()});
   const wide=matchMedia('(min-width:1001px)');const openSide=()=>document.querySelectorAll('.aip-sided').forEach(d=>{if(wide.matches)d.open=true});openSide();wide.addEventListener('change',openSide);
   paint();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCert);
@@ -6563,7 +6508,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
   function drawCert(){
     if(!cv)return;const g=cv.getContext('2d'),W=1200,H=628,all=total&&ids.every(i=>done[i]);
     g.fillStyle='#dff1f7';g.fillRect(0,0,W,H);g.fillStyle='#06222e';g.fillRect(0,0,W,14);
-    const cols=['#4a6572','#3a5ba8','#875510','#16695e','#a83c78','#6650b8','#b83a4f','#377a3d','#2a4552','#5c6b2e','#8a3f2c'];
+    const cols=['#4a6572','#3a5ba8','#875510','#16695e','#a83c78','#6650b8','#b83a4f','#377a3d','#2a4552','#2f6b8a','#5c6b2e','#8a3f2c'];/* one dot per module, same order as the course */
     cols.forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(96+i*58,H-90,20,0,Math.PI*2);g.fill()});
     g.fillStyle='#e0156a';g.font='700 28px "Space Grotesk",system-ui,sans-serif';g.fillText('THE METRIC LENS · FREE COURSE',80,110);
     g.fillStyle='#06222e';g.font='800 64px "Space Grotesk",system-ui,sans-serif';g.fillText('Break into product',80,200);g.fillText('management',80,272);

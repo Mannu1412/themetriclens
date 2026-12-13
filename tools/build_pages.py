@@ -190,8 +190,11 @@ def main(out):
                   'publisher': {'@type': 'Organization', 'name': NAME, 'url': SITE + '/'}}
         else:
             ld = None
-        boot = '<script>window.TML_HOME="v-%s";(function(m){window.TML_GO=function(h){if(m[h])return m[h];var x=/^aip(\\d)-\\d+$/.exec(h);if(x)return "/guide-ai-pm-"+x[1]+"/#"+h;x=/^fpj(\\d+)-\\d+$/.exec(h);return x?"/first-pm-job-"+x[1]+"/#"+h:null}})(%s);</script>' % (
-            r, json.dumps(go_map, separators=(',', ':')))
+        # lesson ids (aipN-M, fpjN-M) go to their module page, only when that module exists
+        mods = {'aip': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'guide-ai-pm-\d+', v)),
+                'fpj': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'first-pm-job-\d+', v))}
+        boot = '<script>window.TML_HOME="v-%s";(function(m,n){window.TML_GO=function(h){if(m[h])return m[h];var x=/^(aip|fpj)(\\d+)-\\d+$/.exec(h);if(!x||n[x[1]].indexOf(+x[2])<0)return null;return (x[1]==="aip"?"/guide-ai-pm-":"/first-pm-job-")+x[2]+"/#"+h}})(%s,%s);</script>' % (
+            r, json.dumps(go_map, separators=(',', ':')), json.dumps(mods, separators=(',', ':')))
         extra = boot + ('\n<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False) if ld else '')
         page = page.replace('</title>', '</title>\n' + extra, 1)
 

@@ -30,7 +30,7 @@ NAME = 'The Metric Lens'
 AUTHOR = 'Mayank Tripathi'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html']
-NOT_ARTICLES = {'home', 'about', 'break-into-pm', 'toolkit-all', 'privacy', 'notfound'}
+NOT_ARTICLES = {'home', 'about', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile'}
 VIEW_RE = re.compile(r'<(section|article) class="(view[^"]*)" id="v-([a-z0-9-]+)"([^>]*)>')
 
 
@@ -75,6 +75,11 @@ def url_of(route):
 
 def main(out):
     src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    # <!-- NEEDS:view --> ... <!-- /NEEDS --> blocks link to a view that may not exist yet
+    # (a course still in review); drop them when it doesn't, so nothing links to a missing page
+    have = {m.group(3) for m in VIEW_RE.finditer(src)}
+    src = re.sub(r'[ \t]*<!-- NEEDS:([a-z0-9-]+) -->.*?<!-- /NEEDS -->\n?',
+                 lambda m: m.group(0) if m.group(1) in have else '', src, flags=re.S)
     m0, m1 = src.index('<main'), src.index('</main>')
     main_open = src[m0:src.index('>', m0) + 1]
     head_part, tail_part = src[:m0], src[m1:]

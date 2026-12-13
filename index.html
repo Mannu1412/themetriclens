@@ -2052,6 +2052,9 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 @media (max-width:520px){.abgrid{grid-template-columns:minmax(0,1fr)}.abh-facts li{grid-template-columns:minmax(0,1fr);gap:0}}
 /* toolkit: one template per row, so a group never leaves an empty column and an open template reads full width */
 #v-toolkit-all .tpls{grid-template-columns:minmax(0,1fr);gap:12px}
+/* secondary buttons: the base .btn rule made them ink, and their hover turned them white on white */
+.btn.btn-ghost{background:rgba(255,255,255,.72);color:var(--ink);border:1px solid rgba(7,45,89,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn.btn-ghost:hover{background:#fff;color:var(--ink);border-color:rgba(7,45,89,.24)}
 /* /SITE-CSS */
 </style>
 <style id="acct-css">

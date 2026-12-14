@@ -1125,6 +1125,9 @@ html.fpj-pend .fpj-gin{visibility:hidden}
 @keyframes fpjspin{to{transform:rotate(360deg)}}
 html.fpj-pend .fpj-gate{position:relative;min-height:160px}
 html.fpj-pend .fpj-gate::after{content:"Checking your sign-in…";position:absolute;left:0;right:0;top:40px;text-align:center;color:var(--mute);font-size:15px}
+/* the sign-up form arrives with tml-auth.js; hold its space so the card doesn't jump */
+.fpj-gform:empty{min-height:380px;justify-content:center}
+.fpj-gform:empty::after{content:"Loading the sign-up form…";color:var(--mute);font-size:15px}
 .fpj-gform .fpj-fcard{width:100%}
 .fpj-fcard .fpj-mt{margin:0 0 14px!important;font:700 22px/1.2 "Space Grotesk",sans-serif!important;color:var(--ink)}
 @media(max-width:860px){
@@ -3722,7 +3725,7 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <!-- /GUIDE-GEN -->
 <!-- GUIDE-GEN guide-ai-pm -->
 <article class="view art gw aip aip-course aip-home fpj fpj-home" id="v-guide-ai-pm" data-course="aip" hidden style="--pc:#2a4552;--pt:#edf3f6">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#courses">← All courses</a>
   <p class="aip-phk">Learn · Free course for working PMs</p>
@@ -3760,7 +3763,7 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-0" data-course="aip" hidden style="--pc:#4a6572;--pt:#eef3f5">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="0"><i class="aip-ico">🧭</i></b>Module 0</p>
@@ -3800,7 +3803,7 @@ Three questions I&#x27;d ask the team first:
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-1" data-course="aip" hidden style="--pc:#3a5ba8;--pt:#edf1fa">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="1"><i class="aip-ico">⚙️</i></b>Module 1</p>
@@ -3855,7 +3858,7 @@ Reply to the fine-tuning suggestion (two lines):</pre></div><div class="fpj-rub"
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-2" data-course="aip" hidden style="--pc:#b83a4f;--pt:#fbeef0">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="2"><i class="aip-ico">⚠️</i></b>Module 2</p>
@@ -3915,7 +3918,7 @@ Keep live / limit / pull, and why:</pre></div><div class="fpj-rub"><p class="aip
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-3" data-course="aip" hidden style="--pc:#6650b8;--pt:#f1eefa">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="3"><i class="aip-ico">✅</i></b>Module 3</p>
@@ -3987,7 +3990,7 @@ Rubric check (second grader, 10 rows, agreement):</pre></div><div class="fpj-rub
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-4" data-course="aip" hidden style="--pc:#16695e;--pt:#e9f5f2">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="4"><i class="aip-ico">📊</i></b>Module 4</p>
@@ -4041,7 +4044,7 @@ What it would have shown after the change:</pre></div><div class="fpj-rub"><p cl
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-5" data-course="aip" hidden style="--pc:#875510;--pt:#faf2e6">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="5"><i class="aip-ico">💰</i></b>Module 5</p>
@@ -4116,7 +4119,7 @@ If prices move 50% up or down:</pre></div><div class="fpj-rub"><p class="aip-lab
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-6" data-course="aip" hidden style="--pc:#a83c78;--pt:#faeef5">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="6"><i class="aip-ico">🎨</i></b>Module 6</p>
@@ -4153,7 +4156,7 @@ How I&#x27;ll know the design works (metrics):</pre></div><div class="fpj-rub"><
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-7" data-course="aip" hidden style="--pc:#377a3d;--pt:#ecf5ec">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="7"><i class="aip-ico">🚀</i></b>Module 7</p>
@@ -4259,7 +4262,7 @@ FIRST 30 DAYS: daily / weekly / monthly</pre></div><div class="fpj-rub"><p class
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-8" data-course="aip" hidden style="--pc:#2a4552;--pt:#ebf0f2">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="8"><i class="aip-ico">🎯</i></b>Module 8</p>
@@ -4324,7 +4327,7 @@ Three resume lines:</pre></div><div class="fpj-rub"><p class="aip-lab">Check you
 <!-- /GUIDE-GEN -->
 <!-- GUIDE-GEN first-pm-job -->
 <article class="view art gw aip aip-course aip-home fpj fpj-home" id="v-first-pm-job" hidden style="--pc:#2a4552;--pt:#edf3f6">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#courses">← All courses</a>
   <p class="aip-phk">Learn · Free course for freshers</p>
@@ -4358,7 +4361,7 @@ Three resume lines:</pre></div><div class="fpj-rub"><p class="aip-lab">Check you
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-0" hidden style="--pc:#4a6572;--pt:#eef3f5">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🧭</i></b>Module 0</p>
@@ -4399,7 +4402,7 @@ My two gaps, and what I&#x27;ll have to show for each in 12 weeks:
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-1" hidden style="--pc:#3a5ba8;--pt:#edf1fa">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🧠</i></b>Module 1</p>
@@ -4428,7 +4431,7 @@ The number I&#x27;d watch, and the guardrail:</pre></div><div class="fpj-rub"><p
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-2" hidden style="--pc:#875510;--pt:#faf2e6">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🗺️</i></b>Module 2</p>
@@ -4467,7 +4470,7 @@ My recommendation (1 line):</pre></div><div class="fpj-rub"><p class="aip-lab">C
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-3" hidden style="--pc:#16695e;--pt:#e9f5f2">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🗣️</i></b>Module 3</p>
@@ -4519,7 +4522,7 @@ Where interviews and reviews agree / disagree:</pre></div><div class="fpj-rub"><
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-4" hidden style="--pc:#a83c78;--pt:#faeef5">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">✏️</i></b>Module 4</p>
@@ -4568,7 +4571,7 @@ What a prototype can&#x27;t tell me, and how I&#x27;d find out:</pre></div><div 
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-5" hidden style="--pc:#6650b8;--pt:#f1eefa">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">📊</i></b>Module 5</p>
@@ -4633,7 +4636,7 @@ Data requests / SQL:
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-6" hidden style="--pc:#b83a4f;--pt:#fbeef0">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🛠️</i></b>Module 6</p>
@@ -4679,7 +4682,7 @@ Acceptance criteria:
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-7" hidden style="--pc:#377a3d;--pt:#ecf5ec">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🚀</i></b>Module 7</p>
@@ -4707,7 +4710,7 @@ Next step and owner:</pre></div><p class="aside"><b>My note</b>Teams that write 
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-8" hidden style="--pc:#2a4552;--pt:#ebf0f2">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🤝</i></b>Module 8</p>
@@ -4737,7 +4740,7 @@ Rules: use only what&#x27;s in the notes. Don&#x27;t invent quotes. If unsure, s
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-9" hidden style="--pc:#2f6b8a;--pt:#eaf3f8">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">✨</i></b>Module 9</p>
@@ -4778,7 +4781,7 @@ Not building:</pre></div><div class="fpj-rub"><p class="aip-lab">Check your own 
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-10" hidden style="--pc:#5c6b2e;--pt:#f2f4ea">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">📁</i></b>Module 10</p>
@@ -4810,7 +4813,7 @@ Full case study: [link]</pre></div><p>Example: "4 out of 5 people I spoke to had
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-11" hidden style="--pc:#8a3f2c;--pt:#f8eeea">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🎯</i></b>Module 11</p>
@@ -4856,7 +4859,7 @@ Thanks,
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-prof" id="v-profile" hidden style="--pc:#072d59;--pt:#e8f4fb">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <script type="application/json" id="tml-cat">{"fpj":{"ids":["0.1","0.2","0.3","0.4","0.5","0.6","1.1","1.2","1.3","1.4","1.5","1.6","2.1","2.2","2.3","2.4","2.5","2.6","3.1","3.2","3.3","3.4","3.5","3.6","3.7","4.1","4.2","4.3","4.4","4.5","4.6","5.1","5.2","5.3","5.4","5.5","5.6","5.7","5.8","6.1","6.2","6.3","6.4","6.5","6.6","6.7","7.1","7.2","7.3","7.4","7.5","8.1","8.2","8.3","8.4","8.5","9.1","9.2","9.3","9.4","9.5","9.6","9.7","10.1","10.2","10.3","10.4","10.5","10.6","11.1","11.2","11.3","11.4","11.5","11.6","11.7","11.8","11.9"],"titles":{"0.1":"A PM's week","0.2":"PM vs similar roles","0.3":"Startup vs big company","0.4":"Ways in","0.5":"Your skills","0.6":"Project: why product","1.1":"Jobs to be done","1.2":"Take apart an app","1.3":"UX basics","1.4":"Prioritising","1.5":"Trade-offs","1.6":"Project: improvement note","2.1":"Market size","2.2":"Guesstimates","2.3":"Competitors","2.4":"Business models","2.5":"Unit economics","2.6":"Project: market snapshot","3.1":"Users vs customers","3.2":"User interviews","3.3":"Surveys","3.4":"Affinity mapping","3.5":"Personas and journeys","3.6":"Reviews and data","3.7":"Project: user research","4.1":"Idea to screen","4.2":"Flows and wireframes","4.3":"No-code and AI prototypes","4.4":"Usability testing","4.5":"Working with designers","4.6":"Project: tested prototype","5.1":"North Star and metric tree","5.2":"AARRR","5.3":"Funnels","5.4":"Retention and cohorts","5.5":"A/B tests","5.6":"Excel and SQL","5.7":"Dashboards and tools","5.8":"Project: metric tree and funnel","6.1":"The one-page PRD","6.2":"User stories","6.3":"Roadmaps and backlogs","6.4":"Agile and sprints","6.5":"Tech for PMs","6.6":"Working with engineers","6.7":"Project: PRD and stories","7.1":"Go-to-market","7.2":"Pricing basics","7.3":"Growth levers","7.4":"After launch","7.5":"Project: launch plan","8.1":"Writing","8.2":"Stakeholders","8.3":"AI tools","8.4":"Presenting","8.5":"Project: update and AI summary","9.1":"Real vs noise","9.2":"How AI features work","9.3":"When to use AI","9.4":"Is it any good? Evals","9.5":"AI in interviews","9.6":"What to skip","9.7":"Project: AI feature one-pager","10.1":"Portfolio over certificate","10.2":"Sharpen your problem","10.3":"Put the case together","10.4":"Write it well","10.5":"Publish and share","10.6":"Project: publish your case","11.1":"Hiring in India","11.2":"Resume","11.3":"LinkedIn and outreach","11.4":"Interview rounds","11.5":"Your story","11.6":"Run your search","11.7":"Offers and negotiation","11.8":"First 90 days","11.9":"Project: start your search"},"title":"Break into product management","pre":"fpj","home":"#first-pm-job","finish":"#fpj-finish","acct":true},"aip":{"ids":["0.1","0.2","0.3","0.4","1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","2.1","2.2","2.3","2.4","2.5","3.1","3.2","3.3","3.4","3.5","3.6","4.1","4.2","4.3","4.4","4.5","5.1","5.2","5.3","5.4","5.5","5.6","6.1","6.2","6.3","6.4","6.5","6.6","7.1","7.2","7.3","7.4","7.5","7.6","7.7","8.1","8.2","8.3","8.4","8.5","8.6"],"titles":{"0.1":"What the job is","0.2":"What job posts ask for","0.3":"How to use this course","0.4":"Project: your feature brief","1.1":"Machine learning in one page","1.2":"Precision, recall, thresholds","1.3":"How LLMs work","1.4":"Prompts and context windows","1.5":"Embeddings and RAG","1.6":"Choosing an approach","1.7":"Agents and tool use","1.8":"Prototype it yourself","1.9":"Project: how your feature works","2.1":"Failure cost first","2.2":"The failure catalogue","2.3":"Safety and abuse","2.4":"Bias and the Indian context","2.5":"Project: failure review","3.1":"Building the eval set","3.2":"Writing the rubric","3.3":"Grading","3.4":"Ship rules and re-runs","3.5":"Evals after launch","3.6":"Project: eval set and ship rule","4.1":"The three layers","4.2":"Signals users give","4.3":"A full metric tree","4.4":"When a metric drops","4.5":"Project: metric tree and dashboard","5.1":"Token maths","5.2":"Cutting cost","5.3":"Build or buy","5.4":"Pricing AI features","5.5":"Margin per active user","5.6":"Project: cost model and pricing","6.1":"Where AI fits","6.2":"How much a human checks","6.3":"Designing for trust","6.4":"Privacy and responsible AI","6.5":"Designing agents","6.6":"Project: design and oversight spec","7.1":"The AI PRD","7.2":"Working with ML engineers","7.3":"Launch","7.4":"After launch","7.5":"AI strategy and the roadmap","7.6":"Leading through uncertainty","7.7":"Project: AI PRD and launch plan","8.1":"Should you learn Python?","8.2":"Project 1: eval a feature","8.3":"Projects 2 and 3","8.4":"Interview question bank","8.5":"Telling your story","8.6":"Project: publish your case study"},"title":"AI product management","pre":"aip","home":"#guide-ai-pm","finish":"#aip-finish","acct":true}}</script>
 <header class="aip-hero fpj-phero">
   <div class="pf-head">
@@ -6572,6 +6575,8 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
   };
   addEventListener('hashchange',()=>show(true));show(true);
   addEventListener('tml-auth-change',()=>show(false));
+  /* the answer form only works once the sign-in module has loaded; until then don't let it submit as a plain form */
+  document.addEventListener('submit',e=>{if(!window.tmlAuth&&e.target.closest('.fpj-submit'))e.preventDefault()},true);
   /* signed out: lesson links open the sign-up box instead of an empty screen */
   document.addEventListener('click',e=>{
     if(!document.documentElement.classList.contains('fpj-out')||!window.tmlAuth)return;

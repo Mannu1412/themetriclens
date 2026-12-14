@@ -46,3 +46,8 @@ netlify.toml proxies `/__/auth/*` and `/__/firebase/*` to `themetriclens-2b20d.f
 For this to work, the Google OAuth client (Google Cloud console > APIs & Services > Credentials > "Web client (auto created by Google Service)")
 must list `https://themetriclens.com/__/auth/handler` under Authorized redirect URIs, and
 themetriclens.com must be in Firebase console > Authentication > Settings > Authorized domains.
+
+## Speed (added 2026-12-14)
+- Auth starts with `initializeAuth` and no popup helper. `getAuth()` made phones and Safari load Google's sign-in iframe before reporting who is signed in, so course pages sat on "Checking your sign-in". `signInWithPopup` gets `browserPopupRedirectResolver` directly, and signed-out visitors warm it up in the background (`getRedirectResult`), which Safari needs to allow the popup.
+- The page no longer waits for Firebase: the boot script in gen.py shows lessons at once when the `tml-acct` hint says someone is signed in on this device, otherwise the sign-up card, and adds a modulepreload for the bundle. tml-auth.js corrects it when it knows.
+- tools/build_pages.py moves the big shared style/script blocks to content-hashed files in /assets/ (cached for a year by _headers) and copies tml-auth.js to /assets/tml-auth.<hash>.js, rewriting every '/js/tml-auth.js' reference. It also adds hover/touch prefetch for links to other pages.

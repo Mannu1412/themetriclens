@@ -4,9 +4,10 @@
    Only runs when window.TML_FB (the public web config) is set. */
 import { initializeApp } from 'firebase/app';
 import {
-  getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  initializeAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signInWithPopup, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail,
-  updateProfile, signOut, connectAuthEmulator, deleteUser, browserLocalPersistence, setPersistence
+  updateProfile, signOut, connectAuthEmulator, deleteUser, browserLocalPersistence, indexedDBLocalPersistence,
+  browserPopupRedirectResolver, getRedirectResult
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc, collection, getDocs,
@@ -15,13 +16,17 @@ import {
 
 const cfg = window.TML_FB;
 const app = initializeApp(cfg);
-const auth = getAuth(app);
+/* Speed: no popup helper at start. getAuth() would make phones and Safari load Google's sign-in
+   iframe (apis.google.com + /__/auth/iframe) before it says whether anyone is signed in, which kept
+   course pages on "Checking your sign-in" for seconds. The helper is passed to signInWithPopup instead,
+   and warmed up in the background only for signed-out visitors (warmPopup below).
+   Users are kept in localStorage (as before); indexedDB is listed second so an older session there is moved over. */
+const auth = initializeAuth(app, { persistence: [browserLocalPersistence, indexedDBLocalPersistence] });
 const db = getFirestore(app);
 if (location.hostname === 'localhost' && localStorage.getItem('tml-emu') === '1') {
   connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, 'localhost', 8080);
 }
-setPersistence(auth, browserLocalPersistence).catch(() => {});
 
 const root = document.documentElement;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -88,7 +93,7 @@ function wireForm(root, done) {
   $$('.fpj-mtabs button', root).forEach(b => b.addEventListener('click', () => setMode(root, b.dataset.mode)));
   root.querySelector('.fpj-google').addEventListener('click', async () => {
     err.textContent = '';
-    try { await signInWithPopup(auth, new GoogleAuthProvider()); done(); } catch (e) { err.textContent = msg(e); }
+    try { await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver); done(); } catch (e) { err.textContent = msg(e); }
   });
   root.querySelector('.fpj-mforgot').addEventListener('click', async () => {
     const em = f.email.value.trim();
@@ -386,7 +391,15 @@ function announce(u) {
   window.tmlAuth.user = info(u);
   window.dispatchEvent(new CustomEvent('tml-auth-change', { detail: info(u) }));
 }
+/* Safari and phones block the Google popup unless its helper iframe is ready before the click,
+   so get it ready in the background, after the page has settled, for signed-out visitors only. */
+let warmed = false;
+function warmPopup() {
+  if (warmed) return; warmed = true;
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => getRedirectResult(auth, browserPopupRedirectResolver).catch(() => {}), { timeout: 4000 });
+}
 onAuthStateChanged(auth, async u => {
+  if (!u) warmPopup();
   user = u; pulled = false; window.tmlAuth.admin = false;
   root.classList.remove('fpj-pend');
   root.classList.toggle('fpj-in', !!u);

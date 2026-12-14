@@ -17,6 +17,7 @@ Netlify runs it on every deploy (see netlify.toml). Locally:
     python3 tools/build_pages.py dist && python3 -m http.server -d dist 8000
 Standard library only, so it runs on Netlify's build image without installs.
 """
+import hashlib
 import html
 import json
 import os
@@ -67,6 +68,70 @@ def img_size(path):
             seg = struct.unpack('>H', data[i + 2:i + 4])[0]
             i += 2 + seg
     return None
+
+
+# Speed: the big style and script blocks every page shares (~250 KB) become files under /assets/,
+# named by a hash of their content, so a browser downloads them once and reuses them on every page
+# (_headers caches /assets/* for a year; a changed block gets a new name). Blocks are moved out after
+# each page's links were rewritten, so a block that differs between pages becomes one file per variant.
+SHARED_BLOCK = re.compile(r'<(style|script)((?: id="[^"]*")?)>(.*?)</\1>', re.S)
+MIN_SHARED = 2000
+# Hover or touch on a link to another page of the site starts loading that page, so the click feels instant.
+PREFETCH = ('<script>(function(){var d={};function go(e){var a=e.target.closest&&e.target.closest("a[href]");'
+            'if(!a||a.origin!==location.origin||a.pathname===location.pathname||d[a.pathname]||a.target||/\\.[a-z]+$/.test(a.pathname))return;'
+            'd[a.pathname]=1;var l=document.createElement("link");l.rel="prefetch";l.href=a.pathname;document.head.appendChild(l)}'
+            'addEventListener("mouseover",go,{passive:true});addEventListener("touchstart",go,{passive:true});'
+            'addEventListener("focusin",go)})()</script>')
+
+
+def asset_name(body, ext):
+    return 'assets/%s.%s' % (hashlib.sha1(body.encode('utf-8')).hexdigest()[:12], ext)
+
+
+def write_pages(out, built):
+    # the sign-in bundle gets a content-hashed name too, so it can be cached for good
+    auth = os.path.join(ROOT, 'js', 'tml-auth.js')
+    auth_url = None
+    if os.path.exists(auth):
+        body = open(auth, encoding='utf-8').read()
+        auth_url = '/' + asset_name(body, 'js').replace('assets/', 'assets/tml-auth.')
+        os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
+        with open(os.path.join(out, auth_url.lstrip('/')), 'w', encoding='utf-8') as f:
+            f.write(body)
+        rv = os.path.join(out, 'review.html')
+        if os.path.exists(rv):
+            t = open(rv, encoding='utf-8').read().replace("'/js/tml-auth.js'", "'%s'" % auth_url)
+            with open(rv, 'w', encoding='utf-8') as f:
+                f.write(t)
+    if auth_url:
+        built = [(path, page.replace("'/js/tml-auth.js'", "'%s'" % auth_url).replace('"/js/tml-auth.js"', '"%s"' % auth_url))
+                 for path, page in built]
+    count = {}
+    for _, page in built:
+        for m in SHARED_BLOCK.finditer(page):
+            if len(m.group(3)) >= MIN_SHARED:
+                count[m.group(3)] = count.get(m.group(3), 0) + 1
+    names = {}
+
+    def ext_block(m):
+        kind, attrs, body = m.group(1), m.group(2), m.group(3)
+        if len(body) < MIN_SHARED or count.get(body, 0) < 2:
+            return m.group(0)
+        if body not in names:
+            names[body] = asset_name(body, 'css' if kind == 'style' else 'js')
+            with open(os.path.join(out, names[body]), 'w', encoding='utf-8') as f:
+                f.write(body)
+        if kind == 'style':
+            return '<link rel="stylesheet"%s href="/%s">' % (attrs, names[body])
+        return '<script%s src="/%s"></script>' % (attrs, names[body])
+
+    os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
+    for path, page in built:
+        page = SHARED_BLOCK.sub(ext_block, page)
+        page = page.replace('</body>', PREFETCH + '\n</body>', 1)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(page)
 
 
 def url_of(route):
@@ -128,6 +193,7 @@ def main(out):
             shutil.copy2(p, os.path.join(out, f))
 
     pages = []
+    built = []
     for r in order:
         if r == 'notfound':
             continue
@@ -212,11 +278,11 @@ def main(out):
         page = page.replace('src="shots/', 'src="/shots/').replace('href="shots/', 'href="/shots/')
 
         path = os.path.join(out, 'index.html') if r == 'home' else os.path.join(out, r, 'index.html')
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, 'w', encoding='utf-8') as f:
-            f.write(page)
+        built.append((path, page))
         if r not in ('privacy', 'profile'):
             pages.append(canon)
+
+    write_pages(out, built)
 
     with open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')

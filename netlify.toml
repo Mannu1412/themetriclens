@@ -3,3 +3,18 @@
 [build]
   publish = "dist"
   command = "python3 tools/build_pages.py dist"
+
+# Google sign-in runs through our own domain, so Google's screen says
+# "continue to themetriclens.com" instead of the Firebase address.
+# These pass Firebase's sign-in helper pages through untouched.
+[[redirects]]
+  from = "/__/auth/*"
+  to = "https://themetriclens-2b20d.firebaseapp.com/__/auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/__/firebase/*"
+  to = "https://themetriclens-2b20d.firebaseapp.com/__/firebase/:splat"
+  status = 200
+  force = true

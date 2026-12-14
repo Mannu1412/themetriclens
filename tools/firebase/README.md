@@ -39,3 +39,10 @@ In the browser set `localStorage.tml-emu = "1"` on localhost to use the emulator
 - Log out and delete clear this device's progress keys (the account keeps them), for shared computers.
 - /profile/ is built from `<script id="tml-cat">` (lesson ids and titles for both courses; the AI PM path's are read from its sidebar in index.html). Course cards: `course_card()` in gen.py, `COURSE_INFO`, covers in `visuals.COURSE`.
 - Firestore rules did not change.
+
+## Sign-in domain (added 2026-12-14)
+`authDomain` is `themetriclens.com`, not the firebaseapp.com address, so Google's sign-in screen names our site.
+netlify.toml proxies `/__/auth/*` and `/__/firebase/*` to `themetriclens-2b20d.firebaseapp.com`.
+For this to work, the Google OAuth client (Google Cloud console > APIs & Services > Credentials > "Web client (auto created by Google Service)")
+must list `https://themetriclens.com/__/auth/handler` under Authorized redirect URIs, and
+themetriclens.com must be in Firebase console > Authentication > Settings > Authorized domains.

@@ -4893,7 +4893,7 @@ Thanks,
     <section class="pf-card" data-prof-account><h2>Account</h2>
       <form class="pf-nameform"><label>Your name (shown on completion cards)<input name="name" maxlength="60" autocomplete="name"></label><button type="submit" class="btn ghost">Save name</button><p class="pf-ok" role="status"></p></form>
       <dl class="pf-dl"><div><dt>Email</dt><dd data-prof-email></dd></div><div><dt>Signed in with</dt><dd data-prof-provider></dd></div><div><dt>Member since</dt><dd data-prof-since></dd></div></dl>
-      <div class="pf-acts"><button type="button" data-fpj-auth="verify" data-prof-verify hidden>Resend verification email</button><button type="button" data-prof-reset hidden>Send me a password reset link</button><a href="/review.html" data-pf-admin hidden>Review project answers</a><button type="button" data-fpj-auth="out">Log out</button></div>
+      <div class="pf-acts"><button type="button" data-fpj-auth="verify" data-prof-verify hidden>Resend verification email</button><button type="button" data-prof-reset hidden>Send me a password reset link</button><a href="/review.html" data-pf-admin hidden>Learners and answers</a><button type="button" data-fpj-auth="out">Log out</button></div>
     </section>
     <section class="pf-card pf-danger"><h2>Delete account</h2><p class="pf-sub">Removes your account, your progress in every course and your project answers. This can't be undone.</p><button type="button" class="pf-del" data-fpj-auth="delete">Delete my account</button></section>
   </aside>
@@ -6311,7 +6311,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
         mob.innerHTML = '<button type="button" class="m-login" data-acct-login>Log in</button><span class="m-note">Free account for courses</span>';
         return;
       }
-      const items = `<a href="#profile" role="menuitem">Your courses</a><a href="#pf-account" role="menuitem">Account settings</a>${a ? '<a href="/review.html" role="menuitem">Review project answers</a>' : ''}<button type="button" role="menuitem" data-fpj-auth="out" data-acct-out>Log out</button>`;
+      const items = `<a href="#profile" role="menuitem">Your courses</a><a href="#pf-account" role="menuitem">Account settings</a>${a ? '<a href="/review.html" role="menuitem">Learners and answers</a>' : ''}<button type="button" role="menuitem" data-fpj-auth="out" data-acct-out>Log out</button>`;
       box.innerHTML = `<button type="button" class="nav-av" aria-haspopup="true" aria-expanded="${menuOpen}" aria-label="Your account: ${esc(u.n)}"><span>${initial(u.n)}</span></button>`
         + `<div class="acct-menu" role="menu" ${menuOpen ? '' : 'hidden'}><div class="acct-who"><b>${esc(u.n)}</b><span>${esc(u.e || '')}</span></div>${items}</div>`;
       mob.innerHTML = `<a class="m-who" href="#profile"><span class="nav-av" aria-hidden="true"><span>${initial(u.n)}</span></span><span><b>${esc(u.n)}</b><small>Your courses and profile</small></span></a>`

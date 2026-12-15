@@ -218,6 +218,7 @@ const readLocal = () => { const o = {}; PKEYS.forEach(k => { const v = localStor
 const parse = s => { try { return JSON.parse(s || '{}') || {}; } catch (e) { return {}; } };
 async function saveProfile(u, name) {
   const d = { email: u.email || '', updatedAt: serverTimestamp() }, nm = name || u.displayName;
+  try { if (u.metadata && u.metadata.creationTime) d.joined = new Date(u.metadata.creationTime).toISOString(); } catch (e) {}
   if (nm) d.name = nm;
   await setDoc(doc(db, 'users', u.uid), d, { merge: true });
 }
@@ -357,11 +358,97 @@ async function reviewPage(u) {
     el.innerHTML = `<p>This account can't review submissions yet.</p><p>To make it a reviewer: in the Firebase console, open Firestore, create a collection called <code>admins</code>, and add a document whose ID is:</p><pre>${esc(u.uid)}</pre><p>Leave the document's fields empty (or add <code>name</code>), save, and reload this page.</p><button class="btn ghost" data-fpj-auth="out">Log out</button>`;
     return;
   }
+  el.innerHTML = `<div class="ad-tabs" role="tablist"><button type="button" data-t="learners">Learners</button><button type="button" data-t="answers">Project answers <b data-ad-pend hidden></b></button></div>
+    <section data-ad="learners"><p>Loading learners…</p></section><section data-ad="answers" hidden><p>Loading submissions…</p></section>`;
+  const tab = t => {
+    $$('.ad-tabs button', el).forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    $$('[data-ad]', el).forEach(s => { s.hidden = s.dataset.ad !== t; });
+    history.replaceState(null, '', t === 'answers' ? '#answers' : location.pathname);
+  };
+  $$('.ad-tabs button', el).forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
+  tab(location.hash === '#answers' ? 'answers' : 'learners');
+  learnersPanel(el.querySelector('[data-ad="learners"]'));
+  answersPanel(el.querySelector('[data-ad="answers"]'), el.querySelector('[data-ad-pend]'));
+}
+
+/* ---------- admin: learners and their course progress (read from users/{uid}) ---------- */
+const CAT = (() => { try { return JSON.parse(document.getElementById('tml-cat').textContent) || {}; } catch (e) { return {}; } })();
+const CCOL = { fpj: '#c0245e', aip: '#3a5ba8' };
+const tsMs = v => !v ? 0 : typeof v.toMillis === 'function' ? v.toMillis() : (Date.parse(v) || 0);
+const day = ms => ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const ago = ms => {
+  if (!ms) return '';
+  const d = Math.floor((Date.now() - ms) / 864e5);
+  return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 30 ? `${d} days ago` : day(ms);
+};
+function learner(id, d) {
+  const p = d.progress || {}, rec = parse(p['tml-courses']);
+  const cs = Object.keys(CAT).map(cid => {
+    const c = CAT[cid], done = parse(p[`tml-${cid}-done`]), n = c.ids.filter(i => done[i]).length, r = rec[cid] || {};
+    return { cid, title: c.title, n, total: c.ids.length, started: n > 0 || !!p[`tml-${cid}-last`] || !!r.since,
+      finished: n > 0 && n === c.ids.length, seen: tsMs(r.seen || r.since) };
+  });
+  const email = d.email || '';
+  return { id, name: d.name || email.split('@')[0] || '(no name)', email, joined: tsMs(d.joined), cs,
+    last: Math.max(tsMs(d.updatedAt), ...cs.map(c => c.seen), 0), done: cs.reduce((t, c) => t + c.n, 0) };
+}
+async function learnersPanel(box) {
+  let L = [];
+  try { L = (await getDocs(collection(db, 'users'))).docs.map(s => learner(s.id, s.data())); }
+  catch (x) { box.innerHTML = `<p>${esc(msg(x))}</p>`; return; }
+  const week = Date.now() - 7 * 864e5;
+  const isOn = l => l.cs.some(c => c.started);
+  const stat = (n, t) => `<div class="ln-stat"><b>${n}</b><span>${t}</span></div>`;
+  const cids = Object.keys(CAT);
+  box.innerHTML = `<div class="ln-stats">${stat(L.length, 'Sign-ups')}${stat(L.filter(isOn).length, 'Started a course')}${stat(L.filter(l => l.last >= week).length, 'Active in the last 7 days')}${stat(L.filter(l => l.cs.some(c => c.finished)).length, 'Finished a course')}</div>
+    <div class="ln-cstats">${cids.map(cid => { const s = L.map(l => l.cs.find(c => c.cid === cid)); return `<span><b>${esc(CAT[cid].title)}</b>: ${s.filter(c => c.started).length} started, ${s.filter(c => c.finished).length} finished</span>`; }).join('')}</div>
+    <div class="ln-tools"><input type="search" placeholder="Search name or email" aria-label="Search learners">
+      <select aria-label="Show" data-ln-f><option value="all">Everyone</option><option value="on">Started a course</option><option value="off">Not started yet</option>${cids.map(cid => `<option value="c:${cid}">${esc(CAT[cid].title)}</option>`).join('')}</select>
+      <select aria-label="Sort" data-ln-s><option value="last">Last active first</option><option value="new">Newest sign-ups first</option><option value="done">Most lessons done</option></select>
+      <button type="button" class="btn ghost" data-ln-csv>Download CSV</button></div>
+    <p class="ln-count" aria-live="polite"></p><div class="ln-list"></div>
+    <p class="ln-note">Sign-ups counts accounts that still exist. "Joined" shows up the next time an older account visits the site. Last active is the last time they opened the site signed in.</p>`;
+  const q = box.querySelector('input'), f = box.querySelector('[data-ln-f]'), so = box.querySelector('[data-ln-s]');
+  const row = l => {
+    const on = l.cs.filter(c => c.started);
+    const cs = on.length ? on.map(c => `<div class="ln-c ${c.finished ? 'fin' : ''}" style="--cc:${CCOL[c.cid] || 'var(--red)'}"><span class="t" title="${esc(c.title)}">${esc(c.title)}</span><span class="bar"><i style="width:${c.total ? c.n / c.total * 100 : 0}%"></i></span><span class="n">${c.finished ? '✓ Finished' : `${c.n} of ${c.total}`}</span></div>`).join('')
+      : '<span class="ln-none">Hasn\'t started a course yet</span>';
+    return `<article class="ln-row"><div class="ln-who"><b>${esc(l.name)}</b><span>${esc(l.email)}</span></div><div class="ln-cs">${cs}</div>
+      <div class="ln-when"><span>Last active <b>${esc(ago(l.last) || 'not yet')}</b></span>${l.joined ? `<span>Joined ${esc(day(l.joined))}</span>` : ''}</div></article>`;
+  };
+  const shown = () => {
+    const t = q.value.trim().toLowerCase(), fv = f.value;
+    const out = L.filter(l => (!t || (l.name + ' ' + l.email).toLowerCase().includes(t))
+      && (fv === 'all' || (fv === 'on' ? isOn(l) : fv === 'off' ? !isOn(l) : l.cs.some(c => c.started && 'c:' + c.cid === fv))));
+    const k = so.value === 'new' ? (l => l.joined) : so.value === 'done' ? (l => l.done) : (l => l.last);
+    return out.sort((a, b) => k(b) - k(a) || b.last - a.last);
+  };
+  const paint = () => {
+    const s = shown();
+    box.querySelector('.ln-count').textContent = s.length === L.length ? `Showing everyone (${L.length})` : `Showing ${s.length} of ${L.length}`;
+    box.querySelector('.ln-list').innerHTML = s.map(row).join('') || '<p>No one matches.</p>';
+  };
+  [q, f, so].forEach(i => i.addEventListener('input', paint));
+  box.querySelector('[data-ln-csv]').addEventListener('click', () => {
+    const cell = v => `"${String(v).replace(/"/g, '""')}"`;
+    const head = ['Name', 'Email', 'Joined', 'Last active', ...cids.map(cid => CAT[cid].title + ' (lessons done)')];
+    const lines = [head].concat(shown().map(l => [l.name, l.email, day(l.joined), day(l.last), ...l.cs.map(c => c.started ? `${c.n} of ${c.total}` : '')]));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lines.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+    a.download = `metric-lens-learners-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(a); a.click(); setTimeout(() => { a.parentNode.removeChild(a); }, 0);
+  });
+  paint();
+}
+
+/* ---------- admin: project answers ---------- */
+async function answersPanel(el, pendBadge) {
   el.innerHTML = '<p>Loading submissions…</p>';
   let rows = [];
   try { rows = (await getDocs(query(collection(db, 'submissions'), orderBy('submittedAt', 'desc')))).docs.map(d => ({ id: d.id, ...d.data() })); }
   catch (x) { el.innerHTML = `<p>${esc(msg(x))}</p>`; return; }
   const pend = rows.filter(r => r.status !== 'reviewed');
+  if (pendBadge && pend.length) { pendBadge.textContent = pend.length; pendBadge.hidden = false; }
   const card = r => `<article class="rv-card ${r.status === 'reviewed' ? 'done' : ''}" data-id="${esc(r.id)}">
     <header><b>${esc(r.name || '(no name)')}</b> <span>${esc(r.email)}</span><em>${esc(r.lesson)} ${esc(r.title || '')}</em><time>${esc(fmtDate(r.submittedAt))}</time></header>
     ${r.link ? `<p><a href="${esc(r.link)}" target="_blank" rel="noopener nofollow">${esc(r.link)}</a></p>` : ''}

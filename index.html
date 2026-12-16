@@ -6,21 +6,24 @@
 <title>The Metric Lens: PM teardowns, guides and templates</title>
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" rx="22" fill="%2306222e"/%3E%3Ctext x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="%23dff1f7"%3EML%3C/text%3E%3Ccircle cx="82" cy="64" r="7" fill="%23ff2e7e"/%3E%3C/svg%3E'>
 <meta name="claude:search" content="A product management publication called The Metric Lens, written by one PM. It has long teardowns of popular apps with marked-up screens, Break into PM career guides on interviews and resumes, a toolkit of copyable PM templates, an about-the-author page with career and contact, and a subscribe band. Pale ice-blue pages, deep ink text, hot pink highlights. Also known as a PM blog, newsletter site or portfolio.">
-<meta name="description" content="PM teardowns of apps India uses every day, step-by-step guides to break into product management, and free PM templates. By Mayank Tripathi.">
+<meta name="description" content="PM teardowns of apps India uses every day, free self-paced PM courses, step-by-step guides to break into product management, and free PM templates. By Mayank Tripathi.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Metric Lens">
 <meta property="og:title" content="The Metric Lens: every screen is built to move one number">
-<meta property="og:description" content="PM teardowns, Break into PM guides and free templates, by Mayank Tripathi.">
+<meta property="og:description" content="Teardowns of apps you use every day, free PM courses and step-by-step guides to break into product. By Mayank Tripathi.">
 <meta property="og:url" content="https://themetriclens.com/">
 <link rel="canonical" href="https://themetriclens.com/">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:image" content="https://themetriclens.com/shots/og.png">
+<meta property="og:image" content="https://themetriclens.com/shots/og-site.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="The Metric Lens: product teardowns and free PM courses by Mayank Tripathi">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Metric Lens: every screen is built to move one number">
-<meta name="twitter:description" content="PM teardowns, Break into PM guides and free templates, by Mayank Tripathi.">
-<meta name="twitter:image" content="https://themetriclens.com/shots/og.png">
+<meta name="twitter:description" content="Teardowns of apps you use every day, free PM courses and step-by-step guides to break into product. By Mayank Tripathi.">
+<meta name="twitter:image" content="https://themetriclens.com/shots/og-site.jpg">
+<meta name="twitter:image:alt" content="The Metric Lens: product teardowns and free PM courses by Mayank Tripathi">
 <script>
 /* ANALYTICS: paste your IDs between the quotes, then redeploy. Empty = nothing loads. */
 window.TML_ANALYTICS={clarity:"zqtlv4gy39",ga4:"G-08GEP8DZPJ"};
@@ -1539,14 +1542,14 @@ h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.03em}
 #v-home .hint{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted)}
 #v-home .hint span{width:1px;height:38px;background:linear-gradient(var(--ink),transparent);animation:hint 1.8s var(--ease) infinite;transform-origin:top}
 #v-home .proc{opacity:0;padding:0 24px}
-#v-home .proc h2{font:500 clamp(46px,7.4vw,124px)/.92 var(--disp);letter-spacing:-.045em;margin:18px 0 0}
+#v-home .proc h2{font:500 clamp(40px,min(7.4vw,12.5vh),124px)/.92 var(--disp);letter-spacing:-.045em;margin:18px 0 0}
 #v-home .proc h2 em{font:400 italic 1.04em/0 var(--serif);letter-spacing:-.02em;color:var(--pinkf)}
 #v-home .proc p{max-width:520px;margin:22px auto 0;color:var(--muted)}
 #v-home .steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 #v-home .steps span{font:500 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:10px 13px;border-radius:999px;background:#fff;border:1px solid rgba(7,45,89,.1)}
 #v-home .steps span b{color:var(--pinkf);font-weight:500;margin-right:6px}
 #v-home .wheelc{opacity:0;justify-content:flex-end;padding:0 24px 9vh}
-#v-home .wheelc .wt{font:500 clamp(26px,3.1vw,48px)/1.04 var(--disp);letter-spacing:-.03em;max-width:820px;margin-top:16px;min-height:2.1em}
+#v-home .wheelc .wt{font:500 clamp(24px,min(3.1vw,5.6vh),48px)/1.04 var(--disp);letter-spacing:-.03em;max-width:820px;margin-top:16px;min-height:2.1em}
 #v-home .wheelc .wn{display:flex;align-items:baseline;gap:12px;justify-content:center;margin-top:14px;color:var(--muted);font-size:15px}
 #v-home .wheelc .wn b{font:600 clamp(26px,2.6vw,40px)/1 var(--disp);color:var(--pinkf);letter-spacing:-.03em}
 #v-home .wheelc .btn{margin-top:22px}
@@ -5866,7 +5869,7 @@ function L_fan(c){
   const F=mob?7:9;const j=c.i;
   if(j>=F) return {x:(c.r[0]-.5)*vw*.6,y:vh*.5+ch,rot:(c.r[1]-.5)*30,s:.9,o:0};
   const spread=mob?9:7;const a=(j-(F-1)/2)*spread*Math.PI/180;
-  const R=mob?vh*.9:vh*1.25;const fy=mob?vh*.5-ch*.42:vh*.5-ch*.36;
+  const R=mob?vh*.9:vh*1.25;const fy=fit().fy;
   const dep=.4+c.r[1]*.8;
   return {x:R*Math.sin(a)+par.x*40*dep,y:fy+R*(1-Math.cos(a))+par.y*24*dep,rot:a*180/Math.PI+par.x*3*dep,s:1,o:1};
 }
@@ -5886,19 +5889,116 @@ function slots(n){
   }
 }
 function L_scatter(c,n,p){
+  const F=fit();if(F.sc&&F.sc.length===n){const S=F.sc[c.i],drift=(p-.3);
+    return {x:S.x+(S.ax==='x'?drift*(c.r[3]-.5)*vw*.08:0),y:S.y+(S.ax==='y'?drift*(c.r[4]-.5)*vh*.08:0),rot:S.rot,s:S.s,o:1}}
   if(SLOT.length!==n)slots(n);
   const S=SLOT[c.i],pull=mob?0:.06+c.r[0]*.1,drift=(p-.3);
   return {x:S.x*(1-pull)+drift*(c.r[3]-.5)*vw*.14,y:S.y*(1-pull)+drift*(c.r[4]-.5)*vh*.12,rot:(c.r[2]-.5)*(mob?18:24),s:(mob?.56:.68)+c.r[3]*(mob?.16:.22),o:1};
 }
 let wheelRot=0,topApp=null;
 function L_wheel(c,n){
-  const step=2*Math.PI/n;
-  const R=Math.max(1.12*cw/(2*Math.sin(Math.PI/n)),mob?vw*.78:vw*.48);
-  const topY=mob?-vh*.24:-vh*.2;const cyy=topY+R;
+  const step=2*Math.PI/n,W=fit().wh;
+  const R=W.R,topY=W.topY;const cyy=topY+R;
   let d=((c.i-wheelRot)%n+n)%n;if(d>n/2)d-=n;
   const th=-Math.PI/2+d*step,near=Math.max(0,1-Math.abs(d));
-  return {x:R*Math.cos(th),y:cyy+R*Math.sin(th),rot:d*step*180/Math.PI,s:1+near*.14,o:1};
+  return {x:R*Math.cos(th),y:cyy+R*Math.sin(th),rot:d*step*180/Math.PI,s:W.k*(1+near*.14),o:1};
 }
+
+/* ---------------- keep cards off the text ----------------
+   Measures the text of each layer (hero, "From screen to number", deep dives) and
+   fits the card layouts around it, so no screen size puts a card on the words. */
+let FIT=null;
+const GAP=14;
+function textRects(el){
+  const out=[];if(!el)return out;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;
+  while((t=tw.nextNode())){if(!t.textContent.trim()||t.parentElement.closest('.sr'))continue;
+    const rg=document.createRange();rg.selectNodeContents(t);for(const r of rg.getClientRects())if(r.width>1)out.push(r)}
+  el.querySelectorAll('.btn,canvas,.steps span,.hnew').forEach(e=>{const r=e.getBoundingClientRect();if(r.width>1)out.push(r)});
+  return out;
+}
+function rel(list,o){return list.map(r=>({l:r.left-o.left,t:r.top-o.top,r:r.right-o.left,b:r.bottom-o.top}))}
+function box(list){return list.reduce((a,r)=>({l:Math.min(a.l,r.l),t:Math.min(a.t,r.t),r:Math.max(a.r,r.r),b:Math.max(a.b,r.b)}),{l:1e9,t:1e9,r:-1e9,b:-1e9})}
+function measureLayer(id,prep){
+  const L=document.getElementById(id);if(!L)return [];
+  const tf=L.style.transform;L.style.transform='none';
+  const res=prep?prep(L):rel(textRects(L),document.getElementById('cards').getBoundingClientRect());
+  L.style.transform=tf;return res;
+}
+// does a card (centre x,y; rotation; scale) touch any rect, with a gap?
+function hits(x,y,rot,sc,rects){
+  const a=rot*Math.PI/180,co=Math.cos(a),si=Math.sin(a),hw=cw/2*sc,hh=ch/2*sc;
+  const P=[[-hw,-hh],[hw,-hh],[hw,hh*1.1],[-hw,hh*1.1]].map(([u,v])=>[x+u*co-v*si,y+u*si+v*co]);
+  for(const R0 of rects){const R={l:R0.l-GAP,t:R0.t-GAP,r:R0.r+GAP,b:R0.b+GAP};
+    const RP=[[R.l,R.t],[R.r,R.t],[R.r,R.b],[R.l,R.b]];let sep=false;
+    for(const poly of [P,RP]){for(let i=0;i<4&&!sep;i++){const [x1,y1]=poly[i],[x2,y2]=poly[(i+1)%4];const nx=y2-y1,ny=x1-x2;
+      let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const [px,py] of P){const d=px*nx+py*ny;a0=Math.min(a0,d);a1=Math.max(a1,d)}
+      for(const [px,py] of RP){const d=px*nx+py*ny;b0=Math.min(b0,d);b1=Math.max(b1,d)}
+      if(a1<=b0||b1<=a0)sep=true}if(sep)break}
+    if(!sep)return true}
+  return false;
+}
+function ext(rot,sc){const a=Math.abs(rot*Math.PI/180),co=Math.cos(a),si=Math.sin(a);return {x:sc*(cw/2*co+ch*.55*si),y:sc*(cw/2*si+ch*.55*co)}}
+function fit(){
+  if(FIT)return FIT;
+  const navB=(document.querySelector('.tnav')||{getBoundingClientRect:()=>({bottom:70})}).getBoundingClientRect().bottom;
+  const top=-vh/2,bot=vh/2,left=-vw/2,right=vw/2,n=CARDS.length||24;
+  const F={};
+  // hero fan: drop it until it clears the hero text
+  const HR=measureLayer('hero');let fy=mob?vh*.5-ch*.42:vh*.5-ch*.36;
+  const FN=mob?7:9,spread=(mob?9:7)*Math.PI/180,FR=mob?vh*.9:vh*1.25;
+  const fanHit=y=>{for(let j=0;j<FN;j++){const a=(j-(FN-1)/2)*spread;const x=FR*Math.sin(a),yy=y+FR*(1-Math.cos(a));
+    if(Math.abs(x)-cw>vw/2||yy-ch*.6>bot)continue;if(hits(x,yy,a*180/Math.PI,1,HR))return true}return false};
+  let g=0;while(fanHit(fy)&&g++<80)fy+=8;
+  F.fy=fy;
+  // "From screen to number": rows above and below the text, columns at the sides
+  if(!mob){
+    const PR=measureLayer('proc');const E=box(PR);
+    const items=CARDS.map(c=>({c,rot:(c.r[2]-.5)*24,s:.68+c.r[3]*.22}));
+    const order=[...Array(n).keys()].sort((a,b)=>((a*7)%n)-((b*7)%n));
+    const bandT=(E.t-GAP)-(top+navB*.6),bandB=bot-(E.b+GAP);
+    const H=ch*1.1;
+    const sT=Math.max(.42,Math.min(.9,bandT/(H*.8))),sB=Math.max(.42,Math.min(.9,bandB/(H*.8)));
+    const sideW=Math.min(E.l-left,right-E.r)-GAP,sideH=(E.b-E.t);
+    const sS=Math.max(.42,Math.min(.9,sideW/(cw*.75)));
+    const cols=sideW>cw*sS*.55?Math.max(1,Math.min(3,Math.floor(sideW/(cw*sS*1.05)))):0;
+    const sideRows=cols?Math.max(1,Math.floor(sideH/(ch*sS*.75))):0;
+    let nSide=Math.min(cols*sideRows*2,Math.round(n*.42));nSide-=nSide%2;
+    const nRows=n-nSide,nT=Math.ceil(nRows/2),nB=nRows-nT;
+    const sl=[];
+    const row=(k,m)=>{const w=vw+cw*.4;return {x:-w/2+(k+.5)*w/m}};
+    for(let k=0;k<nT;k++)sl.push({...row(k,nT),reg:'t',sc:sT});
+    for(let k=0;k<nB;k++)sl.push({...row(k,nB),reg:'b',sc:sB});
+    const per=nSide/2;
+    for(let side of [-1,1])for(let k=0;k<per;k++){const col=k%cols,r=Math.floor(k/cols),rowsUsed=Math.ceil(per/cols);
+      sl.push({reg:side<0?'l':'r',col,y:E.t+(r+.5)*sideH/rowsUsed+(col?ch*sS*.18:0),sc:sS})}
+    F.sc=[];
+    for(let k=0;k<n;k++){const it=items[order[k]],S=sl[k];const sc=Math.min(it.s,S.sc),rot=S.reg==='l'||S.reg==='r'?it.rot*.6:it.rot,e=ext(rot,sc);let x,y,ax;
+      if(S.reg==='t'){x=S.x;y=E.t-GAP-e.y-8;ax='x'}
+      else if(S.reg==='b'){x=S.x;y=E.b+GAP+e.y+8;ax='x'}
+      else{const sg=S.reg==='l'?-1:1,inner=(sg<0?-E.l:E.r)+GAP+e.x+8,outer=vw/2-e.x*.35;x=sg*(cols>1?inner+(outer-inner)*S.col/(cols-1):inner+(outer>inner?(outer-inner)*.35:0));y=S.y;ax='y'}
+      // nudge outwards until it is clear of the words
+      let g2=0;while(hits(x,y,rot,sc,PR)&&g2++<60){if(S.reg==='t')y-=6;else if(S.reg==='b')y+=6;else x+=(S.reg==='l'?-6:6)}
+      F.sc[order[k]]={x,y,rot,s:sc,ax};}
+  }
+  // deep dives wheel: worst case over every title, then the flattest/smallest wheel that clears it
+  const WR=measureLayer('wheelc',L=>{const o=document.getElementById('cards').getBoundingClientRect();const wt=document.getElementById('wt');const keep=wt.textContent;let all=[];
+    const tx=Object.values(T).filter(d=>d.t);for(const d of tx){wt.textContent=d.t;all=all.concat(rel(textRects(L),o))}
+    wt.textContent=keep;return all});
+  const WB=box(WR);
+  const step=2*Math.PI/n,baseR=Math.max(1.12*cw/(2*Math.sin(Math.PI/n)),mob?vw*.78:vw*.48),baseTop=mob?-vh*.24:-vh*.2;
+  const wOk=(k,topY,R)=>{for(let d=-n/2;d<=n/2;d+=.25){const th=d*step,near=Math.max(0,1-Math.abs(d)),sc=k*(1+near*.14);
+      const x=R*Math.sin(th),y=topY+R*(1-Math.cos(th));if(Math.abs(x)-cw*sc>vw/2||y-ch*sc*.6>bot)continue;
+      if(y+ext(th*180/Math.PI,sc).y<WB.t-GAP)continue;if(hits(x,y,th*180/Math.PI,sc,WR))return false}return true};
+  F.wh=null;
+  outer:for(const k of [1,.92,.84,.76,.68,.6,.52]){const minTop=top+navB+ch*k*1.14*.5+18;
+    for(let topY=Math.max(baseTop,minTop);topY>=minTop-1;topY-=12){if(topY<minTop)break;
+      for(const m of [1,1.15,1.3,1.5,1.75,2,2.4]){if(wOk(k,topY,baseR*m)){F.wh={k,topY,R:baseR*m};break outer}}
+      if(baseTop<minTop)break}}
+  if(!F.wh)F.wh={k:.52,topY:top+navB+ch*.52*1.14*.5+18,R:baseR*2.4};
+  FIT=F;return F;
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{FIT=null});
 let par={x:0,y:0,tx:0,ty:0};
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;par.tx=e.clientX/vw-.5;par.ty=e.clientY/vh-.5});
 const KF=[[0,'fan'],[.06,'fan'],[.24,'scatter'],[.42,'scatter'],[.57,'wheel'],[1,'wheel']];
@@ -5953,7 +6053,7 @@ const chk=()=>{if(location.hash==='#more'&&!HOME.hidden)setTimeout(()=>{const a=
 function layout(){
   vw=innerWidth;vh=innerHeight;const m=vw<640;
   const rebuild=m!==mob||!CARDS.length;mob=m;
-  sizes();buildDots();if(rebuild)buildCards();SLOT=[];
+  sizes();buildDots();if(rebuild)buildCards();SLOT=[];FIT=null;
 }
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120)});
 layout();
@@ -6006,8 +6106,8 @@ function frame(now){
     if(p>.5&&best){CARDS.forEach(c=>{let d=((c.i-wheelRot)%n+n)%n;if(d>n/2)d-=n;c.el.style.zIndex=100-Math.round(Math.abs(d)*4)});setTop(best.app)}
     else CARDS.forEach(c=>c.el.style.zIndex=c.i);
     if(!topApp)setTop(CARDS[0].app);
-    const topY=mob?-vh*.24:-vh*.2;
-    pin.style.transform=`translate3d(0,${(topY-ch*.5*1.14-8).toFixed(1)}px,0)`;pin.style.opacity=sm(.57,.62,p);
+    const W=fit().wh;
+    pin.style.transform=`translate3d(0,${(W.topY-ch*.5*1.14*W.k-8).toFixed(1)}px,0)`;pin.style.opacity=sm(.57,.62,p);
   }
   // stacking cards
   SC.forEach((c,i)=>{let s=1;for(let j=i+1;j<SC.length;j++){const r=SC[j].getBoundingClientRect();const top=parseFloat(getComputedStyle(SC[j]).top);s-=.045*clamp((vh-r.top)/(vh-top))}

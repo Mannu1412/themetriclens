@@ -31,6 +31,10 @@ NAME = 'The Metric Lens'
 AUTHOR = 'Mayank Tripathi'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html']
+# Link-preview cards, made by /mnt/project-files/share-image/make.py (1200x630).
+# Give a changed card a new file name: chat apps cache previews by image URL.
+OG_SITE = ('shots/og-site.jpg', 'The Metric Lens: product teardowns and free PM courses by Mayank Tripathi')
+OG_COURSES = ('shots/og-courses.jpg', 'Free, self-paced PM courses on The Metric Lens, by Mayank Tripathi')
 NOT_ARTICLES = {'home', 'about', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile'}
 VIEW_RE = re.compile(r'<(section|article) class="(view[^"]*)" id="v-([a-z0-9-]+)"([^>]*)>')
 
@@ -211,8 +215,15 @@ def main(out):
             desc = None  # keep the site description already in the head
         else:
             title = h1t + ' · ' + NAME
-        img = re.search(r'<img src="(shots/[^"]+)"', chunk)
-        img_rel = img.group(1) if (img and r != 'home') else 'shots/og.png'
+        # link-preview image: course pages get the course card, teardowns keep their
+        # own first screen, every other page gets the site card (never a random shot)
+        img = re.search(r'<img src="(shots/[^"]+\.(?:jpe?g|png))"', chunk)
+        if r == 'courses' or re.fullmatch(r'(first-pm-job|guide-ai-pm)(-\d+)?', r):
+            img_rel, img_alt = OG_COURSES
+        elif img and r not in NOT_ARTICLES and r != 'teardowns' and not r.startswith('guide-'):
+            img_rel, img_alt = img.group(1), h1t
+        else:
+            img_rel, img_alt = OG_SITE
         size = img_size(os.path.join(ROOT, img_rel))
         canon = SITE + url_of(r)
 
@@ -234,6 +245,9 @@ def main(out):
             page = page.replace('<meta property="og:image" content="%s">' % (SITE + '/' + img_rel),
                                 '<meta property="og:image" content="%s">\n<meta property="og:image:width" content="%d">\n<meta property="og:image:height" content="%d">' % (SITE + '/' + img_rel, size[0], size[1]), 1)
         page = sub_meta(page, 'name', 'twitter:image', SITE + '/' + img_rel)
+        page = sub_meta(page, 'property', 'og:image:alt', img_alt)
+        page = sub_meta(page, 'name', 'twitter:image:alt', img_alt)
+        page = sub_meta(page, 'property', 'og:image:type', 'image/png' if img_rel.endswith('.png') else 'image/jpeg')
         if r != 'home':
             page = sub_meta(page, 'property', 'og:title', h1t)
             page = sub_meta(page, 'name', 'twitter:title', h1t)

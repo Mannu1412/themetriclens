@@ -6,21 +6,24 @@
 <title>The Metric Lens: PM teardowns, guides and templates</title>
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" rx="22" fill="%2306222e"/%3E%3Ctext x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="%23dff1f7"%3EML%3C/text%3E%3Ccircle cx="82" cy="64" r="7" fill="%23ff2e7e"/%3E%3C/svg%3E'>
 <meta name="claude:search" content="A product management publication called The Metric Lens, written by one PM. It has long teardowns of popular apps with marked-up screens, Break into PM career guides on interviews and resumes, a toolkit of copyable PM templates, an about-the-author page with career and contact, and a subscribe band. Pale ice-blue pages, deep ink text, hot pink highlights. Also known as a PM blog, newsletter site or portfolio.">
-<meta name="description" content="PM teardowns of apps India uses every day, step-by-step guides to break into product management, and free PM templates. By Mayank Tripathi.">
+<meta name="description" content="PM teardowns of apps India uses every day, free self-paced PM courses, step-by-step guides to break into product management, and free PM templates. By Mayank Tripathi.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Metric Lens">
 <meta property="og:title" content="The Metric Lens: every screen is built to move one number">
-<meta property="og:description" content="PM teardowns, Break into PM guides and free templates, by Mayank Tripathi.">
+<meta property="og:description" content="Teardowns of apps you use every day, free PM courses and step-by-step guides to break into product. By Mayank Tripathi.">
 <meta property="og:url" content="https://themetriclens.com/">
 <link rel="canonical" href="https://themetriclens.com/">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:image" content="https://themetriclens.com/shots/og.png">
+<meta property="og:image" content="https://themetriclens.com/shots/og-site.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="The Metric Lens: product teardowns and free PM courses by Mayank Tripathi">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Metric Lens: every screen is built to move one number">
-<meta name="twitter:description" content="PM teardowns, Break into PM guides and free templates, by Mayank Tripathi.">
-<meta name="twitter:image" content="https://themetriclens.com/shots/og.png">
+<meta name="twitter:description" content="Teardowns of apps you use every day, free PM courses and step-by-step guides to break into product. By Mayank Tripathi.">
+<meta name="twitter:image" content="https://themetriclens.com/shots/og-site.jpg">
+<meta name="twitter:image:alt" content="The Metric Lens: product teardowns and free PM courses by Mayank Tripathi">
 <script>
 /* ANALYTICS: paste your IDs between the quotes, then redeploy. Empty = nothing loads. */
 window.TML_ANALYTICS={clarity:"zqtlv4gy39",ga4:"G-08GEP8DZPJ"};
@@ -1125,6 +1128,9 @@ html.fpj-pend .fpj-gin{visibility:hidden}
 @keyframes fpjspin{to{transform:rotate(360deg)}}
 html.fpj-pend .fpj-gate{position:relative;min-height:160px}
 html.fpj-pend .fpj-gate::after{content:"Checking your sign-in…";position:absolute;left:0;right:0;top:40px;text-align:center;color:var(--mute);font-size:15px}
+/* the sign-up form arrives with tml-auth.js; hold its space so the card doesn't jump */
+.fpj-gform:empty{min-height:380px;justify-content:center}
+.fpj-gform:empty::after{content:"Loading the sign-up form…";color:var(--mute);font-size:15px}
 .fpj-gform .fpj-fcard{width:100%}
 .fpj-fcard .fpj-mt{margin:0 0 14px!important;font:700 22px/1.2 "Space Grotesk",sans-serif!important;color:var(--ink)}
 @media(max-width:860px){
@@ -1536,14 +1542,14 @@ h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.03em}
 #v-home .hint{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted)}
 #v-home .hint span{width:1px;height:38px;background:linear-gradient(var(--ink),transparent);animation:hint 1.8s var(--ease) infinite;transform-origin:top}
 #v-home .proc{opacity:0;padding:0 24px}
-#v-home .proc h2{font:500 clamp(46px,7.4vw,124px)/.92 var(--disp);letter-spacing:-.045em;margin:18px 0 0}
+#v-home .proc h2{font:500 clamp(40px,min(7.4vw,12.5vh),124px)/.92 var(--disp);letter-spacing:-.045em;margin:18px 0 0}
 #v-home .proc h2 em{font:400 italic 1.04em/0 var(--serif);letter-spacing:-.02em;color:var(--pinkf)}
 #v-home .proc p{max-width:520px;margin:22px auto 0;color:var(--muted)}
 #v-home .steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 #v-home .steps span{font:500 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:10px 13px;border-radius:999px;background:#fff;border:1px solid rgba(7,45,89,.1)}
 #v-home .steps span b{color:var(--pinkf);font-weight:500;margin-right:6px}
 #v-home .wheelc{opacity:0;justify-content:flex-end;padding:0 24px 9vh}
-#v-home .wheelc .wt{font:500 clamp(26px,3.1vw,48px)/1.04 var(--disp);letter-spacing:-.03em;max-width:820px;margin-top:16px;min-height:2.1em}
+#v-home .wheelc .wt{font:500 clamp(24px,min(3.1vw,5.6vh),48px)/1.04 var(--disp);letter-spacing:-.03em;max-width:820px;margin-top:16px;min-height:2.1em}
 #v-home .wheelc .wn{display:flex;align-items:baseline;gap:12px;justify-content:center;margin-top:14px;color:var(--muted);font-size:15px}
 #v-home .wheelc .wn b{font:600 clamp(26px,2.6vw,40px)/1 var(--disp);color:var(--pinkf);letter-spacing:-.03em}
 #v-home .wheelc .btn{margin-top:22px}
@@ -3723,7 +3729,7 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 <!-- /GUIDE-GEN -->
 <!-- GUIDE-GEN guide-ai-pm -->
 <article class="view art gw aip aip-course aip-home fpj fpj-home" id="v-guide-ai-pm" data-course="aip" hidden style="--pc:#2a4552;--pt:#edf3f6">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#courses">← All courses</a>
   <p class="aip-phk">Learn · Free course for working PMs</p>
@@ -3761,7 +3767,7 @@ OWNER: payments PM   CONSUMERS: funnel dashboard, fraud model</pre></div><p>Name
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-0" data-course="aip" hidden style="--pc:#4a6572;--pt:#eef3f5">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="0"><i class="aip-ico">🧭</i></b>Module 0</p>
@@ -3801,7 +3807,7 @@ Three questions I&#x27;d ask the team first:
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-1" data-course="aip" hidden style="--pc:#3a5ba8;--pt:#edf1fa">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="1"><i class="aip-ico">⚙️</i></b>Module 1</p>
@@ -3856,7 +3862,7 @@ Reply to the fine-tuning suggestion (two lines):</pre></div><div class="fpj-rub"
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-2" data-course="aip" hidden style="--pc:#b83a4f;--pt:#fbeef0">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="2"><i class="aip-ico">⚠️</i></b>Module 2</p>
@@ -3916,7 +3922,7 @@ Keep live / limit / pull, and why:</pre></div><div class="fpj-rub"><p class="aip
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-3" data-course="aip" hidden style="--pc:#6650b8;--pt:#f1eefa">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="3"><i class="aip-ico">✅</i></b>Module 3</p>
@@ -3988,7 +3994,7 @@ Rubric check (second grader, 10 rows, agreement):</pre></div><div class="fpj-rub
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-4" data-course="aip" hidden style="--pc:#16695e;--pt:#e9f5f2">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="4"><i class="aip-ico">📊</i></b>Module 4</p>
@@ -4042,7 +4048,7 @@ What it would have shown after the change:</pre></div><div class="fpj-rub"><p cl
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-5" data-course="aip" hidden style="--pc:#875510;--pt:#faf2e6">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="5"><i class="aip-ico">💰</i></b>Module 5</p>
@@ -4117,7 +4123,7 @@ If prices move 50% up or down:</pre></div><div class="fpj-rub"><p class="aip-lab
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-6" data-course="aip" hidden style="--pc:#a83c78;--pt:#faeef5">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="6"><i class="aip-ico">🎨</i></b>Module 6</p>
@@ -4154,7 +4160,7 @@ How I&#x27;ll know the design works (metrics):</pre></div><div class="fpj-rub"><
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-7" data-course="aip" hidden style="--pc:#377a3d;--pt:#ecf5ec">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="7"><i class="aip-ico">🚀</i></b>Module 7</p>
@@ -4260,7 +4266,7 @@ FIRST 30 DAYS: daily / weekly / monthly</pre></div><div class="fpj-rub"><p class
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-guide-ai-pm-8" data-course="aip" hidden style="--pc:#2a4552;--pt:#ebf0f2">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#guide-ai-pm">← Course home</a>
   <p class="aip-phk"><b class="aip-pi" data-n="8"><i class="aip-ico">🎯</i></b>Module 8</p>
@@ -4325,7 +4331,7 @@ Three resume lines:</pre></div><div class="fpj-rub"><p class="aip-lab">Check you
 <!-- /GUIDE-GEN -->
 <!-- GUIDE-GEN first-pm-job -->
 <article class="view art gw aip aip-course aip-home fpj fpj-home" id="v-first-pm-job" hidden style="--pc:#2a4552;--pt:#edf3f6">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#courses">← All courses</a>
   <p class="aip-phk">Learn · Free course for freshers</p>
@@ -4359,7 +4365,7 @@ Three resume lines:</pre></div><div class="fpj-rub"><p class="aip-lab">Check you
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-0" hidden style="--pc:#4a6572;--pt:#eef3f5">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🧭</i></b>Module 0</p>
@@ -4400,7 +4406,7 @@ My two gaps, and what I&#x27;ll have to show for each in 12 weeks:
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-1" hidden style="--pc:#3a5ba8;--pt:#edf1fa">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🧠</i></b>Module 1</p>
@@ -4429,7 +4435,7 @@ The number I&#x27;d watch, and the guardrail:</pre></div><div class="fpj-rub"><p
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-2" hidden style="--pc:#875510;--pt:#faf2e6">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🗺️</i></b>Module 2</p>
@@ -4468,7 +4474,7 @@ My recommendation (1 line):</pre></div><div class="fpj-rub"><p class="aip-lab">C
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-3" hidden style="--pc:#16695e;--pt:#e9f5f2">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🗣️</i></b>Module 3</p>
@@ -4520,7 +4526,7 @@ Where interviews and reviews agree / disagree:</pre></div><div class="fpj-rub"><
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-4" hidden style="--pc:#a83c78;--pt:#faeef5">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">✏️</i></b>Module 4</p>
@@ -4569,7 +4575,7 @@ What a prototype can&#x27;t tell me, and how I&#x27;d find out:</pre></div><div 
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-5" hidden style="--pc:#6650b8;--pt:#f1eefa">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">📊</i></b>Module 5</p>
@@ -4634,7 +4640,7 @@ Data requests / SQL:
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-6" hidden style="--pc:#b83a4f;--pt:#fbeef0">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🛠️</i></b>Module 6</p>
@@ -4680,7 +4686,7 @@ Acceptance criteria:
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-7" hidden style="--pc:#377a3d;--pt:#ecf5ec">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🚀</i></b>Module 7</p>
@@ -4708,7 +4714,7 @@ Next step and owner:</pre></div><p class="aside"><b>My note</b>Teams that write 
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-8" hidden style="--pc:#2a4552;--pt:#ebf0f2">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🤝</i></b>Module 8</p>
@@ -4738,7 +4744,7 @@ Rules: use only what&#x27;s in the notes. Don&#x27;t invent quotes. If unsure, s
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-9" hidden style="--pc:#2f6b8a;--pt:#eaf3f8">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">✨</i></b>Module 9</p>
@@ -4779,7 +4785,7 @@ Not building:</pre></div><div class="fpj-rub"><p class="aip-lab">Check your own 
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-10" hidden style="--pc:#5c6b2e;--pt:#f2f4ea">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">📁</i></b>Module 10</p>
@@ -4811,7 +4817,7 @@ Full case study: [link]</pre></div><p>Example: "4 out of 5 people I spoke to had
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-mod" id="v-first-pm-job-11" hidden style="--pc:#8a3f2c;--pt:#f8eeea">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <header class="aip-hero">
   <a class="back" href="#first-pm-job">← Course home</a>
   <p class="aip-phk"><b class="aip-pi"><i class="aip-ico">🎯</i></b>Module 11</p>
@@ -4857,7 +4863,7 @@ Thanks,
 </div></div>
 </article>
 <article class="view art gw aip aip-course fpj fpj-prof" id="v-profile" hidden style="--pc:#072d59;--pt:#e8f4fb">
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};if(window.TML_FB)document.documentElement.classList.add("fpj-pend")</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};(function(r){if(!window.TML_FB||/fpj-(in|out)/.test(r.className))return;var h=null;try{h=JSON.parse(localStorage.getItem("tml-acct"))}catch(e){}r.classList.add(h&&h.n?"fpj-in":"fpj-out");var l=document.createElement("link");l.rel="modulepreload";l.href="/js/tml-auth.js";document.head.appendChild(l)})(document.documentElement)</script>
 <script type="application/json" id="tml-cat">{"fpj":{"ids":["0.1","0.2","0.3","0.4","0.5","0.6","1.1","1.2","1.3","1.4","1.5","1.6","2.1","2.2","2.3","2.4","2.5","2.6","3.1","3.2","3.3","3.4","3.5","3.6","3.7","4.1","4.2","4.3","4.4","4.5","4.6","5.1","5.2","5.3","5.4","5.5","5.6","5.7","5.8","6.1","6.2","6.3","6.4","6.5","6.6","6.7","7.1","7.2","7.3","7.4","7.5","8.1","8.2","8.3","8.4","8.5","9.1","9.2","9.3","9.4","9.5","9.6","9.7","10.1","10.2","10.3","10.4","10.5","10.6","11.1","11.2","11.3","11.4","11.5","11.6","11.7","11.8","11.9"],"titles":{"0.1":"A PM's week","0.2":"PM vs similar roles","0.3":"Startup vs big company","0.4":"Ways in","0.5":"Your skills","0.6":"Project: why product","1.1":"Jobs to be done","1.2":"Take apart an app","1.3":"UX basics","1.4":"Prioritising","1.5":"Trade-offs","1.6":"Project: improvement note","2.1":"Market size","2.2":"Guesstimates","2.3":"Competitors","2.4":"Business models","2.5":"Unit economics","2.6":"Project: market snapshot","3.1":"Users vs customers","3.2":"User interviews","3.3":"Surveys","3.4":"Affinity mapping","3.5":"Personas and journeys","3.6":"Reviews and data","3.7":"Project: user research","4.1":"Idea to screen","4.2":"Flows and wireframes","4.3":"No-code and AI prototypes","4.4":"Usability testing","4.5":"Working with designers","4.6":"Project: tested prototype","5.1":"North Star and metric tree","5.2":"AARRR","5.3":"Funnels","5.4":"Retention and cohorts","5.5":"A/B tests","5.6":"Excel and SQL","5.7":"Dashboards and tools","5.8":"Project: metric tree and funnel","6.1":"The one-page PRD","6.2":"User stories","6.3":"Roadmaps and backlogs","6.4":"Agile and sprints","6.5":"Tech for PMs","6.6":"Working with engineers","6.7":"Project: PRD and stories","7.1":"Go-to-market","7.2":"Pricing basics","7.3":"Growth levers","7.4":"After launch","7.5":"Project: launch plan","8.1":"Writing","8.2":"Stakeholders","8.3":"AI tools","8.4":"Presenting","8.5":"Project: update and AI summary","9.1":"Real vs noise","9.2":"How AI features work","9.3":"When to use AI","9.4":"Is it any good? Evals","9.5":"AI in interviews","9.6":"What to skip","9.7":"Project: AI feature one-pager","10.1":"Portfolio over certificate","10.2":"Sharpen your problem","10.3":"Put the case together","10.4":"Write it well","10.5":"Publish and share","10.6":"Project: publish your case","11.1":"Hiring in India","11.2":"Resume","11.3":"LinkedIn and outreach","11.4":"Interview rounds","11.5":"Your story","11.6":"Run your search","11.7":"Offers and negotiation","11.8":"First 90 days","11.9":"Project: start your search"},"title":"Break into product management","pre":"fpj","home":"#first-pm-job","finish":"#fpj-finish","acct":true},"aip":{"ids":["0.1","0.2","0.3","0.4","1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","2.1","2.2","2.3","2.4","2.5","3.1","3.2","3.3","3.4","3.5","3.6","4.1","4.2","4.3","4.4","4.5","5.1","5.2","5.3","5.4","5.5","5.6","6.1","6.2","6.3","6.4","6.5","6.6","7.1","7.2","7.3","7.4","7.5","7.6","7.7","8.1","8.2","8.3","8.4","8.5","8.6"],"titles":{"0.1":"What the job is","0.2":"What job posts ask for","0.3":"How to use this course","0.4":"Project: your feature brief","1.1":"Machine learning in one page","1.2":"Precision, recall, thresholds","1.3":"How LLMs work","1.4":"Prompts and context windows","1.5":"Embeddings and RAG","1.6":"Choosing an approach","1.7":"Agents and tool use","1.8":"Prototype it yourself","1.9":"Project: how your feature works","2.1":"Failure cost first","2.2":"The failure catalogue","2.3":"Safety and abuse","2.4":"Bias and the Indian context","2.5":"Project: failure review","3.1":"Building the eval set","3.2":"Writing the rubric","3.3":"Grading","3.4":"Ship rules and re-runs","3.5":"Evals after launch","3.6":"Project: eval set and ship rule","4.1":"The three layers","4.2":"Signals users give","4.3":"A full metric tree","4.4":"When a metric drops","4.5":"Project: metric tree and dashboard","5.1":"Token maths","5.2":"Cutting cost","5.3":"Build or buy","5.4":"Pricing AI features","5.5":"Margin per active user","5.6":"Project: cost model and pricing","6.1":"Where AI fits","6.2":"How much a human checks","6.3":"Designing for trust","6.4":"Privacy and responsible AI","6.5":"Designing agents","6.6":"Project: design and oversight spec","7.1":"The AI PRD","7.2":"Working with ML engineers","7.3":"Launch","7.4":"After launch","7.5":"AI strategy and the roadmap","7.6":"Leading through uncertainty","7.7":"Project: AI PRD and launch plan","8.1":"Should you learn Python?","8.2":"Project 1: eval a feature","8.3":"Projects 2 and 3","8.4":"Interview question bank","8.5":"Telling your story","8.6":"Project: publish your case study"},"title":"AI product management","pre":"aip","home":"#guide-ai-pm","finish":"#aip-finish","acct":true}}</script>
 <header class="aip-hero fpj-phero">
   <div class="pf-head">
@@ -4891,7 +4897,7 @@ Thanks,
     <section class="pf-card" data-prof-account><h2>Account</h2>
       <form class="pf-nameform"><label>Your name (shown on completion cards)<input name="name" maxlength="60" autocomplete="name"></label><button type="submit" class="btn ghost">Save name</button><p class="pf-ok" role="status"></p></form>
       <dl class="pf-dl"><div><dt>Email</dt><dd data-prof-email></dd></div><div><dt>Signed in with</dt><dd data-prof-provider></dd></div><div><dt>Member since</dt><dd data-prof-since></dd></div></dl>
-      <div class="pf-acts"><button type="button" data-fpj-auth="verify" data-prof-verify hidden>Resend verification email</button><button type="button" data-prof-reset hidden>Send me a password reset link</button><a href="/review.html" data-pf-admin hidden>Review project answers</a><button type="button" data-fpj-auth="out">Log out</button></div>
+      <div class="pf-acts"><button type="button" data-fpj-auth="verify" data-prof-verify hidden>Resend verification email</button><button type="button" data-prof-reset hidden>Send me a password reset link</button><a href="/review.html" data-pf-admin hidden>Learners and answers</a><button type="button" data-fpj-auth="out">Log out</button></div>
     </section>
     <section class="pf-card pf-danger"><h2>Delete account</h2><p class="pf-sub">Removes your account, your progress in every course and your project answers. This can't be undone.</p><button type="button" class="pf-del" data-fpj-auth="delete">Delete my account</button></section>
   </aside>
@@ -5933,7 +5939,7 @@ function L_fan(c){
   const F=mob?7:9;const j=c.i;
   if(j>=F) return {x:(c.r[0]-.5)*vw*.6,y:vh*.5+ch,rot:(c.r[1]-.5)*30,s:.9,o:0};
   const spread=mob?9:7;const a=(j-(F-1)/2)*spread*Math.PI/180;
-  const R=mob?vh*.9:vh*1.25;const fy=mob?vh*.5-ch*.42:vh*.5-ch*.36;
+  const R=mob?vh*.9:vh*1.25;const fy=fit().fy;
   const dep=.4+c.r[1]*.8;
   return {x:R*Math.sin(a)+par.x*40*dep,y:fy+R*(1-Math.cos(a))+par.y*24*dep,rot:a*180/Math.PI+par.x*3*dep,s:1,o:1};
 }
@@ -5953,19 +5959,116 @@ function slots(n){
   }
 }
 function L_scatter(c,n,p){
+  const F=fit();if(F.sc&&F.sc.length===n){const S=F.sc[c.i],drift=(p-.3);
+    return {x:S.x+(S.ax==='x'?drift*(c.r[3]-.5)*vw*.08:0),y:S.y+(S.ax==='y'?drift*(c.r[4]-.5)*vh*.08:0),rot:S.rot,s:S.s,o:1}}
   if(SLOT.length!==n)slots(n);
   const S=SLOT[c.i],pull=mob?0:.06+c.r[0]*.1,drift=(p-.3);
   return {x:S.x*(1-pull)+drift*(c.r[3]-.5)*vw*.14,y:S.y*(1-pull)+drift*(c.r[4]-.5)*vh*.12,rot:(c.r[2]-.5)*(mob?18:24),s:(mob?.56:.68)+c.r[3]*(mob?.16:.22),o:1};
 }
 let wheelRot=0,topApp=null;
 function L_wheel(c,n){
-  const step=2*Math.PI/n;
-  const R=Math.max(1.12*cw/(2*Math.sin(Math.PI/n)),mob?vw*.78:vw*.48);
-  const topY=mob?-vh*.24:-vh*.2;const cyy=topY+R;
+  const step=2*Math.PI/n,W=fit().wh;
+  const R=W.R,topY=W.topY;const cyy=topY+R;
   let d=((c.i-wheelRot)%n+n)%n;if(d>n/2)d-=n;
   const th=-Math.PI/2+d*step,near=Math.max(0,1-Math.abs(d));
-  return {x:R*Math.cos(th),y:cyy+R*Math.sin(th),rot:d*step*180/Math.PI,s:1+near*.14,o:1};
+  return {x:R*Math.cos(th),y:cyy+R*Math.sin(th),rot:d*step*180/Math.PI,s:W.k*(1+near*.14),o:1};
 }
+
+/* ---------------- keep cards off the text ----------------
+   Measures the text of each layer (hero, "From screen to number", deep dives) and
+   fits the card layouts around it, so no screen size puts a card on the words. */
+let FIT=null;
+const GAP=14;
+function textRects(el){
+  const out=[];if(!el)return out;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;
+  while((t=tw.nextNode())){if(!t.textContent.trim()||t.parentElement.closest('.sr'))continue;
+    const rg=document.createRange();rg.selectNodeContents(t);for(const r of rg.getClientRects())if(r.width>1)out.push(r)}
+  el.querySelectorAll('.btn,canvas,.steps span,.hnew').forEach(e=>{const r=e.getBoundingClientRect();if(r.width>1)out.push(r)});
+  return out;
+}
+function rel(list,o){return list.map(r=>({l:r.left-o.left,t:r.top-o.top,r:r.right-o.left,b:r.bottom-o.top}))}
+function box(list){return list.reduce((a,r)=>({l:Math.min(a.l,r.l),t:Math.min(a.t,r.t),r:Math.max(a.r,r.r),b:Math.max(a.b,r.b)}),{l:1e9,t:1e9,r:-1e9,b:-1e9})}
+function measureLayer(id,prep){
+  const L=document.getElementById(id);if(!L)return [];
+  const tf=L.style.transform;L.style.transform='none';
+  const res=prep?prep(L):rel(textRects(L),document.getElementById('cards').getBoundingClientRect());
+  L.style.transform=tf;return res;
+}
+// does a card (centre x,y; rotation; scale) touch any rect, with a gap?
+function hits(x,y,rot,sc,rects){
+  const a=rot*Math.PI/180,co=Math.cos(a),si=Math.sin(a),hw=cw/2*sc,hh=ch/2*sc;
+  const P=[[-hw,-hh],[hw,-hh],[hw,hh*1.1],[-hw,hh*1.1]].map(([u,v])=>[x+u*co-v*si,y+u*si+v*co]);
+  for(const R0 of rects){const R={l:R0.l-GAP,t:R0.t-GAP,r:R0.r+GAP,b:R0.b+GAP};
+    const RP=[[R.l,R.t],[R.r,R.t],[R.r,R.b],[R.l,R.b]];let sep=false;
+    for(const poly of [P,RP]){for(let i=0;i<4&&!sep;i++){const [x1,y1]=poly[i],[x2,y2]=poly[(i+1)%4];const nx=y2-y1,ny=x1-x2;
+      let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const [px,py] of P){const d=px*nx+py*ny;a0=Math.min(a0,d);a1=Math.max(a1,d)}
+      for(const [px,py] of RP){const d=px*nx+py*ny;b0=Math.min(b0,d);b1=Math.max(b1,d)}
+      if(a1<=b0||b1<=a0)sep=true}if(sep)break}
+    if(!sep)return true}
+  return false;
+}
+function ext(rot,sc){const a=Math.abs(rot*Math.PI/180),co=Math.cos(a),si=Math.sin(a);return {x:sc*(cw/2*co+ch*.55*si),y:sc*(cw/2*si+ch*.55*co)}}
+function fit(){
+  if(FIT)return FIT;
+  const navB=(document.querySelector('.tnav')||{getBoundingClientRect:()=>({bottom:70})}).getBoundingClientRect().bottom;
+  const top=-vh/2,bot=vh/2,left=-vw/2,right=vw/2,n=CARDS.length||24;
+  const F={};
+  // hero fan: drop it until it clears the hero text
+  const HR=measureLayer('hero');let fy=mob?vh*.5-ch*.42:vh*.5-ch*.36;
+  const FN=mob?7:9,spread=(mob?9:7)*Math.PI/180,FR=mob?vh*.9:vh*1.25;
+  const fanHit=y=>{for(let j=0;j<FN;j++){const a=(j-(FN-1)/2)*spread;const x=FR*Math.sin(a),yy=y+FR*(1-Math.cos(a));
+    if(Math.abs(x)-cw>vw/2||yy-ch*.6>bot)continue;if(hits(x,yy,a*180/Math.PI,1,HR))return true}return false};
+  let g=0;while(fanHit(fy)&&g++<80)fy+=8;
+  F.fy=fy;
+  // "From screen to number": rows above and below the text, columns at the sides
+  if(!mob){
+    const PR=measureLayer('proc');const E=box(PR);
+    const items=CARDS.map(c=>({c,rot:(c.r[2]-.5)*24,s:.68+c.r[3]*.22}));
+    const order=[...Array(n).keys()].sort((a,b)=>((a*7)%n)-((b*7)%n));
+    const bandT=(E.t-GAP)-(top+navB*.6),bandB=bot-(E.b+GAP);
+    const H=ch*1.1;
+    const sT=Math.max(.42,Math.min(.9,bandT/(H*.8))),sB=Math.max(.42,Math.min(.9,bandB/(H*.8)));
+    const sideW=Math.min(E.l-left,right-E.r)-GAP,sideH=(E.b-E.t);
+    const sS=Math.max(.42,Math.min(.9,sideW/(cw*.75)));
+    const cols=sideW>cw*sS*.55?Math.max(1,Math.min(3,Math.floor(sideW/(cw*sS*1.05)))):0;
+    const sideRows=cols?Math.max(1,Math.floor(sideH/(ch*sS*.75))):0;
+    let nSide=Math.min(cols*sideRows*2,Math.round(n*.42));nSide-=nSide%2;
+    const nRows=n-nSide,nT=Math.ceil(nRows/2),nB=nRows-nT;
+    const sl=[];
+    const row=(k,m)=>{const w=vw+cw*.4;return {x:-w/2+(k+.5)*w/m}};
+    for(let k=0;k<nT;k++)sl.push({...row(k,nT),reg:'t',sc:sT});
+    for(let k=0;k<nB;k++)sl.push({...row(k,nB),reg:'b',sc:sB});
+    const per=nSide/2;
+    for(let side of [-1,1])for(let k=0;k<per;k++){const col=k%cols,r=Math.floor(k/cols),rowsUsed=Math.ceil(per/cols);
+      sl.push({reg:side<0?'l':'r',col,y:E.t+(r+.5)*sideH/rowsUsed+(col?ch*sS*.18:0),sc:sS})}
+    F.sc=[];
+    for(let k=0;k<n;k++){const it=items[order[k]],S=sl[k];const sc=Math.min(it.s,S.sc),rot=S.reg==='l'||S.reg==='r'?it.rot*.6:it.rot,e=ext(rot,sc);let x,y,ax;
+      if(S.reg==='t'){x=S.x;y=E.t-GAP-e.y-8;ax='x'}
+      else if(S.reg==='b'){x=S.x;y=E.b+GAP+e.y+8;ax='x'}
+      else{const sg=S.reg==='l'?-1:1,inner=(sg<0?-E.l:E.r)+GAP+e.x+8,outer=vw/2-e.x*.35;x=sg*(cols>1?inner+(outer-inner)*S.col/(cols-1):inner+(outer>inner?(outer-inner)*.35:0));y=S.y;ax='y'}
+      // nudge outwards until it is clear of the words
+      let g2=0;while(hits(x,y,rot,sc,PR)&&g2++<60){if(S.reg==='t')y-=6;else if(S.reg==='b')y+=6;else x+=(S.reg==='l'?-6:6)}
+      F.sc[order[k]]={x,y,rot,s:sc,ax};}
+  }
+  // deep dives wheel: worst case over every title, then the flattest/smallest wheel that clears it
+  const WR=measureLayer('wheelc',L=>{const o=document.getElementById('cards').getBoundingClientRect();const wt=document.getElementById('wt');const keep=wt.textContent;let all=[];
+    const tx=Object.values(T).filter(d=>d.t);for(const d of tx){wt.textContent=d.t;all=all.concat(rel(textRects(L),o))}
+    wt.textContent=keep;return all});
+  const WB=box(WR);
+  const step=2*Math.PI/n,baseR=Math.max(1.12*cw/(2*Math.sin(Math.PI/n)),mob?vw*.78:vw*.48),baseTop=mob?-vh*.24:-vh*.2;
+  const wOk=(k,topY,R)=>{for(let d=-n/2;d<=n/2;d+=.25){const th=d*step,near=Math.max(0,1-Math.abs(d)),sc=k*(1+near*.14);
+      const x=R*Math.sin(th),y=topY+R*(1-Math.cos(th));if(Math.abs(x)-cw*sc>vw/2||y-ch*sc*.6>bot)continue;
+      if(y+ext(th*180/Math.PI,sc).y<WB.t-GAP)continue;if(hits(x,y,th*180/Math.PI,sc,WR))return false}return true};
+  F.wh=null;
+  outer:for(const k of [1,.92,.84,.76,.68,.6,.52]){const minTop=top+navB+ch*k*1.14*.5+18;
+    for(let topY=Math.max(baseTop,minTop);topY>=minTop-1;topY-=12){if(topY<minTop)break;
+      for(const m of [1,1.15,1.3,1.5,1.75,2,2.4]){if(wOk(k,topY,baseR*m)){F.wh={k,topY,R:baseR*m};break outer}}
+      if(baseTop<minTop)break}}
+  if(!F.wh)F.wh={k:.52,topY:top+navB+ch*.52*1.14*.5+18,R:baseR*2.4};
+  FIT=F;return F;
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{FIT=null});
 let par={x:0,y:0,tx:0,ty:0};
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;par.tx=e.clientX/vw-.5;par.ty=e.clientY/vh-.5});
 const KF=[[0,'fan'],[.06,'fan'],[.24,'scatter'],[.42,'scatter'],[.57,'wheel'],[1,'wheel']];
@@ -6020,7 +6123,7 @@ const chk=()=>{if(location.hash==='#more'&&!HOME.hidden)setTimeout(()=>{const a=
 function layout(){
   vw=innerWidth;vh=innerHeight;const m=vw<640;
   const rebuild=m!==mob||!CARDS.length;mob=m;
-  sizes();buildDots();if(rebuild)buildCards();SLOT=[];
+  sizes();buildDots();if(rebuild)buildCards();SLOT=[];FIT=null;
 }
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120)});
 layout();
@@ -6073,8 +6176,8 @@ function frame(now){
     if(p>.5&&best){CARDS.forEach(c=>{let d=((c.i-wheelRot)%n+n)%n;if(d>n/2)d-=n;c.el.style.zIndex=100-Math.round(Math.abs(d)*4)});setTop(best.app)}
     else CARDS.forEach(c=>c.el.style.zIndex=c.i);
     if(!topApp)setTop(CARDS[0].app);
-    const topY=mob?-vh*.24:-vh*.2;
-    pin.style.transform=`translate3d(0,${(topY-ch*.5*1.14-8).toFixed(1)}px,0)`;pin.style.opacity=sm(.57,.62,p);
+    const W=fit().wh;
+    pin.style.transform=`translate3d(0,${(W.topY-ch*.5*1.14*W.k-8).toFixed(1)}px,0)`;pin.style.opacity=sm(.57,.62,p);
   }
   // stacking cards
   SC.forEach((c,i)=>{let s=1;for(let j=i+1;j<SC.length;j++){const r=SC[j].getBoundingClientRect();const top=parseFloat(getComputedStyle(SC[j]).top);s-=.045*clamp((vh-r.top)/(vh-top))}
@@ -6327,7 +6430,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
      someone has started, and the /profile/ page. Sign-in itself lives in /js/tml-auth.js (Firebase),
      which is loaded only when needed: on course and profile pages, for someone already signed in
      on this device, or when Log in is clicked. */
-  window.TML_FB = window.TML_FB || {"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};
+  window.TML_FB = window.TML_FB || {"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};
   const root = document.documentElement, FB = window.TML_FB;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const load = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
@@ -6378,7 +6481,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
         mob.innerHTML = '<button type="button" class="m-login" data-acct-login>Log in</button><span class="m-note">Free account for courses</span>';
         return;
       }
-      const items = `<a href="#profile" role="menuitem">Your courses</a><a href="#pf-account" role="menuitem">Account settings</a>${a ? '<a href="/review.html" role="menuitem">Review project answers</a>' : ''}<button type="button" role="menuitem" data-fpj-auth="out" data-acct-out>Log out</button>`;
+      const items = `<a href="#profile" role="menuitem">Your courses</a><a href="#pf-account" role="menuitem">Account settings</a>${a ? '<a href="/review.html" role="menuitem">Learners and answers</a>' : ''}<button type="button" role="menuitem" data-fpj-auth="out" data-acct-out>Log out</button>`;
       box.innerHTML = `<button type="button" class="nav-av" aria-haspopup="true" aria-expanded="${menuOpen}" aria-label="Your account: ${esc(u.n)}"><span>${initial(u.n)}</span></button>`
         + `<div class="acct-menu" role="menu" ${menuOpen ? '' : 'hidden'}><div class="acct-who"><b>${esc(u.n)}</b><span>${esc(u.e || '')}</span></div>${items}</div>`;
       mob.innerHTML = `<a class="m-who" href="#profile"><span class="nav-av" aria-hidden="true"><span>${initial(u.n)}</span></span><span><b>${esc(u.n)}</b><small>Your courses and profile</small></span></a>`
@@ -6642,6 +6745,8 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
   };
   addEventListener('hashchange',()=>show(true));show(true);
   addEventListener('tml-auth-change',()=>show(false));
+  /* the answer form only works once the sign-in module has loaded; until then don't let it submit as a plain form */
+  document.addEventListener('submit',e=>{if(!window.tmlAuth&&e.target.closest('.fpj-submit'))e.preventDefault()},true);
   /* signed out: lesson links open the sign-up box instead of an empty screen */
   document.addEventListener('click',e=>{
     if(!document.documentElement.classList.contains('fpj-out')||!window.tmlAuth)return;

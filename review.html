@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Review project answers · The Metric Lens</title>
+<title>Learners and answers · The Metric Lens</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--ink:#072d59;--bg:#dbf2fc;--line:#c9dbe6;--mute:#4d6780;--pink:#ff2e7e;--red:#e0156a;--paper:#f4fbfe}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-main{max-width:880px;margin:0 auto;padding:32px 16px 80px}
+main{max-width:1040px;margin:0 auto;padding:32px 16px 80px}
 h1{font:700 30px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 6px}
 .lead{color:var(--mute);margin:0 0 24px}
 .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--red);color:#fff;font:600 15px system-ui,sans-serif;padding:11px 20px;cursor:pointer;text-decoration:none}
@@ -36,6 +36,45 @@ pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px
 .top a{color:var(--ink)}
 .aip-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90vw}
 .aip-toast.show{transform:translate(-50%,0);opacity:1}
+/* admin: section tabs and learners */
+.ad-tabs{display:flex;gap:8px;margin:0 0 22px;border-bottom:1.5px solid var(--line)}
+.ad-tabs button{border:0;background:none;padding:10px 4px;margin:0 12px -1.5px 0;font:600 16px system-ui,sans-serif;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
+.ad-tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
+.ad-tabs b{font-weight:600;background:#fff;border-radius:999px;padding:1px 8px;font-size:13px;margin-left:4px}
+.ln-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 14px}
+.ln-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ln-stat b{display:block;font:700 28px/1.1 "Space Grotesk",system-ui,sans-serif}
+.ln-stat span{color:var(--mute);font-size:14px}
+.ln-cstats{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:14px;margin:0 0 20px}
+.ln-cstats b{color:var(--ink)}
+.ln-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.ln-tools input,.ln-tools select{font:15px Inter,system-ui,sans-serif;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px}
+.ln-tools input{flex:1 1 220px}
+.ln-tools .btn{padding:9px 16px;font-size:14px}
+.ln-count{color:var(--mute);font-size:14px;margin:0 0 10px}
+.ln-list{display:grid;gap:10px}
+.ln-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 150px;gap:8px 20px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.ln-who b{display:block;overflow-wrap:anywhere}
+.ln-who span{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.ln-cs{display:grid;gap:6px}
+.ln-c{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:center;font-size:14px}
+.ln-c .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln-c .bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}
+.ln-c .bar i{display:block;height:100%;background:var(--cc,var(--red));border-radius:99px}
+.ln-c .n{color:var(--mute);white-space:nowrap}
+.ln-c.fin .n{color:#2f7a4d;font-weight:600}
+.ln-none{color:var(--mute);font-size:14px}
+.ln-when{font-size:14px;color:var(--mute);text-align:right}
+.ln-when span{display:block}
+.ln-when b{color:var(--ink);font-weight:600}
+.ln-note{color:var(--mute);font-size:13px;margin:18px 0 0}
+@media (max-width:760px){
+  .ln-stats{grid-template-columns:1fr 1fr}
+  .ln-row{grid-template-columns:1fr;padding:14px 16px}
+  .ln-when{text-align:left;display:flex;gap:12px;flex-wrap:wrap}
+  .ln-when span{display:inline}
+  .ln-c{grid-template-columns:minmax(0,1fr) 70px auto}
+}
 /* sign-in modal (same as the course) */
 .fpj-modal{position:fixed;inset:0;z-index:1000;background:rgba(7,45,89,.45);display:grid;place-items:center;padding:16px}
 .fpj-modal[hidden]{display:none}
@@ -55,13 +94,14 @@ pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px
 .fpj-mforgot{background:none;border:0;text-decoration:underline;cursor:pointer}
 .fpj-msub,.fpj-mfine{color:var(--mute);font-size:14px}
 </style>
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens-2b20d.firebaseapp.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};</script>
+<script type="application/json" id="tml-cat">{"fpj":{"ids":["0.1","0.2","0.3","0.4","0.5","0.6","1.1","1.2","1.3","1.4","1.5","1.6","2.1","2.2","2.3","2.4","2.5","2.6","3.1","3.2","3.3","3.4","3.5","3.6","3.7","4.1","4.2","4.3","4.4","4.5","4.6","5.1","5.2","5.3","5.4","5.5","5.6","5.7","5.8","6.1","6.2","6.3","6.4","6.5","6.6","6.7","7.1","7.2","7.3","7.4","7.5","8.1","8.2","8.3","8.4","8.5","9.1","9.2","9.3","9.4","9.5","9.6","9.7","10.1","10.2","10.3","10.4","10.5","10.6","11.1","11.2","11.3","11.4","11.5","11.6","11.7","11.8","11.9"],"titles":{"0.1":"A PM's week","0.2":"PM vs similar roles","0.3":"Startup vs big company","0.4":"Ways in","0.5":"Your skills","0.6":"Project: why product","1.1":"Jobs to be done","1.2":"Take apart an app","1.3":"UX basics","1.4":"Prioritising","1.5":"Trade-offs","1.6":"Project: improvement note","2.1":"Market size","2.2":"Guesstimates","2.3":"Competitors","2.4":"Business models","2.5":"Unit economics","2.6":"Project: market snapshot","3.1":"Users vs customers","3.2":"User interviews","3.3":"Surveys","3.4":"Affinity mapping","3.5":"Personas and journeys","3.6":"Reviews and data","3.7":"Project: user research","4.1":"Idea to screen","4.2":"Flows and wireframes","4.3":"No-code and AI prototypes","4.4":"Usability testing","4.5":"Working with designers","4.6":"Project: tested prototype","5.1":"North Star and metric tree","5.2":"AARRR","5.3":"Funnels","5.4":"Retention and cohorts","5.5":"A/B tests","5.6":"Excel and SQL","5.7":"Dashboards and tools","5.8":"Project: metric tree and funnel","6.1":"The one-page PRD","6.2":"User stories","6.3":"Roadmaps and backlogs","6.4":"Agile and sprints","6.5":"Tech for PMs","6.6":"Working with engineers","6.7":"Project: PRD and stories","7.1":"Go-to-market","7.2":"Pricing basics","7.3":"Growth levers","7.4":"After launch","7.5":"Project: launch plan","8.1":"Writing","8.2":"Stakeholders","8.3":"AI tools","8.4":"Presenting","8.5":"Project: update and AI summary","9.1":"Real vs noise","9.2":"How AI features work","9.3":"When to use AI","9.4":"Is it any good? Evals","9.5":"AI in interviews","9.6":"What to skip","9.7":"Project: AI feature one-pager","10.1":"Portfolio over certificate","10.2":"Sharpen your problem","10.3":"Put the case together","10.4":"Write it well","10.5":"Publish and share","10.6":"Project: publish your case","11.1":"Hiring in India","11.2":"Resume","11.3":"LinkedIn and outreach","11.4":"Interview rounds","11.5":"Your story","11.6":"Run your search","11.7":"Offers and negotiation","11.8":"First 90 days","11.9":"Project: start your search"},"title":"Break into product management","pre":"fpj","home":"#first-pm-job","finish":"#fpj-finish","acct":true},"aip":{"ids":["0.1","0.2","0.3","0.4","1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","2.1","2.2","2.3","2.4","2.5","3.1","3.2","3.3","3.4","3.5","3.6","4.1","4.2","4.3","4.4","4.5","5.1","5.2","5.3","5.4","5.5","5.6","6.1","6.2","6.3","6.4","6.5","6.6","7.1","7.2","7.3","7.4","7.5","7.6","7.7","8.1","8.2","8.3","8.4","8.5","8.6"],"titles":{"0.1":"What the job is","0.2":"What job posts ask for","0.3":"How to use this course","0.4":"Project: your feature brief","1.1":"Machine learning in one page","1.2":"Precision, recall, thresholds","1.3":"How LLMs work","1.4":"Prompts and context windows","1.5":"Embeddings and RAG","1.6":"Choosing an approach","1.7":"Agents and tool use","1.8":"Prototype it yourself","1.9":"Project: how your feature works","2.1":"Failure cost first","2.2":"The failure catalogue","2.3":"Safety and abuse","2.4":"Bias and the Indian context","2.5":"Project: failure review","3.1":"Building the eval set","3.2":"Writing the rubric","3.3":"Grading","3.4":"Ship rules and re-runs","3.5":"Evals after launch","3.6":"Project: eval set and ship rule","4.1":"The three layers","4.2":"Signals users give","4.3":"A full metric tree","4.4":"When a metric drops","4.5":"Project: metric tree and dashboard","5.1":"Token maths","5.2":"Cutting cost","5.3":"Build or buy","5.4":"Pricing AI features","5.5":"Margin per active user","5.6":"Project: cost model and pricing","6.1":"Where AI fits","6.2":"How much a human checks","6.3":"Designing for trust","6.4":"Privacy and responsible AI","6.5":"Designing agents","6.6":"Project: design and oversight spec","7.1":"The AI PRD","7.2":"Working with ML engineers","7.3":"Launch","7.4":"After launch","7.5":"AI strategy and the roadmap","7.6":"Leading through uncertainty","7.7":"Project: AI PRD and launch plan","8.1":"Should you learn Python?","8.2":"Project 1: eval a feature","8.3":"Projects 2 and 3","8.4":"Interview question bank","8.5":"Telling your story","8.6":"Project: publish your case study"},"title":"AI product management","pre":"aip","home":"#guide-ai-pm","finish":"#aip-finish","acct":true}}</script>
 </head>
 <body>
 <main>
 <div class="top"><a href="/first-pm-job/">← Course</a></div>
-<h1>Project answers</h1>
-<p class="lead">Answers learners sent from the module projects. Write your feedback and send it. The learner sees it under that project.</p>
+<h1>Learners and answers</h1>
+<p class="lead">Who has signed up, how far they are in each course, and the project answers waiting for your feedback. Only admins can open this.</p>
 <div id="tml-review"><p>Loading…</p></div>
 </main>
 <script type="module">

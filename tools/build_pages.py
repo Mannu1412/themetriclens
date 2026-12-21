@@ -35,7 +35,7 @@ STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots
 # Give a changed card a new file name: chat apps cache previews by image URL.
 OG_SITE = ('shots/og-site.jpg', 'The Metric Lens: product teardowns and free PM courses by Mayank Tripathi')
 OG_COURSES = ('shots/og-courses.jpg', 'Free, self-paced PM courses on The Metric Lens, by Mayank Tripathi')
-NOT_ARTICLES = {'home', 'about', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile'}
+NOT_ARTICLES = {'home', 'about', 'sessions', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile'}
 VIEW_RE = re.compile(r'<(section|article) class="(view[^"]*)" id="v-([a-z0-9-]+)"([^>]*)>')
 
 

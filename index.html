@@ -1987,6 +1987,39 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .cnext .offer>div{flex:1;min-width:0}
 .cnext .offer .btn{flex:none;white-space:nowrap;width:auto;overflow:visible}
 @media (max-width:640px){.cnext .offer{flex-direction:column;align-items:flex-start}.ccard .cc-go{align-self:stretch;justify-content:center}}
+/* 1:1 SESSIONS */
+.ss-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:clamp(24px,3vw,36px)}
+.ss-card{display:flex;flex-direction:column;gap:12px;background:#fff;border-radius:28px;padding:clamp(22px,2.6vw,32px);box-shadow:0 30px 60px -44px rgba(4,32,63,.5),0 0 0 1px rgba(7,45,89,.06)}
+.ss-card.ss-top{box-shadow:0 30px 60px -44px rgba(4,32,63,.5),0 0 0 2px var(--pink)}
+.ss-card .ss-for{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pinkf);display:flex;align-items:center;gap:10px;margin:0}
+.ss-card .ss-for::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pink);flex:none}
+.ss-card h2{font:500 clamp(26px,2.4vw,34px)/1.05 var(--disp);letter-spacing:-.035em;margin:0}
+.ss-card .ss-meta{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0}
+.ss-card .ss-meta b{font:600 26px/1 var(--disp);letter-spacing:-.02em;color:var(--ink)}
+.ss-card .ss-meta span{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.ss-card p{color:var(--muted);font-size:16.5px;line-height:1.55;margin:0}
+.ss-gets{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:8px}
+.ss-gets li{position:relative;padding-left:22px;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.ss-gets li::before{content:"";position:absolute;left:2px;top:.5em;width:9px;height:9px;border-radius:2px;background:var(--pink)}
+.ss-card .ss-book{margin-top:auto;align-self:flex-start;background:var(--ink);color:#fff;padding:0 22px;min-height:48px}
+.ss-card .ss-book:hover{background:var(--deep)}
+.ss-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:ss}
+.ss-steps li{background:#fff;border-radius:22px;padding:20px 22px;counter-increment:ss;box-shadow:0 0 0 1px rgba(7,45,89,.06)}
+.ss-steps li::before{content:counter(ss,decimal-leading-zero);display:block;font:500 12px/1 var(--mono);letter-spacing:.08em;color:var(--pinkf);margin-bottom:12px}
+.ss-steps b{display:block;font:500 20px/1.15 var(--disp);letter-spacing:-.02em;margin-bottom:6px}
+.ss-steps p{color:var(--muted);font-size:15px;line-height:1.5;margin:0}
+.ss-faq{display:grid;gap:10px}
+.ss-faq details{background:#fff;border-radius:18px;padding:0 22px;box-shadow:0 0 0 1px rgba(7,45,89,.06)}
+.ss-faq summary{cursor:pointer;list-style:none;font:500 19px/1.3 var(--disp);letter-spacing:-.015em;padding:18px 30px 18px 0;position:relative}
+.ss-faq summary::-webkit-details-marker{display:none}
+.ss-faq summary::after{content:"+";position:absolute;right:0;top:14px;font:400 24px/1 var(--body);color:var(--pinkf)}
+.ss-faq details[open] summary::after{content:"−"}
+.ss-faq details p{color:var(--muted);margin:0 0 18px;font-size:16px;line-height:1.55;max-width:70ch}
+#v-sessions .fpj-banner{margin-top:clamp(28px,4vw,48px);max-width:none}
+@media (max-width:1000px){.ss-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.ss-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.ss-steps{grid-template-columns:minmax(0,1fr)}.ss-card .ss-book{align-self:stretch;justify-content:center}}
+/* /1:1 SESSIONS */
 </style>
 <style id="site-css">
 /* SITE-CSS: one site. Shared bits for Teardowns, Courses, Guides, Toolkit and About (unlayered, after rd-css) */
@@ -2225,7 +2258,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
       <div class="offers">
         <div class="offer"><div><h3>AI product management <small class="live">Open now</small></h3><p>For working PMs: how AI features work, fail, get tested, measured and priced, with a project in every module.</p></div><a class="btn btn-ink" href="#guide-ai-pm">Start <span class="ar">→</span></a></div>
         <div class="offer"><div><h3>Break into product management <small class="live">Open now</small></h3><p>For students and freshers: what PMs do, research, metrics, PRDs and the job hunt, with one case study you build as you go.</p></div><a class="btn btn-ink" href="#first-pm-job">Start <span class="ar">→</span></a></div>
-        <div class="offer"><div><h3>1:1 sessions <small>Opening soon</small></h3><p>Mock interviews, portfolio reviews and teardown feedback, one person at a time.</p></div><a class="btn btn-ghost" href="#subscribe">Join the list</a></div>
+        <div class="offer"><div><h3>1:1 sessions <small class="live">Open now</small></h3><p>Career chats, resume and case study reviews, and mock interviews, one person at a time.</p></div><a class="btn btn-ink" href="#sessions">Book <span class="ar">→</span></a></div>
         <div class="offer"><div><h3>Self-paced courses <small>In the works</small></h3><p>Deeper courses on metrics and AI product work, built from the teardowns.</p></div><a class="btn btn-ghost" href="#subscribe">Get notified</a></div>
       </div>
     </div>
@@ -2508,7 +2541,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
       <p class="jl">Sold to enterprise clients, then moved into product.</p></div></div>
     <div class="job"><time>Aug 2026 – now</time><div>
       <h3>PM mentor</h3><p class="co">Independent</p>
-      <p class="jl">1:1 sessions for people moving into product: picking a path, resumes, case prep and mock interviews.</p></div></div>
+      <p class="jl">1:1 sessions for people moving into product: picking a path, resumes, case prep and mock interviews. <a href="#sessions">Book a session</a>.</p></div></div>
   </div>
 
   <div class="sec-h"><h2>Skills and education</h2></div>
@@ -2574,9 +2607,72 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
   <div class="inst"><span class="av-ph" role="img" aria-label="Photo of Mayank Tripathi"></span><div><h3>Mayank Tripathi</h3><p>A product manager who builds analytics products. I moved into product from business development, was a founding PM on a SaaS that went from zero to paying customers, and now mentor people making the same move. Every course is written the way I write teardowns: start from the number, show the working.</p><a href="#about">More about me →</a></div></div>
   <div class="sec-h"><h2>Coming next</h2></div>
   <div class="offers cnext">
-    <div class="offer"><div><h3>1:1 sessions <small>Opening soon</small></h3><p>Mock interviews, portfolio reviews and teardown feedback, one person at a time.</p></div><a class="btn btn-ghost" href="#subscribe">Join the list</a></div>
+    <div class="offer"><div><h3>1:1 sessions <small>Open now</small></h3><p>Career chats, resume and case study reviews, and mock interviews, one person at a time.</p></div><a class="btn btn-ghost" href="#sessions">Book a session</a></div>
     <div class="offer"><div><h3>More courses <small>In the works</small></h3><p>Deeper courses on metrics and product sense, built from the teardowns. Subscribe and you'll hear first.</p></div><a class="btn btn-ghost" href="#subscribe">Get notified</a></div>
   </div>
+</div></section>
+<section class="view" id="v-sessions" hidden><div class="wrap">
+  <div class="intro">
+    <div><p class="kick">1:1 sessions</p><h1>Talk to me, one on one</h1></div>
+    <div><p>Book a call with me for the part you're stuck on: where to start, your resume, your case study or a mock interview. You get my honest view on your work, and written notes after the call.</p></div>
+  </div>
+  <!-- BOOK LINKS: each "Book" button's href is the booking page for that session. Swap the mailto for the Topmate (or other) link. -->
+  <div class="ss-grid">
+    <div class="ss-card">
+      <p class="ss-for">If you're thinking about PM</p>
+      <h2>Career chat</h2>
+      <p class="ss-meta"><b>₹999</b><span>30 min · Google Meet</span></p>
+      <p>Not sure if product is for you, or where to start from your current role? We look at your background and pick one path in.</p>
+      <ul class="ss-gets"><li>Which PM roles fit your background</li><li>What to learn first, and what to skip</li><li>A 30-day plan, in writing after the call</li></ul>
+      <a class="btn ss-book" href="mailto:mayank141.pm@gmail.com?subject=1%3A1%20session%3A%20Career%20chat">Book a career chat</a>
+    </div>
+    <div class="ss-card">
+      <p class="ss-for">If you're applying and not hearing back</p>
+      <h2>Resume and LinkedIn review</h2>
+      <p class="ss-meta"><b>₹1,499</b><span>45 min · Google Meet</span></p>
+      <p>Send me your resume a day before. I read it the way a hiring manager does, then we rewrite it together on the call.</p>
+      <ul class="ss-gets"><li>Your top bullets rewritten, with numbers</li><li>A LinkedIn headline and About that say PM</li><li>The changed resume shared with you after</li></ul>
+      <a class="btn ss-book" href="mailto:mayank141.pm@gmail.com?subject=1%3A1%20session%3A%20Resume%20and%20LinkedIn%20review">Book a resume review</a>
+    </div>
+    <div class="ss-card">
+      <p class="ss-for">If you have a case study or portfolio</p>
+      <h2>Case study review</h2>
+      <p class="ss-meta"><b>₹1,499</b><span>45 min · Google Meet</span></p>
+      <p>Your teardown, PRD or course project. I go through it like an interviewer would and show you where it loses them.</p>
+      <ul class="ss-gets"><li>Where your thinking is strong, and where it's thin</li><li>The one number your case should lead with</li><li>Written notes on what to fix, in order</li></ul>
+      <a class="btn ss-book" href="mailto:mayank141.pm@gmail.com?subject=1%3A1%20session%3A%20Case%20study%20review">Book a case study review</a>
+    </div>
+    <div class="ss-card ss-top">
+      <p class="ss-for">If you have interviews coming up</p>
+      <h2>Mock PM interview</h2>
+      <p class="ss-meta"><b>₹2,499</b><span>60 min · Google Meet</span></p>
+      <p>A real interview round: product sense, metrics and root cause, or estimation. You pick. 40 minutes of interview, then 20 minutes of feedback.</p>
+      <ul class="ss-gets"><li>The same questions Indian PM loops ask</li><li>Point-by-point feedback on how you answered</li><li>A written scorecard after, so you know what to practise</li></ul>
+      <a class="btn ss-book" href="mailto:mayank141.pm@gmail.com?subject=1%3A1%20session%3A%20Mock%20PM%20interview">Book a mock interview</a>
+    </div>
+  </div>
+
+  <div class="sec-h"><h2>How it works</h2></div>
+  <ol class="ss-steps">
+    <li><b>Pick a session and a time</b><p>Choose a slot that works for you. All times are in IST.</p></li>
+    <li><b>Pay online</b><p>UPI or card. Your slot is booked once you pay.</p></li>
+    <li><b>Send your work</b><p>Your resume, case study or the role you're applying for, at least a day before.</p></li>
+    <li><b>We meet on Google Meet</b><p>You get written notes from me within a day of the call.</p></li>
+  </ol>
+
+  <div class="sec-h"><h2>Who you'll talk to</h2></div>
+  <div class="inst"><span class="av-ph" role="img" aria-label="Photo of Mayank Tripathi"></span><div><h3>Mayank Tripathi</h3><p>A product manager who builds analytics products. I moved into product from business development, so I've done the switch myself, and I was a founding PM on a SaaS that went from zero to paying customers. I'll tell you what I'd tell a friend, including when your plan won't work.</p><a href="#about">More about me →</a></div></div>
+
+  <div class="sec-h"><h2>Questions</h2></div>
+  <div class="ss-faq">
+    <details><summary>Do I need to be doing one of the courses?</summary><p>No. Anyone can book. If you are doing a course, bring your project and we'll use it.</p></details>
+    <details><summary>Can I reschedule?</summary><p>Yes, once, up to 24 hours before the call. If I have to cancel, you get a full refund.</p></details>
+    <details><summary>Which language?</summary><p>English or Hindi, whichever you're more comfortable in.</p></details>
+    <details><summary>Will you refer me to a company?</summary><p>No. I'd rather help you get the interview on your own work, and do well in it.</p></details>
+    <details><summary>Which session should I pick?</summary><p>Not applying yet: career chat. Applying and not hearing back: resume review. Have a project: case study review. Have interviews: mock interview.</p></details>
+  </div>
+
+  <a class="fpj-banner" href="#courses"><span class="mono">Free</span><b>Not ready to book?</b><span>The courses are free and teach the same things step by step, with a project you build as you go.</span><em>See the courses →</em></a>
 </div></section>
 <section class="view" id="v-break-into-pm" hidden><div class="wrap">
   <div class="intro">
@@ -2593,7 +2689,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
   <div class="gcards"><a class="gc" href="#guide-technical"><span class="tag">13 min read</span><h3>Technical skills every PM is expected to have</h3><p>You don&#x27;t need to code. You do need to read a query, an API response and an error rate.</p></a></div>
   <div class="sec-h"><h2>Career</h2></div>
   <div class="gcards"><a class="gc" href="#guide-india"><span class="tag">12 min read</span><h3>The Indian PM job market: companies, levels and pay</h3><p>Where the roles are, what each level earns, and how hiring loops differ.</p></a><a class="gc" href="#guide-portfolio"><span class="tag">10 min read</span><h3>Build a PM portfolio that gets replies</h3><p>Hiring managers spend about a minute on it. Design for that minute.</p></a><a class="gc" href="#guide-resume"><span class="tag">10 min read</span><h3>PM resume bullets that get shortlisted</h3><p>One verb, one number, one &quot;how&quot;. Before and after, using my own resume.</p></a></div>
-  <div class="news" style="margin-top:36px"><div><h2>Want 1:1 help?</h2><p>I mentor aspiring and early PMs: mock interviews, resume reviews and case practice.</p></div><div class="newsbtns"><a class="btn" href="https://www.linkedin.com/in/mayankt141">Message me on LinkedIn</a></div></div>
+  <div class="news" style="margin-top:36px"><div><h2>Want 1:1 help?</h2><p>I mentor aspiring and early PMs: mock interviews, resume reviews and case practice.</p></div><div class="newsbtns"><a class="btn" href="#sessions">Book a 1:1 session</a></div></div>
 </div></section>
 
 <!-- TOOLKIT -->
@@ -5598,7 +5694,7 @@ Thanks,
     <div class="foot">
       <div><a class="logo" href="#home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a><p class="me">Product teardowns, courses, guides and templates by Mayank Tripathi.</p></div>
       <div><h4>Read</h4><a href="#teardowns">Teardowns</a><a href="#break-into-pm">Guides</a><a href="#toolkit-all">Toolkit</a></div>
-      <div><h4>Learn</h4><a href="#courses">All courses</a><a href="#first-pm-job">Break into product management</a><a href="#guide-ai-pm">AI product management</a><a href="#subscribe">1:1 sessions, soon</a></div>
+      <div><h4>Learn</h4><a href="#courses">All courses</a><a href="#first-pm-job">Break into product management</a><a href="#guide-ai-pm">AI product management</a><a href="#sessions">1:1 sessions</a></div>
       <div><h4>About</h4><a href="#about">About me</a><a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a><a href="https://themetriclens.substack.com">Substack</a><a href="#privacy">Privacy</a></div>
     </div>
   </div>
@@ -5626,7 +5722,7 @@ Thanks,
     const mod=tgt&&tgt.closest('.aip-mod');
     const name=mod?mod.dataset.n+' '+mod.dataset.short:(v.id==='v-home'||!h1?'':h1.textContent.trim());
     document.title=name?name+' · '+SITE:SITE+': PM teardowns, guides and templates';
-    const sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':(v.id==='v-courses'||/^v-(first-pm-job|guide-ai-pm)/.test(v.id))?'#courses':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(home|privacy|notfound|profile)$/.test(v.id)?'':'#teardowns';
+    const sec=v.id==='v-about'?'#about':v.id==='v-toolkit-all'?'#toolkit-all':(v.id==='v-courses'||/^v-(first-pm-job|guide-ai-pm)/.test(v.id))?'#courses':/^v-(guide-|break-into-pm)/.test(v.id)?'#break-into-pm':/^v-(home|privacy|notfound|profile|sessions)$/.test(v.id)?'':'#teardowns';
     const norm=x=>(x||'').replace(/^\/+/,'').replace(/\/$/,'').replace(/^#/,'');
     document.querySelectorAll('#links a').forEach(a=>{if(sec&&norm(a.getAttribute('href'))===norm(sec))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     if(window.tmlTrack)tmlTrack(v.id);

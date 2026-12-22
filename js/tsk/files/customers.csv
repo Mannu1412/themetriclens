@@ -1,0 +1,49 @@
+﻿customer_id,name,phone,area,plan,joined_on
+1,Chetan,9315637514,Aundh,regular,2026-08-10
+2,Zoya,9843837256,Aundh,mini,2026-08-03
+3,Manish,9805459718,Aundh,regular,2026-09-28
+4,Divya,9091694599,Kothrud,full,2026-09-14
+5,Arjun,9442574829,Kothrud,mini,2026-10-12
+6,Anita,9155640718,Aundh,regular,2026-10-05
+7,Rekha,9284017557,Viman Nagar,full,2026-09-28
+8,Imran,,Kothrud,full,2026-09-14
+9,Kavya,9455355472,Aundh,regular,2026-09-14
+10,Karan,9530204228,Aundh,mini,2026-08-31
+11,Mohit,9639098505,Kothrud,regular,2026-09-07
+12,Sana,9529562003,Kothrud,regular,2026-08-03
+13,Deepa,9861519182,Kothrud,regular,2026-08-03
+14,Faiz,9645688169,Aundh,mini,2026-08-24
+15,Naveen,9266980823,Viman Nagar,mini,2026-08-24
+16,Sameer,9806134069,Kothrud,mini,2026-09-21
+17,Uday,9430798032,Viman Nagar,regular,2026-09-21
+18,Lakshmi,9022269377,Viman Nagar,regular,2026-09-14
+19,Aarav,9498593246,Kothrud,mini,2026-08-03
+20,Shreya,9346090241,Aundh,regular,2026-09-28
+21,Siddharth,9211068625,Aundh,regular,2026-08-03
+22,Swati,9299471665,Viman Nagar,full,2026-10-12
+23,Pallavi,9228156343,Aundh,regular,2026-08-31
+24,Jaya,9708953954,Kothrud,regular,2026-09-14
+25,Neha,9338980986,Viman Nagar,mini,2026-09-28
+26,Varun,9315476228,Viman Nagar,mini,2026-08-17
+27,Rahul,9162455076,Aundh,regular,2026-09-28
+28,Suresh,9124303777,Aundh,mini,2026-08-31
+29,Pranav,9847305671,Kothrud,regular,2026-09-21
+30,Sneha,9211208838,Kothrud,regular,2026-08-31
+31,Pooja,9728201138,Viman Nagar,regular,2026-10-26
+32,Bhavna,9243330550,Kothrud,regular,2026-08-17
+33,Meher,9911092002,Viman Nagar,regular,2026-08-10
+34,Rohan,9159564018,Viman Nagar,full,2026-10-12
+35,Nadia,9249773001,Aundh,mini,2026-10-12
+36,Hari,9771189865,Kothrud,mini,2026-08-31
+37,Vidya,9403919077,Kothrud,mini,2026-10-05
+38,Geeta,9675087352,Viman Nagar,regular,2026-09-14
+39,Omkar,9463051161,Aundh,full,2026-10-05
+40,Tanvi,9800047060,Aundh,mini,2026-09-28
+41,Asha,9067387864,Baner,mini,2026-11-23
+42,Bilal,9665341242,Baner,regular,2026-11-23
+43,Charu,9255674295,Baner,mini,2026-11-23
+44,Dev,9087717164,Baner,full,2026-11-23
+45,Esha,9016648330,Baner,mini,2026-11-23
+46,Farhan,9564095006,Baner,regular,2026-11-23
+47,Gita,9485294046,Baner,mini,2026-11-23
+48,Harsh,9976052703,Baner,full,2026-11-23

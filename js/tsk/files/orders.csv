@@ -1,0 +1,450 @@
+﻿order_id,customer,area,plan,week_of,amount,status
+1,Zoya,Aundh,mini,2026-08-03,700,paid
+2,Sana,Kothrud,regular,2026-08-03,900,paid
+3,Deepa,Kothrud,regular,2026-08-03,900,paid
+4,Aarav,Kothrud,mini,2026-08-03,700,paid
+5,Siddharth,Aundh,regular,2026-08-03,900,paid
+6,Chetan,Aundh,regular,2026-08-10,900,paid
+7,Zoya,Aundh,mini,2026-08-10,700,paid
+8,Sana,Kothrud,regular,2026-08-10,900,paid
+9,Deepa,Kothrud,regular,2026-08-10,900,paid
+10,Aarav,Kothrud,mini,2026-08-10,700,paid
+11,Siddharth,Aundh,regular,2026-08-10,900,paid
+12,Meher,Viman Nagar,regular,2026-08-10,900,paid
+13,Chetan,Aundh,regular,2026-08-17,900,paid
+14,Zoya,Aundh,mini,2026-08-17,700,paid
+15,Deepa,Kothrud,regular,2026-08-17,900,paid
+16,Aarav,Kothrud,mini,2026-08-17,700,paid
+17,Siddharth,Aundh,regular,2026-08-17,900,paid
+18,Varun,Viman Nagar,mini,2026-08-17,700,paid
+19,Bhavna,Kothrud,regular,2026-08-17,900,paid
+20,Meher,Viman Nagar,regular,2026-08-17,900,paid
+21,Zoya,Aundh,mini,2026-08-24,700,paid
+22,Sana,Kothrud,regular,2026-08-24,900,paid
+23,Deepa,Kothrud,regular,2026-08-24,900,paid
+24,Faiz,Aundh,mini,2026-08-24,700,paid
+25,Naveen,Viman Nagar,mini,2026-08-24,700,paid
+26,Aarav,Kothrud,mini,2026-08-24,700,paid
+27,Siddharth,Aundh,regular,2026-08-24,900,paid
+28,Varun,Viman Nagar,mini,2026-08-24,700,paid
+29,Bhavna,Kothrud,regular,2026-08-24,900,paid
+30,Meher,Viman Nagar,regular,2026-08-24,900,paid
+31,Chetan,Aundh,regular,2026-08-31,900,paid
+32,Zoya,Aundh,mini,2026-08-31,700,paid
+33,Karan,Aundh,mini,2026-08-31,700,paid
+34,Sana,Kothrud,regular,2026-08-31,900,paid
+35,Deepa,Kothrud,regular,2026-08-31,900,paid
+36,Faiz,Aundh,mini,2026-08-31,700,paid
+37,Naveen,Viman Nagar,mini,2026-08-31,700,paid
+38,Aarav,Kothrud,mini,2026-08-31,700,paid
+39,Siddharth,Aundh,regular,2026-08-31,900,refunded
+40,Pallavi,Aundh,regular,2026-08-31,900,paid
+41,Varun,Viman Nagar,mini,2026-08-31,700,paid
+42,Suresh,Aundh,mini,2026-08-31,700,paid
+43,Sneha,Kothrud,regular,2026-08-31,900,paid
+44,Bhavna,Kothrud,regular,2026-08-31,900,paid
+45,Meher,Viman Nagar,regular,2026-08-31,900,paid
+46,Hari,Kothrud,mini,2026-08-31,700,paid
+47,Chetan,Aundh,regular,2026-09-07,900,paid
+48,Karan,Aundh,mini,2026-09-07,700,paid
+49,Mohit,Kothrud,regular,2026-09-07,900,paid
+50,Sana,Kothrud,regular,2026-09-07,900,paid
+51,Deepa,Kothrud,regular,2026-09-07,900,paid
+52,Naveen,Viman Nagar,mini,2026-09-07,700,paid
+53,Aarav,Kothrud,mini,2026-09-07,700,paid
+54,Siddharth,Aundh,regular,2026-09-07,900,paid
+55,Pallavi,Aundh,regular,2026-09-07,900,paid
+56,Varun,Viman Nagar,mini,2026-09-07,700,paid
+57,Suresh,Aundh,mini,2026-09-07,700,paid
+58,Sneha,Kothrud,regular,2026-09-07,900,paid
+59,Bhavna,Kothrud,regular,2026-09-07,900,paid
+60,Hari,Kothrud,mini,2026-09-07,700,paid
+61,Chetan,Aundh,regular,2026-09-14,900,paid
+62,Divya,Kothrud,full,2026-09-14,1200,paid
+63,Imran,Kothrud,full,2026-09-14,1200,paid
+64,Kavya,Aundh,regular,2026-09-14,900,paid
+65,Karan,Aundh,mini,2026-09-14,700,paid
+66,Mohit,Kothrud,regular,2026-09-14,900,paid
+67,Sana,Kothrud,regular,2026-09-14,900,paid
+68,Deepa,Kothrud,regular,2026-09-14,900,paid
+69,Faiz,Aundh,mini,2026-09-14,700,paid
+70,Naveen,Viman Nagar,mini,2026-09-14,700,paid
+71,Lakshmi,Viman Nagar,regular,2026-09-14,900,paid
+72,Aarav,Kothrud,mini,2026-09-14,700,paid
+73,Siddharth,Aundh,regular,2026-09-14,900,paid
+74,Pallavi,Aundh,regular,2026-09-14,900,paid
+75,Jaya,Kothrud,regular,2026-09-14,900,paid
+76,Varun,Viman Nagar,mini,2026-09-14,700,paid
+77,Suresh,Aundh,mini,2026-09-14,700,paid
+78,Sneha,Kothrud,regular,2026-09-14,900,refunded
+79,Bhavna,Kothrud,regular,2026-09-14,900,paid
+80,Hari,Kothrud,mini,2026-09-14,700,paid
+81,Geeta,Viman Nagar,regular,2026-09-14,900,paid
+82,Chetan,Aundh,regular,2026-09-21,900,paid
+83,Divya,Kothrud,full,2026-09-21,1200,paid
+84,Imran,Kothrud,full,2026-09-21,1200,paid
+85,Kavya,Aundh,regular,2026-09-21,900,paid
+86,Karan,Aundh,mini,2026-09-21,700,paid
+87,Mohit,Kothrud,regular,2026-09-21,900,paid
+88,Sana,Kothrud,regular,2026-09-21,900,paid
+89,Deepa,Kothrud,regular,2026-09-21,900,paid
+90,Faiz,Aundh,mini,2026-09-21,700,paid
+91,Naveen,Viman Nagar,mini,2026-09-21,700,paid
+92,Sameer,Kothrud,mini,2026-09-21,700,paid
+93,Uday,Viman Nagar,regular,2026-09-21,900,paid
+94,Lakshmi,Viman Nagar,regular,2026-09-21,900,paid
+95,Aarav,Kothrud,mini,2026-09-21,700,paid
+96,Siddharth,Aundh,regular,2026-09-21,900,paid
+97,Pallavi,Aundh,regular,2026-09-21,900,paid
+98,Jaya,Kothrud,regular,2026-09-21,900,paid
+99,Varun,Viman Nagar,mini,2026-09-21,700,paid
+100,Suresh,Aundh,mini,2026-09-21,700,paid
+101,Pranav,Kothrud,regular,2026-09-21,900,paid
+102,Bhavna,Kothrud,regular,2026-09-21,900,paid
+103,Hari,Kothrud,mini,2026-09-21,700,paid
+104,Geeta,Viman Nagar,regular,2026-09-21,900,paid
+105,Chetan,Aundh,regular,2026-09-28,900,paid
+106,Manish,Aundh,regular,2026-09-28,900,paid
+107,Divya,Kothrud,full,2026-09-28,1200,paid
+108,Rekha,Viman Nagar,full,2026-09-28,1200,paid
+109,Imran,Kothrud,full,2026-09-28,1200,paid
+110,Kavya,Aundh,regular,2026-09-28,900,paid
+111,Karan,Aundh,mini,2026-09-28,700,paid
+112,Sana,Kothrud,regular,2026-09-28,900,paid
+113,Deepa,Kothrud,regular,2026-09-28,900,paid
+114,Faiz,Aundh,mini,2026-09-28,700,paid
+115,Sameer,Kothrud,mini,2026-09-28,700,paid
+116,Uday,Viman Nagar,regular,2026-09-28,900,paid
+117,Lakshmi,Viman Nagar,regular,2026-09-28,900,paid
+118,Aarav,Kothrud,mini,2026-09-28,700,paid
+119,Shreya,Aundh,regular,2026-09-28,900,paid
+120,Siddharth,Aundh,regular,2026-09-28,900,paid
+121,Pallavi,Aundh,regular,2026-09-28,900,paid
+122,Jaya,Kothrud,regular,2026-09-28,900,paid
+123,Neha,Viman Nagar,mini,2026-09-28,700,paid
+124,Varun,Viman Nagar,mini,2026-09-28,700,paid
+125,Rahul,Aundh,regular,2026-09-28,900,paid
+126,Suresh,Aundh,mini,2026-09-28,700,paid
+127,Pranav,Kothrud,regular,2026-09-28,900,paid
+128,Bhavna,Kothrud,regular,2026-09-28,900,paid
+129,Hari,Kothrud,mini,2026-09-28,700,refunded
+130,Geeta,Viman Nagar,regular,2026-09-28,900,paid
+131,Tanvi,Aundh,mini,2026-09-28,700,paid
+132,Chetan,Aundh,regular,2026-10-05,900,paid
+133,Manish,Aundh,regular,2026-10-05,900,paid
+134,Divya,Kothrud,full,2026-10-05,1200,paid
+135,Anita,Aundh,regular,2026-10-05,900,paid
+136,Rekha,Viman Nagar,full,2026-10-05,1200,paid
+137,Kavya,Aundh,regular,2026-10-05,900,paid
+138,Karan,Aundh,mini,2026-10-05,700,paid
+139,Sana,Kothrud,regular,2026-10-05,900,paid
+140,Deepa,Kothrud,regular,2026-10-05,900,paid
+141,Faiz,Aundh,mini,2026-10-05,700,paid
+142,Sameer,Kothrud,mini,2026-10-05,700,paid
+143,Uday,Viman Nagar,regular,2026-10-05,900,paid
+144,Lakshmi,Viman Nagar,regular,2026-10-05,900,paid
+145,Aarav,Kothrud,mini,2026-10-05,700,paid
+146,Shreya,Aundh,regular,2026-10-05,900,paid
+147,Siddharth,Aundh,regular,2026-10-05,900,paid
+148,Pallavi,Aundh,regular,2026-10-05,900,paid
+149,Jaya,Kothrud,regular,2026-10-05,900,paid
+150,Neha,Viman Nagar,mini,2026-10-05,700,paid
+151,Varun,Viman Nagar,mini,2026-10-05,700,paid
+152,Rahul,Aundh,regular,2026-10-05,900,paid
+153,Suresh,Aundh,mini,2026-10-05,700,paid
+154,Pranav,Kothrud,regular,2026-10-05,900,paid
+155,Bhavna,Kothrud,regular,2026-10-05,900,paid
+156,Hari,Kothrud,mini,2026-10-05,700,paid
+157,Vidya,Kothrud,mini,2026-10-05,700,paid
+158,Geeta,Viman Nagar,regular,2026-10-05,900,paid
+159,Omkar,Aundh,full,2026-10-05,1200,paid
+160,Tanvi,Aundh,mini,2026-10-05,700,paid
+161,Chetan,Aundh,regular,2026-10-12,900,paid
+162,Manish,Aundh,regular,2026-10-12,900,paid
+163,Divya,Kothrud,full,2026-10-12,1200,paid
+164,Arjun,Kothrud,mini,2026-10-12,700,paid
+165,Anita,Aundh,regular,2026-10-12,900,paid
+166,Rekha,Viman Nagar,full,2026-10-12,1200,paid
+167,Imran,Kothrud,full,2026-10-12,1200,paid
+168,Karan,Aundh,mini,2026-10-12,700,paid
+169,Sana,Kothrud,regular,2026-10-12,900,paid
+170,Deepa,Kothrud,regular,2026-10-12,900,paid
+171,Faiz,Aundh,mini,2026-10-12,700,paid
+172,Sameer,Kothrud,mini,2026-10-12,700,paid
+173,Uday,Viman Nagar,regular,2026-10-12,900,paid
+174,Lakshmi,Viman Nagar,regular,2026-10-12,900,paid
+175,Aarav,Kothrud,mini,2026-10-12,700,paid
+176,Shreya,Aundh,regular,2026-10-12,900,paid
+177,Siddharth,Aundh,regular,2026-10-12,900,paid
+178,Swati,Viman Nagar,full,2026-10-12,1200,paid
+179,Pallavi,Aundh,regular,2026-10-12,900,paid
+180,Jaya,Kothrud,regular,2026-10-12,900,paid
+181,Neha,Viman Nagar,mini,2026-10-12,700,paid
+182,Varun,Viman Nagar,mini,2026-10-12,700,paid
+183,Rahul,Aundh,regular,2026-10-12,900,paid
+184,Suresh,Aundh,mini,2026-10-12,700,paid
+185,Pranav,Kothrud,regular,2026-10-12,900,paid
+186,Bhavna,Kothrud,regular,2026-10-12,900,paid
+187,Rohan,Viman Nagar,full,2026-10-12,1200,paid
+188,Nadia,Aundh,mini,2026-10-12,700,paid
+189,Vidya,Kothrud,mini,2026-10-12,700,paid
+190,Geeta,Viman Nagar,regular,2026-10-12,900,paid
+191,Omkar,Aundh,full,2026-10-12,1200,paid
+192,Tanvi,Aundh,mini,2026-10-12,700,paid
+193,Chetan,Aundh,regular,2026-10-19,900,paid
+194,Manish,Aundh,regular,2026-10-19,900,paid
+195,Divya,Kothrud,full,2026-10-19,1200,paid
+196,Arjun,Kothrud,mini,2026-10-19,700,paid
+197,Anita,Aundh,regular,2026-10-19,900,paid
+198,Rekha,Viman Nagar,full,2026-10-19,1200,refunded
+199,Imran,Kothrud,full,2026-10-19,1200,paid
+200,Kavya,Aundh,regular,2026-10-19,900,paid
+201,Karan,Aundh,mini,2026-10-19,700,paid
+202,Sana,Kothrud,regular,2026-10-19,900,paid
+203,Deepa,Kothrud,regular,2026-10-19,900,paid
+204,Faiz,Aundh,mini,2026-10-19,700,paid
+205,Sameer,Kothrud,mini,2026-10-19,700,paid
+206,Lakshmi,Viman Nagar,regular,2026-10-19,900,paid
+207,Aarav,Kothrud,mini,2026-10-19,700,paid
+208,Shreya,Aundh,regular,2026-10-19,900,paid
+209,Siddharth,Aundh,regular,2026-10-19,900,paid
+210,Swati,Viman Nagar,full,2026-10-19,1200,paid
+211,Pallavi,Aundh,regular,2026-10-19,900,paid
+212,Neha,Viman Nagar,mini,2026-10-19,700,paid
+213,Varun,Viman Nagar,mini,2026-10-19,700,paid
+214,Rahul,Aundh,regular,2026-10-19,900,paid
+215,Suresh,Aundh,mini,2026-10-19,700,paid
+216,Pranav,Kothrud,regular,2026-10-19,900,paid
+217,Bhavna,Kothrud,regular,2026-10-19,900,paid
+218,Rohan,Viman Nagar,full,2026-10-19,1200,paid
+219,Nadia,Aundh,mini,2026-10-19,700,paid
+220,Geeta,Viman Nagar,regular,2026-10-19,900,paid
+221,Omkar,Aundh,full,2026-10-19,1200,paid
+222,Chetan,Aundh,regular,2026-10-26,900,paid
+223,Manish,Aundh,regular,2026-10-26,900,paid
+224,Divya,Kothrud,full,2026-10-26,1200,paid
+225,Arjun,Kothrud,mini,2026-10-26,700,paid
+226,Anita,Aundh,regular,2026-10-26,900,paid
+227,Imran,Kothrud,full,2026-10-26,1200,paid
+228,Kavya,Aundh,regular,2026-10-26,900,paid
+229,Karan,Aundh,mini,2026-10-26,700,paid
+230,Sana,Kothrud,regular,2026-10-26,900,paid
+231,Deepa,Kothrud,regular,2026-10-26,900,paid
+232,Faiz,Aundh,mini,2026-10-26,700,paid
+233,Uday,Viman Nagar,regular,2026-10-26,900,paid
+234,Lakshmi,Viman Nagar,regular,2026-10-26,900,paid
+235,Aarav,Kothrud,mini,2026-10-26,700,paid
+236,Siddharth,Aundh,regular,2026-10-26,900,paid
+237,Swati,Viman Nagar,full,2026-10-26,1200,refunded
+238,Pallavi,Aundh,regular,2026-10-26,900,paid
+239,Neha,Viman Nagar,mini,2026-10-26,700,paid
+240,Varun,Viman Nagar,mini,2026-10-26,700,paid
+241,Rahul,Aundh,regular,2026-10-26,900,paid
+242,Suresh,Aundh,mini,2026-10-26,700,paid
+243,Pranav,Kothrud,regular,2026-10-26,900,paid
+244,Pooja,Viman Nagar,regular,2026-10-26,900,paid
+245,Bhavna,Kothrud,regular,2026-10-26,900,paid
+246,Rohan,Viman Nagar,full,2026-10-26,1200,paid
+247,Nadia,Aundh,mini,2026-10-26,700,refunded
+248,Vidya,Kothrud,mini,2026-10-26,700,paid
+249,Geeta,Viman Nagar,regular,2026-10-26,900,paid
+250,Omkar,Aundh,full,2026-10-26,1200,paid
+251,Chetan,Aundh,regular,2026-11-02,900,paid
+252,Divya,Kothrud,full,2026-11-02,1200,paid
+253,Arjun,Kothrud,mini,2026-11-02,700,paid
+254,Imran,Kothrud,full,2026-11-02,1200,paid
+255,Kavya,Aundh,regular,2026-11-02,900,paid
+256,Karan,Aundh,mini,2026-11-02,700,paid
+257,Sana,Kothrud,regular,2026-11-02,900,paid
+258,Deepa,Kothrud,regular,2026-11-02,900,paid
+259,Faiz,Aundh,mini,2026-11-02,700,paid
+260,Uday,Viman Nagar,regular,2026-11-02,900,paid
+261,Lakshmi,Viman Nagar,regular,2026-11-02,900,paid
+262,Aarav,Kothrud,mini,2026-11-02,700,paid
+263,Siddharth,Aundh,regular,2026-11-02,900,paid
+264,Pallavi,Aundh,regular,2026-11-02,900,paid
+265,Neha,Viman Nagar,mini,2026-11-02,700,paid
+266,Varun,Viman Nagar,mini,2026-11-02,700,paid
+267,Rahul,Aundh,regular,2026-11-02,900,paid
+268,Suresh,Aundh,mini,2026-11-02,700,paid
+269,Pranav,Kothrud,regular,2026-11-02,900,paid
+270,Pooja,Viman Nagar,regular,2026-11-02,900,paid
+271,Bhavna,Kothrud,regular,2026-11-02,900,paid
+272,Rohan,Viman Nagar,full,2026-11-02,1200,paid
+273,Nadia,Aundh,mini,2026-11-02,700,paid
+274,Vidya,Kothrud,mini,2026-11-02,700,paid
+275,Geeta,Viman Nagar,regular,2026-11-02,900,paid
+276,Chetan,Aundh,regular,2026-11-09,900,paid
+277,Divya,Kothrud,full,2026-11-09,1200,paid
+278,Anita,Aundh,regular,2026-11-09,900,paid
+279,Imran,Kothrud,full,2026-11-09,1200,paid
+280,Kavya,Aundh,regular,2026-11-09,900,paid
+281,Karan,Aundh,mini,2026-11-09,700,paid
+282,Sana,Kothrud,regular,2026-11-09,900,paid
+283,Deepa,Kothrud,regular,2026-11-09,900,paid
+284,Faiz,Aundh,mini,2026-11-09,700,paid
+285,Uday,Viman Nagar,regular,2026-11-09,900,paid
+286,Lakshmi,Viman Nagar,regular,2026-11-09,900,paid
+287,Aarav,Kothrud,mini,2026-11-09,700,paid
+288,Siddharth,Aundh,regular,2026-11-09,900,paid
+289,Pallavi,Aundh,regular,2026-11-09,900,paid
+290,Neha,Viman Nagar,mini,2026-11-09,700,paid
+291,Varun,Viman Nagar,mini,2026-11-09,700,paid
+292,Rahul,Aundh,regular,2026-11-09,900,paid
+293,Suresh,Aundh,mini,2026-11-09,700,paid
+294,Pranav,Kothrud,regular,2026-11-09,900,paid
+295,Pooja,Viman Nagar,regular,2026-11-09,900,paid
+296,Bhavna,Kothrud,regular,2026-11-09,900,paid
+297,Rohan,Viman Nagar,full,2026-11-09,1200,paid
+298,Nadia,Aundh,mini,2026-11-09,700,paid
+299,Vidya,Kothrud,mini,2026-11-09,700,paid
+300,Geeta,Viman Nagar,regular,2026-11-09,900,paid
+301,Chetan,Aundh,regular,2026-11-16,900,paid
+302,Divya,Kothrud,full,2026-11-16,1200,paid
+303,Anita,Aundh,regular,2026-11-16,900,paid
+304,Imran,Kothrud,full,2026-11-16,1200,paid
+305,Kavya,Aundh,regular,2026-11-16,900,paid
+306,Karan,Aundh,mini,2026-11-16,700,paid
+307,Sana,Kothrud,regular,2026-11-16,900,paid
+308,Deepa,Kothrud,regular,2026-11-16,900,paid
+309,Faiz,Aundh,mini,2026-11-16,700,paid
+310,Uday,Viman Nagar,regular,2026-11-16,900,paid
+311,Lakshmi,Viman Nagar,regular,2026-11-16,900,paid
+312,Aarav,Kothrud,mini,2026-11-16,700,paid
+313,Siddharth,Aundh,regular,2026-11-16,900,paid
+314,Pallavi,Aundh,regular,2026-11-16,900,paid
+315,Neha,Viman Nagar,mini,2026-11-16,700,paid
+316,Varun,Viman Nagar,mini,2026-11-16,700,paid
+317,Rahul,Aundh,regular,2026-11-16,900,paid
+318,Suresh,Aundh,mini,2026-11-16,700,paid
+319,Pranav,Kothrud,regular,2026-11-16,900,paid
+320,Pooja,Viman Nagar,regular,2026-11-16,900,paid
+321,Bhavna,Kothrud,regular,2026-11-16,900,paid
+322,Rohan,Viman Nagar,full,2026-11-16,1200,paid
+323,Nadia,Aundh,mini,2026-11-16,700,paid
+324,Vidya,Kothrud,mini,2026-11-16,700,paid
+325,Geeta,Viman Nagar,regular,2026-11-16,900,paid
+326,Chetan,Aundh,regular,2026-11-23,900,paid
+327,Divya,Kothrud,full,2026-11-23,1200,paid
+328,Anita,Aundh,regular,2026-11-23,900,paid
+329,Imran,Kothrud,full,2026-11-23,1200,paid
+330,Kavya,Aundh,regular,2026-11-23,900,paid
+331,Karan,Aundh,mini,2026-11-23,700,paid
+332,Sana,Kothrud,regular,2026-11-23,900,paid
+333,Deepa,Kothrud,regular,2026-11-23,900,paid
+334,Faiz,Aundh,mini,2026-11-23,700,paid
+335,Uday,Viman Nagar,regular,2026-11-23,900,paid
+336,Lakshmi,Viman Nagar,regular,2026-11-23,900,paid
+337,Aarav,Kothrud,mini,2026-11-23,700,paid
+338,Siddharth,Aundh,regular,2026-11-23,900,paid
+339,Pallavi,Aundh,regular,2026-11-23,900,paid
+340,Neha,Viman Nagar,mini,2026-11-23,700,paid
+341,Varun,Viman Nagar,mini,2026-11-23,700,paid
+342,Rahul,Aundh,regular,2026-11-23,900,paid
+343,Suresh,Aundh,mini,2026-11-23,700,paid
+344,Pranav,Kothrud,regular,2026-11-23,900,paid
+345,Pooja,Viman Nagar,regular,2026-11-23,900,paid
+346,Bhavna,Kothrud,regular,2026-11-23,900,paid
+347,Rohan,Viman Nagar,full,2026-11-23,1200,paid
+348,Nadia,Aundh,mini,2026-11-23,700,paid
+349,Vidya,Kothrud,mini,2026-11-23,700,paid
+350,Geeta,Viman Nagar,regular,2026-11-23,900,paid
+351,Asha,Baner,mini,2026-11-23,700,paid
+352,Bilal,Baner,regular,2026-11-23,900,paid
+353,Charu,Baner,mini,2026-11-23,700,paid
+354,Dev,Baner,full,2026-11-23,1200,paid
+355,Esha,Baner,mini,2026-11-23,700,paid
+356,Farhan,Baner,regular,2026-11-23,900,paid
+357,Gita,Baner,mini,2026-11-23,700,paid
+358,Harsh,Baner,full,2026-11-23,1200,paid
+359,Chetan,Aundh,regular,2026-11-30,900,paid
+360,Divya,Kothrud,full,2026-11-30,1200,paid
+361,Anita,Aundh,regular,2026-11-30,900,paid
+362,Imran,Kothrud,full,2026-11-30,1200,paid
+363,Kavya,Aundh,regular,2026-11-30,900,paid
+364,Karan,Aundh,mini,2026-11-30,700,paid
+365,Sana,Kothrud,regular,2026-11-30,900,paid
+366,Deepa,Kothrud,regular,2026-11-30,900,paid
+367,Faiz,Aundh,mini,2026-11-30,700,paid
+368,Uday,Viman Nagar,regular,2026-11-30,900,paid
+369,Lakshmi,Viman Nagar,regular,2026-11-30,900,paid
+370,Aarav,Kothrud,mini,2026-11-30,700,paid
+371,Siddharth,Aundh,regular,2026-11-30,900,paid
+372,Pallavi,Aundh,regular,2026-11-30,900,paid
+373,Neha,Viman Nagar,mini,2026-11-30,700,paid
+374,Varun,Viman Nagar,mini,2026-11-30,700,paid
+375,Rahul,Aundh,regular,2026-11-30,900,paid
+376,Suresh,Aundh,mini,2026-11-30,700,paid
+377,Pranav,Kothrud,regular,2026-11-30,900,paid
+378,Pooja,Viman Nagar,regular,2026-11-30,900,paid
+379,Bhavna,Kothrud,regular,2026-11-30,900,paid
+380,Rohan,Viman Nagar,full,2026-11-30,1200,paid
+381,Nadia,Aundh,mini,2026-11-30,700,paid
+382,Vidya,Kothrud,mini,2026-11-30,700,paid
+383,Geeta,Viman Nagar,regular,2026-11-30,900,paid
+384,Asha,Baner,mini,2026-11-30,700,paid
+385,Bilal,Baner,regular,2026-11-30,900,paid
+386,Dev,Baner,full,2026-11-30,1200,paid
+387,Esha,Baner,mini,2026-11-30,700,paid
+388,Farhan,Baner,regular,2026-11-30,900,paid
+389,Harsh,Baner,full,2026-11-30,1200,paid
+390,Chetan,Aundh,regular,2026-12-07,900,paid
+391,Divya,Kothrud,full,2026-12-07,1200,paid
+392,Anita,Aundh,regular,2026-12-07,900,paid
+393,Imran,Kothrud,full,2026-12-07,1200,paid
+394,Kavya,Aundh,regular,2026-12-07,900,paid
+395,Karan,Aundh,mini,2026-12-07,700,paid
+396,Sana,Kothrud,regular,2026-12-07,900,paid
+397,Deepa,Kothrud,regular,2026-12-07,900,paid
+398,Faiz,Aundh,mini,2026-12-07,700,paid
+399,Uday,Viman Nagar,regular,2026-12-07,900,paid
+400,Lakshmi,Viman Nagar,regular,2026-12-07,900,paid
+401,Aarav,Kothrud,mini,2026-12-07,700,paid
+402,Siddharth,Aundh,regular,2026-12-07,900,paid
+403,Pallavi,Aundh,regular,2026-12-07,900,paid
+404,Neha,Viman Nagar,mini,2026-12-07,700,paid
+405,Varun,Viman Nagar,mini,2026-12-07,700,paid
+406,Rahul,Aundh,regular,2026-12-07,900,paid
+407,Suresh,Aundh,mini,2026-12-07,700,paid
+408,Pranav,Kothrud,regular,2026-12-07,900,paid
+409,Bhavna,Kothrud,regular,2026-12-07,900,paid
+410,Rohan,Viman Nagar,full,2026-12-07,1200,paid
+411,Nadia,Aundh,mini,2026-12-07,700,paid
+412,Vidya,Kothrud,mini,2026-12-07,700,paid
+413,Geeta,Viman Nagar,regular,2026-12-07,900,paid
+414,Asha,Baner,mini,2026-12-07,700,paid
+415,Bilal,Baner,regular,2026-12-07,900,paid
+416,Dev,Baner,full,2026-12-07,1200,paid
+417,Esha,Baner,mini,2026-12-07,700,paid
+418,Farhan,Baner,regular,2026-12-07,900,paid
+419,Harsh,Baner,full,2026-12-07,1200,paid
+420,Chetan,Aundh,regular,2026-12-14,900,paid
+421,Divya,Kothrud,full,2026-12-14,1200,paid
+422,Anita,Aundh,regular,2026-12-14,900,paid
+423,Imran,Kothrud,full,2026-12-14,1200,paid
+424,Kavya,Aundh,regular,2026-12-14,900,paid
+425,Karan,Aundh,mini,2026-12-14,700,paid
+426,Sana,Kothrud,regular,2026-12-14,900,paid
+427,Deepa,Kothrud,regular,2026-12-14,900,paid
+428,Faiz,Aundh,mini,2026-12-14,700,paid
+429,Uday,Viman Nagar,regular,2026-12-14,900,paid
+430,Lakshmi,Viman Nagar,regular,2026-12-14,900,paid
+431,Aarav,Kothrud,mini,2026-12-14,700,paid
+432,Siddharth,Aundh,regular,2026-12-14,900,paid
+433,Pallavi,Aundh,regular,2026-12-14,900,paid
+434,Neha,Viman Nagar,mini,2026-12-14,700,paid
+435,Varun,Viman Nagar,mini,2026-12-14,700,paid
+436,Rahul,Aundh,regular,2026-12-14,900,paid
+437,Suresh,Aundh,mini,2026-12-14,700,paid
+438,Pranav,Kothrud,regular,2026-12-14,900,paid
+439,Bhavna,Kothrud,regular,2026-12-14,900,paid
+440,Rohan,Viman Nagar,full,2026-12-14,1200,paid
+441,Nadia,Aundh,mini,2026-12-14,700,paid
+442,Vidya,Kothrud,mini,2026-12-14,700,paid
+443,Geeta,Viman Nagar,regular,2026-12-14,900,paid
+444,Asha,Baner,mini,2026-12-14,700,paid
+445,Bilal,Baner,regular,2026-12-14,900,paid
+446,Dev,Baner,full,2026-12-14,1200,paid
+447,Esha,Baner,mini,2026-12-14,700,paid
+448,Farhan,Baner,regular,2026-12-14,900,paid
+449,Harsh,Baner,full,2026-12-14,1200,paid

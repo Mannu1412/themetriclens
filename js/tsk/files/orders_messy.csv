@@ -1,0 +1,66 @@
+﻿order_id,customer,area,plan,week_of,amount,status
+1,Zoya,Aundh,mini,2026-08-03,700,paid
+2,Sana,Kothrud,regular,2026-08-03,900,paid
+3,Deepa,Kothrud,regular,2026-08-03,900,paid
+4,Aarav,Kothrud,mini,2026-08-03,700,paid
+5,Siddharth,Aundh,regular,2026-08-03,900,paid
+6,Chetan,Aundh,regular,2026-08-10,,paid
+7,Zoya,Aundh,mini,2026-08-10,,paid
+8,Sana,Kothrud,regular,2026-08-10,₹900,paid
+8,Sana,Kothrud,regular,2026-08-10,₹900,paid
+9,Deepa,Kothrud,regular,2026-08-10,900,paid
+10,aarav,Kothrud,mini,2026-08-10,₹700,paid
+11,Siddharth,Aundh,regular,2026-08-10,₹900,paid
+12,meher,Viman Nagar,regular,2026-08-10,₹900,paid
+13,Chetan,Aundh,regular,2026-08-17,900,paid
+14,Zoya,Aundh,mini,2026-08-17,700,paid
+15,Deepa,Kothrud,regular,2026-08-17,900,paid
+16,Aarav,Kothrud,mini,2026-08-17,700,paid
+17,Siddharth,Aundh,regular,2026-08-17,900,paid
+18,Varun,Viman Nagar,mini,2026-08-17,₹700,paid
+19,Bhavna,Kothrud,regular,2026-08-17,900,paid
+20,Meher,Viman Nagar,regular,2026-08-17,900,paid
+21,Zoya,Aundh,mini,2026-08-24,700,paid
+21,Zoya,Aundh,mini,2026-08-24,700,paid
+22, SANA ,Kothrud,regular,2026-08-24,900,paid
+23,Deepa,Kothrud,regular,2026-08-24,900,paid
+24,Faiz,Aundh,mini,2026-08-24,,paid
+25,Naveen,Viman Nagar,mini,2026-08-24,700,paid
+26,Aarav,Kothrud,mini,2026-08-24,700,paid
+27,Siddharth,Aundh,regular,2026-08-24,₹900,paid
+28,Varun,Viman Nagar,mini,2026-08-24,700,paid
+29,Bhavna,Kothrud,regular,2026-08-24,900,paid
+30,Meher,Viman Nagar,regular,2026-08-24,900,paid
+31,Chetan,Aundh,regular,2026-08-31,₹900,paid
+32,Zoya,Aundh,mini,2026-08-31,700,paid
+33,Karan,Aundh,mini,2026-08-31,,paid
+34,Sana,Kothrud,regular,2026-08-31,900,paid
+34,Sana,Kothrud,regular,2026-08-31,900,paid
+35,Deepa,Kothrud,regular,2026-08-31,900,paid
+36,Faiz,Aundh,mini,2026-08-31,700,paid
+37,Naveen,Viman Nagar,mini,2026-08-31,700,paid
+38,Aarav,Kothrud,mini,2026-08-31,700,paid
+39,Siddharth,Aundh,regular,2026-08-31,900,refunded
+40,Pallavi,Aundh,regular,2026-08-31,900,paid
+41,Varun,Viman Nagar,mini,2026-08-31,700,paid
+42,Suresh,Aundh,mini,2026-08-31,700,paid
+43,Sneha,Kothrud,regular,2026-08-31,900,paid
+44,Bhavna,Kothrud,regular,2026-08-31,900,paid
+45,Meher,Viman Nagar,regular,2026-08-31,900,paid
+46,Hari,Kothrud,mini,2026-08-31,700,paid
+47,chetan,Aundh,regular,2026-09-07,900,paid
+47,chetan,Aundh,regular,2026-09-07,900,paid
+48,Karan,Aundh,mini,2026-09-07,700,paid
+49, MOHIT ,Kothrud,regular,2026-09-07,900,paid
+50,Sana,Kothrud,regular,2026-09-07,900,paid
+51,Deepa,Kothrud,regular,2026-09-07,900,paid
+52,Naveen,Viman Nagar,mini,2026-09-07,₹700,paid
+53,Aarav,Kothrud,mini,2026-09-07,700,paid
+54,Siddharth,Aundh,regular,2026-09-07,900,paid
+55,Pallavi,Aundh,regular,2026-09-07,900,paid
+56,Varun,Viman Nagar,mini,2026-09-07,,paid
+57,Suresh,Aundh,mini,2026-09-07,700,paid
+58,sneha,Kothrud,regular,2026-09-07,900,paid
+59, BHAVNA ,Kothrud,regular,2026-09-07,900,paid
+60,Hari,Kothrud,mini,2026-09-07,700,paid
+60,Hari,Kothrud,mini,2026-09-07,700,paid

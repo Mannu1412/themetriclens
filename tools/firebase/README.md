@@ -56,6 +56,7 @@ themetriclens.com must be in Firebase console > Authentication > Settings > Auth
 - `tml-admin.js`: the whole "Learners and answers" page (Overview, Learners, Project answers). gen.py copies it to `js/tml-admin.js`; tml-auth.js imports it only for admins and passes Firestore calls in, so it has no imports of its own.
 - `users/{uid}.stats`: `days[YYYY-MM-DD]` {v: visits, l: lessons done, m: minutes}, `at[course_lesson]` when it was done, `min` and `miss` per lesson, `dev` device type, `src` first source (from `tml-src`, set by acct.js). Sent as increments; unsent counts wait in `tml-stats` on the device. Minutes count only while a lesson is on screen and the person touched the page in the last 2 minutes. The learner can write their own stats, so treat them as a guide, not proof.
 - `learnerNotes/{uid}`: private label, note, follow-up date and last email date. Needs the rules in `firestore.rules` published; until then the page works without notes.
+- Nudges (`QUIET`, `NUDGES`, `GAP` at the top of tml-admin.js): first at 3 days away, one more a week later, then none. Opened in the admin's own email app, never sent by the site. `learnerNotes.nudges` counts them.
 - Submissions have a third status, `again` (another try). Sending a new version sets it back to `submitted`.
 - GA4 events: sign_up, login, lesson_done, project_sent.
 - Local test: emulators need firebase-tools@14 with Java 21.

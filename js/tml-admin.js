@@ -11,6 +11,8 @@ const CIDS = Object.keys(CAT);
 const COL = { fpj: '#c0245e', aip: '#3a5ba8', tsk: '#4a6572' };
 const BASE = { fpj: '/first-pm-job-', aip: '/guide-ai-pm-', tsk: '/tech-skills-' };
 const PATHS = { pm: 'PM or analyst', ops: "Operations or founder's office", mkt: 'Marketing or growth', sales: 'Sales or support', all: 'Everything' };
+/* someone who started a course is "quiet" after this many days away. Nudges: the first at QUIET days, one more a week later, then no more */
+const QUIET = 3, NUDGES = 2, GAP = 7;
 const LABELS = ['Promising', 'Needs help', 'Interested in 1:1', 'Do not email'];
 const lessonUrl = (cid, n) => { const [m, l] = n.split('.'); return `${BASE[cid] || '/'}${m}/#${cid}${m}-${l}`; };
 const lessonName = (cid, n) => `${n} ${(CAT[cid].titles || {})[n] || ''}`.trim();
@@ -47,7 +49,7 @@ function learner(d) {
   });
   const email = String(d.email || ''), cur = cs.filter(c => c.started && !c.finished), fin = cs.filter(c => c.finished);
   const last = Math.max(ms(d.updatedAt), ...cs.map(c => c.seen), 0);
-  const status = !cur.length && !fin.length ? 'new' : !cur.length ? 'done' : last >= back(7) ? 'on' : 'quiet';
+  const status = !cur.length && !fin.length ? 'new' : !cur.length ? 'done' : last > back(QUIET) ? 'on' : 'quiet';
   const total = k => Object.values(days).reduce((t, x) => t + num(x && x[k]), 0);
   const dev = Object.entries(st.dev || {}).filter(x => num(x[1])).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   return { id: d.id, name: String(d.name || email.split('@')[0] || '(no name)'), email, joined: ms(d.joined), last, cs, cur, fin, status, days, dev,
@@ -84,7 +86,8 @@ export async function start(el, ctx) {
     const [u, s, n] = await Promise.all([ctx.users(), ctx.subs(), ctx.notes().catch(() => null)]);
     U = u.filter(x => x.id !== ctx.me.uid).map(learner); /* the admin's own account isn't a learner */ S = s; notesOn = !!n;
     const began = c => U.filter(l => l.cs.find(k => k.cid === c).started).length;
-    if (!ui.course) ui.course = CIDS.slice().sort((a, b) => began(b) - began(a))[0]; N = {}; (n || []).forEach(x => { N[x.id] = x; }); loadedAt = Date.now();
+    if (!ui.course) ui.course = CIDS.slice().sort((a, b) => began(b) - began(a))[0]; N = {}; (n || []).forEach(x => { N[x.id] = x; });
+    if (!n) { const o = parse(localStorage.getItem('tml-adm-mailed')); Object.keys(o).forEach(id => { N[id] = { id, ...o[id] }; }); } loadedAt = Date.now();
   }
   el.innerHTML = '<p>Loading…</p>';
   try { await load(); } catch (x) { el.innerHTML = `<p>${esc(ctx.msg(x))}</p>`; return; }
@@ -115,6 +118,11 @@ export async function start(el, ctx) {
   /* a jump to the learners list with one filter set */
   const showLearners = f => { ui.lf = { q: '', st: 'all', c: 'all', so: 'last', ids: null, why: '', ...f }; ui.more = 40; tab('learners'); window.scrollTo(0, 0); };
   const trackedFrom = () => { const d = U.flatMap(l => Object.keys(l.days)).sort()[0]; return d ? ms(d + 'T00:00') : 0; };
+  /* who is due a nudge: away for QUIET days (or signed up that long ago and never started), not marked "Do not email", not nudged NUDGES times or in the last GAP days */
+  const nudgeList = () => U.filter(l => {
+    const n = N[l.id] || {};
+    return l.email && n.label !== 'Do not email' && (l.status === 'quiet' || (l.status === 'new' && l.joined && l.joined < back(QUIET) && l.last <= back(QUIET))) && num(n.nudges) < NUDGES && !(n.mailed && ms(n.mailed) > back(GAP));
+  }).sort((a, b) => b.last - a.last);
   const due = () => U.filter(l => N[l.id] && N[l.id].follow && N[l.id].follow <= key(Date.now()));
 
   /* ================= overview ================= */
@@ -128,12 +136,13 @@ export async function start(el, ctx) {
   const sum = (m, a, b) => U.reduce((t, l) => t + METRIC[m].of(l, a, b), 0);
 
   function todo() {
-    const w = waiting(), late = w.filter(r => Date.now() - ms(r.submittedAt) > 3 * DAY).length, q = U.filter(l => l.status === 'quiet'), nw = U.filter(l => l.status === 'new' && l.joined && l.joined < back(2)), d = due();
+    const w = waiting(), late = w.filter(r => Date.now() - ms(r.submittedAt) > 3 * DAY).length, q = U.filter(l => l.status === 'quiet'), nd = nudgeList(), nw = U.filter(l => l.status === 'new' && l.joined && l.joined < back(QUIET)), d = due();
     const it = [];
     if (w.length) it.push(['answers', `<b>${many(w.length, 'project answer')}</b> waiting for feedback${late ? `, ${late} for more than 3 days` : ''}`, 'Reply', late]);
     if (d.length) it.push(['due', `<b>${many(d.length, 'follow-up')}</b> due`, 'See who']);
-    if (q.length) it.push(['quiet', `<b>${many(q.length, 'learner')}</b> started a course and went quiet for a week or more`, 'See who']);
-    if (nw.length) it.push(['new', `<b>${many(nw.length, 'person', 'people')}</b> signed up more than 2 days ago and never opened a lesson`, 'See who']);
+    if (nd.length) it.push(['nudge', `<b>${many(nd.length, 'learner')}</b> due a nudge by email`, 'Nudge']);
+    if (q.length) it.push(['quiet', `<b>${many(q.length, 'learner')}</b> started a course and went quiet for 3 days or more`, 'See who']);
+    if (nw.length) it.push(['new', `<b>${many(nw.length, 'person', 'people')}</b> signed up more than 3 days ago and never opened a lesson`, 'See who']);
     return `<h2>What needs you</h2>${it.length ? `<ul class="ad-todo">${it.map(x => `<li class="${x[3] ? 'late' : ''}"><span>${x[1]}</span><button type="button" class="btn ghost sm" data-todo="${x[0]}">${x[2]}</button></li>`).join('')}</ul>` : '<p class="ad-mute">Nothing right now. No answers waiting and no one has gone quiet.</p>'}`;
   }
   function overview() {
@@ -178,7 +187,7 @@ export async function start(el, ctx) {
     const at = f => on.filter(x => x.c.n / x.c.total >= f && x.c.n).length, pc = n => `${n} <small>${Math.round(n / on.length * 100)}%</small>`;
     const steps = [['Started', on.length], ['Did one lesson', at(0)], ['A quarter', at(.25)], ['Half', at(.5)], ['Three quarters', at(.75)], ['Finished', on.filter(x => x.c.finished).length]];
     const mods = [...new Set(C.ids.map(i => i.split('.')[0]))].map(m => ({ m, n: on.filter(x => C.ids.some(i => i.startsWith(m + '.') && x.c.done[i])).length }));
-    const stop = {}; on.filter(x => x.c.next && x.l.last < back(7)).forEach(x => { (stop[x.c.next] = stop[x.c.next] || []).push(x.l.id); });
+    const stop = {}; on.filter(x => x.c.next && x.l.status !== 'on').forEach(x => { (stop[x.c.next] = stop[x.c.next] || []).push(x.l.id); });
     const stops = Object.entries(stop).sort((a, z) => z[1].length - a[1].length || C.ids.indexOf(a[0]) - C.ids.indexOf(z[0])).slice(0, 5);
     const per = k => { const o = {}; U.forEach(l => Object.entries(l[k]).forEach(([i, v]) => { const n = i.slice(4); if (i.startsWith(cid + '_') && C.ids.includes(n) && num(v) > 0) (o[n] = o[n] || []).push(num(v)); })); return Object.entries(o).map(([n, v]) => ({ n, who: v.length, avg: v.reduce((t, x) => t + x, 0) / v.length })).sort((x, y) => y.avg - x.avg).slice(0, 5); };
     const link = n => `<a href="${lessonUrl(cid, n)}" target="_blank" rel="noopener">${esc(lessonName(cid, n))}</a>`;
@@ -187,7 +196,7 @@ export async function start(el, ctx) {
     b.innerHTML = `<div class="ad-grid two">
       <div class="ad-card"><h3>How far they get</h3>${bars(steps.map(s => ({ t: s[0], n: s[1], v: pc(s[1]) })), on.length)}</div>
       <div class="ad-card"><h3>Did at least one lesson, by module</h3>${bars(mods.map(m => ({ t: 'Module ' + m.m, n: m.n })), on.length)}</div>
-      <div class="ad-card"><h3>Where people stop</h3><p class="ad-mute">The next lesson for people who have been away for a week or more.</p>${stops.length ? `<ul class="ad-rows">${stops.map(s => `<li><span>${link(s[0])}</span><button type="button" class="ad-link" data-stop="${s[0]}">${many(s[1].length, 'person', 'people')}</button></li>`).join('')}</ul>` : '<p>No one has stopped in this course.</p>'}</div>
+      <div class="ad-card"><h3>Where people stop</h3><p class="ad-mute">The next lesson for people who have been away for 3 days or more.</p>${stops.length ? `<ul class="ad-rows">${stops.map(s => `<li><span>${link(s[0])}</span><button type="button" class="ad-link" data-stop="${s[0]}">${many(s[1].length, 'person', 'people')}</button></li>`).join('')}</ul>` : '<p>No one has stopped in this course.</p>'}</div>
       <div class="ad-card"><h3>Hardest lessons</h3>${cid === 'tsk' ? `<p class="ad-mute">Wrong tries per person.</p>${hard.length ? `<ul class="ad-rows">${hard.map(h => `<li><span>${link(h.n)}</span><b>${h.avg.toFixed(1)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}` : ''}<p class="ad-mute">Average time spent per person.</p>${long.length ? `<ul class="ad-rows">${long.map(h => `<li><span>${link(h.n)}</span><b>${mins(h.avg)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}</div></div>`;
   }
   function who(b) {
@@ -201,8 +210,9 @@ export async function start(el, ctx) {
     else if (t.dataset.metric) { ui.metric = t.dataset.metric; overview(); $(`[data-metric="${ui.metric}"]`, el).focus({ preventScroll: true }); }
     else if (t.dataset.stop) showLearners({ ids: ui.stops[t.dataset.stop], why: `Stopped before ${lessonName(ui.course, t.dataset.stop)}` });
     else if (t.dataset.todo === 'answers') { ui.af = { f: 'wait', k: 'all', q: '' }; tab('answers'); window.scrollTo(0, 0); }
+    else if (t.dataset.todo === 'nudge') startNudges();
     else if (t.dataset.todo === 'due') showLearners({ ids: due().map(l => l.id), why: 'Follow-ups that are due' });
-    else if (t.dataset.todo === 'new') showLearners({ ids: U.filter(l => l.status === 'new' && l.joined && l.joined < back(2)).map(l => l.id), why: 'Signed up more than 2 days ago, never opened a lesson' });
+    else if (t.dataset.todo === 'new') showLearners({ ids: U.filter(l => l.status === 'new' && l.joined && l.joined < back(QUIET)).map(l => l.id), why: 'Signed up more than 3 days ago, never opened a lesson' });
     else if (t.dataset.todo) showLearners({ st: t.dataset.todo });
   });
   box('overview').addEventListener('change', e => { if (e.target.matches('[data-course]')) { ui.course = e.target.value; inside($('[data-inside]', el)); } });
@@ -228,7 +238,7 @@ export async function start(el, ctx) {
         <select aria-label="Sort" data-so>${[['last', 'Last here first'], ['new', 'Newest sign-ups first'], ['done', 'Most lessons done'], ['time', 'Most time spent']].map(o => `<option value="${o[0]}" ${f.so === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
       <div class="ln-bar"><p class="ln-count" aria-live="polite"></p><button type="button" class="btn ghost sm" data-mails>Copy these emails</button><button type="button" class="btn ghost sm" data-csv>Download as CSV</button></div>
       <ul class="ln-list"></ul><button type="button" class="btn ghost" data-more hidden>Show more</button>
-      <p class="ln-note">Tap a learner to see every lesson, write a private note or email them. "Gone quiet" means they started a course and haven't been here for a week.</p>`;
+      <p class="ln-note">Tap a learner to see every lesson, write a private note or email them. "Gone quiet" means they started a course and haven't been here for 3 days.</p>`;
     list();
   }
   function list() {
@@ -262,22 +272,26 @@ export async function start(el, ctx) {
   /* ---------- one learner ---------- */
   const me = (ctx.me.name || 'Mayank').split(' ')[0];
   const mailTexts = l => {
-    const hi = `Hi ${l.name.split(' ')[0]},\n\n`, bye = `\n\n${me}`, c = l.cur.slice().sort((a, b) => b.seen - a.seen)[0], f = l.fin[0], u = p => 'https://themetriclens.com' + p;
-    const first = CIDS[0], r = S.filter(s => s.uid === l.id && (s.status === 'reviewed' || s.status === 'again')).sort((a, b) => ms(b.feedbackAt) - ms(a.feedbackAt))[0];
+    const hi = `Hi ${l.name.split(' ')[0]},\n\n`, bye = `\n\n${me}`, out = '\n\nIf you\'d rather not get emails like this, tell me and I\'ll stop.', c = l.cur.slice().sort((a, b) => b.seen - a.seen)[0], f = l.fin[0], u = p => 'https://themetriclens.com' + p;
+    const r = S.filter(s => s.uid === l.id && (s.status === 'reviewed' || s.status === 'again')).sort((a, b) => ms(b.feedbackAt) - ms(a.feedbackAt))[0];
     return {
-      start: ['Not started yet', 'Need a hand getting started?', `${hi}You signed up on The Metric Lens but haven't opened a lesson yet. You can start here:\n${u(lessonUrl(first, CAT[first].ids[0]))}\n\nIf something stopped you, just reply and tell me. I read every email.${bye}`],
-      ...(c && { stuck: ['Stopped midway', 'Where did you get stuck?', `${hi}You're ${c.n} lessons into "${c.title}", and the next one is "${(CAT[c.cid].titles || {})[c.next] || c.next}".\n\nWas something unclear, or was it just a busy week? If a lesson confused you, tell me which one and I'll help.\n\nYou can pick up here:\n${u(lessonUrl(c.cid, c.next))}${bye}`] }),
+      start: ['Not started yet', 'Need a hand getting started?', `${hi}You signed up on The Metric Lens but haven't opened a lesson yet. Pick a course and start here:\n${u('/courses/')}\n\nIf something stopped you, just reply and tell me. I read every email.${out}${bye}`],
+      ...(c && { stuck: ['Stopped midway', 'Where did you get stuck?', `${hi}You're ${c.n} lessons into "${c.title}", and the next one is "${(CAT[c.cid].titles || {})[c.next] || c.next}".\n\nWas something unclear, or was it just a busy week? If a lesson confused you, tell me which one and I'll help.\n\nYou can pick up here:\n${u(lessonUrl(c.cid, c.next))}${out}${bye}`] }),
       ...(f && { done: ['Finished a course', `You finished "${f.title}"`, `${hi}You finished the whole of "${f.title}". Not many people do that.\n\nTwo quick questions. What helped you the most, and what would you change?${bye}`] }),
       ...(r && { fb: ['Feedback is ready', `My feedback on your project ${r.lesson || ''}`.trim(), `${hi}I've read your answer for "${r.title || 'the project'}" and written my feedback${r.status === 'again' ? '. Have another go with it and send it again' : ''}. You'll find it under the project here:\n${u(lessonUrl('fpj', String(r.lesson || '0.6')))}${bye}`] }),
       blank: ['Write my own', '', `${hi}${bye}`]
     };
   };
+  /* go through everyone who is due, one email at a time */
+  let run = null;
+  function startNudges() { const ids = nudgeList().map(l => l.id); if (!ids.length) { toast('No one is due a nudge.'); return; } run = { ids, i: 0, sent: 0 }; person(ids[0]); }
+  function nextNudge() { run.i++; if (run.i < run.ids.length) person(run.ids[run.i]); else { const n = run.sent; closeDlg(); toast(n ? `That's everyone. You opened ${many(n, 'email')}.` : 'That\'s everyone.'); } }
   function person(id, pick) {
     const l = U.find(x => x.id === id); if (!l) { toast('This account has been deleted.'); return; }
     const n = N[id] || {}, T = mailTexts(l), def = pick && T[pick] ? pick : l.status === 'new' ? 'start' : T.stuck ? 'stuck' : T.done ? 'done' : 'blank', subs = S.filter(s => s.uid === id);
     const week = Array.from({ length: 28 }, (_, i) => { const t = back(27 - i), d = l.days[key(t)]; return { t, l: num(d && d.l), m: num(d && d.m), on: !!d }; });
     const fact = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
-    dlg.innerHTML = `<div class="ad-in"><header><div><h2 tabindex="-1">${esc(l.name)}</h2><p>${esc(l.email)}</p></div><button type="button" class="ad-x" data-x aria-label="Close">×</button></header>
+    dlg.innerHTML = `<div class="ad-in">${run ? `<div class="ad-run"><span><b>Nudge ${run.i + 1} of ${run.ids.length}</b>${num(n.nudges) ? ' (their second and last)' : ''}</span><button type="button" class="btn ghost sm" data-next>${run.i + 1 < run.ids.length ? 'Skip' : 'Finish'}</button></div>` : ''}<header><div><h2 tabindex="-1">${esc(l.name)}</h2><p>${esc(l.email)}</p></div><button type="button" class="ad-x" data-x aria-label="Close">×</button></header>
       <dl class="ad-facts">${fact('Status', STATUS[l.status])}${fact('Joined', esc(fmt(l.joined)))}${fact('Last here', esc(ago(l.last)))}${fact('Came from', esc(l.src))}${fact('Learns on', esc(l.dev.join(', ')))}${fact('Path', esc(l.path))}${fact('Days active', l.nDays)}${fact('Time learning', l.minutes ? mins(l.minutes) : '')}</dl>
       <div class="ad-quick"><button type="button" class="btn sm" data-jump="mail">Email them</button><button type="button" class="btn ghost sm" data-jump="note">Write a note</button></div>
       <h3>Last 4 weeks</h3>${l.nDays ? `<div class="ad-days">${week.map(d => `<i class="${d.l ? 'l' : d.on ? 'v' : ''}" title="${esc(short(d.t))}: ${d.on ? `${many(d.l, 'lesson')} done, ${mins(d.m)}` : 'not here'}"></i>`).join('')}</div><p class="ad-mute">Dark: finished a lesson. Light: was here. Empty: not here.</p>` : '<p class="ad-mute">Counted from their next visit.</p>'}
@@ -296,7 +310,9 @@ export async function start(el, ctx) {
       mf.addEventListener('submit', e => {
         e.preventDefault();
         location.href = `mailto:${encodeURIComponent(l.email).replace(/%40/g, '@')}?subject=${encodeURIComponent(mf.elements.s.value)}&body=${encodeURIComponent(mf.elements.b.value.replace(/\n/g, '\r\n'))}`;
-        if (notesOn) saveNote(id, { mailed: new Date().toISOString() }).then(() => { const s = $('[data-notes] .rv-st', dlg); if (s) s.textContent = 'You last emailed them today'; }).catch(() => {});
+        const k = mf.elements.k.value, d = { mailed: new Date().toISOString(), ...((k === 'start' || k === 'stuck') && { nudges: num((N[id] || {}).nudges) + 1 }) };
+        saveNote(id, d).then(() => { const s = $('[data-notes] .rv-st', dlg); if (s) s.textContent = 'You last emailed them today'; }).catch(() => {});
+        if (run) { run.sent++; const b = $('[data-next]', dlg); b.textContent = run.i + 1 < run.ids.length ? 'Next person' : 'Finish'; b.classList.remove('ghost'); }
       });
     }
     const nf = $('[data-notes]', dlg);
@@ -306,17 +322,24 @@ export async function start(el, ctx) {
       catch (x) { st.textContent = ctx.msg(x); }
     });
     if (!dlg.open) dlg.showModal();
-    dlg.scrollTop = 0; $('h2', dlg).focus({ preventScroll: true }); if (pick) jump('mail');
+    dlg.scrollTop = 0; $('h2', dlg).focus({ preventScroll: true }); if (pick || run) jump('mail');
   }
-  const saveNote = async (id, d) => { await ctx.saveNote(id, d); N[id] = { ...(N[id] || {}), id, ...d }; };
+  /* until the rules for notes are published, who was emailed is remembered on this device only */
+  const LM = 'tml-adm-mailed';
+  const saveNote = async (id, d) => {
+    if (notesOn) await ctx.saveNote(id, d);
+    else { const o = parse(localStorage.getItem(LM)); o[id] = { ...(o[id] || {}), ...d }; localStorage.setItem(LM, JSON.stringify(o)); }
+    N[id] = { ...(N[id] || {}), id, ...d };
+  };
   const closeDlg = () => { dlg.close(); };
-  const jump = k => { const h = $(`[data-at="${k}"]`, dlg); dlg.scrollTop += h.getBoundingClientRect().top - dlg.getBoundingClientRect().top - 100; const f = $(k === 'mail' ? '[data-mail] textarea' : '[data-notes] textarea', dlg); if (f) f.focus({ preventScroll: true }); };
+  const jump = k => { const h = $(`[data-at="${k}"]`, dlg); dlg.scrollTop += h.getBoundingClientRect().top - dlg.getBoundingClientRect().top - (run ? 160 : 100); const f = $(k === 'mail' ? '[data-mail] textarea' : '[data-notes] textarea', dlg); if (f && !(k === 'mail' && matchMedia('(pointer:coarse)').matches)) f.focus({ preventScroll: true }); }; /* on a phone, opening an email doesn't pop up the keyboard */
   dlg.addEventListener('click', e => {
     if (e.target === dlg || e.target.closest('[data-x]')) { closeDlg(); return; }
+    if (e.target.closest('[data-next]')) { nextNudge(); return; }
     const j = e.target.closest('[data-jump]'); if (j) { jump(j.dataset.jump); return; }
     const s = e.target.closest('[data-sub]'); if (s) { closeDlg(); ui.af = { f: 'all', k: 'all', q: '', only: s.dataset.sub }; tab('answers'); window.scrollTo(0, 0); }
   });
-  dlg.addEventListener('close', () => { if (ui.tab === 'overview') overview(); });
+  dlg.addEventListener('close', () => { run = null; if (ui.tab === 'overview') overview(); });
 
   /* ================= project answers ================= */
   const isWait = r => r.status !== 'reviewed' && r.status !== 'again';

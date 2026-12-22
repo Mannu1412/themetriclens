@@ -181,6 +181,14 @@ def plain(h):
     return re.sub(r'(\() | (?=[.,:;?!)])', r'\1', text(h))
 
 
+# what people type when they mean a course. All lower case. A course also matches on its name and its modules' names
+COURSE_TOPICS = {
+    'fpj': ['pm', 'apm', 'product manager', 'product management', 'become a pm', 'break into pm', 'first pm job', 'fresher', 'product thinking', 'user research', 'interviews with users', 'market sizing', 'guesstimate', 'prd', 'user stories', 'roadmap', 'prioritisation', 'prioritization', 'wireframe', 'prototype', 'figma', 'metrics', 'north star', 'funnel', 'retention', 'ab testing', 'launch', 'case study', 'portfolio', 'resume', 'pm interview', 'pm job'],
+    'aip': ['ai', 'ai pm', 'ai product manager', 'ai product management', 'llm', 'genai', 'generative ai', 'machine learning', 'evals', 'evaluation', 'rag', 'hallucination', 'prompting', 'tokens', 'ai pricing', 'ai cost', 'agents'],
+    'tsk': ['sql', 'python', 'excel', 'google sheets', 'sheets', 'spreadsheet', 'coding', 'programming', 'code', 'database', 'data analysis', 'data analytics', 'api', 'apis', 'json', 'postman', 'dashboard', 'power bi', 'tableau', 'automation', 'no code', 'nocode', 'vibe coding', 'ai coding', 'build an app', 'build a website', 'github', 'technical skills', 'tech skills', 'non tech', 'agents'],
+}
+
+
 def search_index(views, out):
     items = []
 
@@ -197,12 +205,15 @@ def search_index(views, out):
         mod = re.fullmatch(r'(first-pm-job|guide-ai-pm|tech-skills)-(\d+)', r)
         course = next((n for n, v in COURSES.values() if mod and v == mod.group(1)), '')
         if mod:
+            dek = re.search(r'<p class="dek">(.*?)</p>', c, re.S)
+            add('Module', 'Module %s: %s' % (mod.group(2), t), url_of(r), dek.group(1) if dek else '', course)
             for m in SECTION_RE.finditer(c):
                 cid, a, b, n, body = m.groups()
                 h2 = re.search(r'<h2>(.*?)</h2>', body, re.S)
                 add('Lesson', '%s %s' % (n, plain(h2.group(1))) if h2 else n, '%s#%s%s-%s' % (url_of(r), cid, a, b), re.sub(r'^.*?</h2>', '', body, count=1, flags=re.S), course, heads(body))
         elif r in [v for _, v in COURSES.values()]:
             add('Course', t, url_of(r), re.sub(r'^.*?</h1>', '', c, count=1, flags=re.S), '', '', 700)
+            items[-1]['x'] = COURSE_TOPICS[next(k for k, v in COURSES.items() if v[1] == r)]
         elif r == 'toolkit-all':
             for i, body in re.findall(r'<details class="tpl" id="([^"]+)">(.*?)</details>', c, re.S):
                 h3 = re.search(r'<h3[^>]*>(.*?)</h3>', body, re.S)

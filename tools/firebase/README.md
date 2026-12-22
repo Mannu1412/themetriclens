@@ -76,3 +76,13 @@ Source: `plus/`. gen.py writes `plus.css` and `plus.js` into index.html as their
 - Addresses come from Firebase Auth and must be confirmed. What a learner's document says is never used.
 - `netlify/functions/emails.mjs` is the page behind the stop link.
 - While it runs, the admin page hides "due a nudge" (it reads `public/mail`).
+
+## Profile page (redone 2026-12-23)
+- Four tabs, one panel each (`data-pf-panel` in gen.py `profile_page`): Courses, Projects, Notes, Account. The address keeps the tab (/profile/#pf-notes). Older links such as #pf-questions open the right tab.
+- Progress is always one module at a time: `tmlStep` / `tmlStepPaint` at the top of AIP-JS (source: ai-pm-path-build/aip.js), used by all three courses and the profile. Don't bring back "x of 99 lessons".
+- Projects come from `projects` in the lesson list (`cat[...]['projects']` in gen.py) and are grouped by course. A new course with projects needs only its own list there, plus its keys in the database rules.
+- "New for you" and the number on the Projects tab: replies not opened yet (`tml-read`, synced). Replies older than 14 days never count as new.
+- Learner screens say "Mayank", not "me" or "my".
+- The CSS of the older course styles sits in a layer, and an `!important` there beats one in plus.css. Remove the old rule instead of overriding it.
+- `tml-acct.a` remembers that someone is an admin, only so the menu link shows at once (phones too). The admin page checks again.
+- Search: `COURSE_TOPICS` in tools/build_pages.py lists what people type when they mean a course. Course first, then its module, then lessons.

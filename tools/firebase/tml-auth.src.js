@@ -35,10 +35,10 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried', 'tml-fpj-date', 'tml-fpj-last',
   'tml-aip-done', 'tml-aip-port', 'tml-aip-notes', 'tml-aip-tried', 'tml-aip-date', 'tml-aip-last',
   'tml-tsk-done', 'tml-tsk-port', 'tml-tsk-notes', 'tml-tsk-date', 'tml-tsk-last', 'tml-courses',
-  'tml-saved', 'tml-prac', 'tml-week', 'tml-plan'];
+  'tml-saved', 'tml-prac', 'tml-week', 'tml-plan', 'tml-read'];
 /* half-finished answers inside a lesson: big, so they stay on this device and are cleared on log out */
 const LOCAL = ['tml-tsk-state', 'tml-stats'];
-const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried', 'tml-tsk-done', 'tml-saved', 'tml-week'];
+const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried', 'tml-tsk-done', 'tml-saved', 'tml-week', 'tml-read'];
 const VALS = ['tml-fpj-date', 'tml-fpj-last', 'tml-aip-date', 'tml-aip-last', 'tml-tsk-date', 'tml-tsk-last'];
 const SUB_KEYS = $$('.fpj-submit').map(b => b.dataset.k);
 let user = null;
@@ -79,7 +79,7 @@ function formMarkup() {
     <button type="submit" class="btn fpj-mgo">Create account</button>
     <button type="button" class="fpj-mforgot">Forgot your password?</button>
   </form>
-  <p class="fpj-mfine">No spam. Your email is used only for your account, my feedback on your projects, help with your course, and two reminders at most if you stop midway. <a href="#privacy">Privacy</a></p>`;
+  <p class="fpj-mfine">No spam. Your email is used only for your account, Mayank's feedback on your projects, help with your course, and two reminders at most if you stop midway. <a href="#privacy">Privacy</a></p>`;
 }
 function setMode(root, m) {
   root.dataset.mode = m;
@@ -196,10 +196,9 @@ function paintProfile(u) {
   const set = (sel, t) => $$(sel, pv).forEach(el => { el.textContent = t; });
   set('[data-prof-name]', name);
   set('[data-prof-av]', (name || '?').charAt(0).toUpperCase());
-  set('[data-prof-meta]', [u.email, since && 'learning since ' + since].filter(Boolean).join(' · '));
+  set('[data-prof-meta]', since ? 'Learning since ' + since : '');
   set('[data-prof-email]', u.email || '');
   set('[data-prof-provider]', [isGoogle(u) && 'Google', hasPassword(u) && 'Email and password'].filter(Boolean).join(', ') || 'Email');
-  set('[data-prof-since]', since);
   const vb = pv.querySelector('[data-prof-verify]'); if (vb) vb.hidden = u.emailVerified || isGoogle(u);
   const rb = pv.querySelector('[data-prof-reset]'); if (rb) rb.hidden = !hasPassword(u);
   const f = pv.querySelector('.pf-nameform'); if (f && !f.dataset.touched) f.name.value = u.displayName || '';
@@ -352,7 +351,9 @@ async function loadSubs(u) {
   }));
   return out;
 }
-const courseSubKeys = () => $$('[data-fpj-sub-row]').map(r => r.dataset.fpjSubRow);
+/* rows on the course page and, on the profile page, every course's projects (from its lesson list) */
+const catProjects = (() => { try { return Object.values(JSON.parse(document.getElementById('tml-cat').textContent)).flatMap(c => (c.projects || []).map(p => p[0])); } catch (e) { return []; } })();
+const courseSubKeys = () => $$('[data-fpj-sub-row]').map(r => r.dataset.fpjSubRow).concat(document.getElementById('v-profile') ? catProjects : []);
 function paintSubmit(box, u, sub) {
   const st = box.querySelector('.fpj-sst'), fb = box.querySelector('.fpj-sfb'), form = box.querySelector('form');
   box.classList.toggle('out', !u);
@@ -360,12 +361,12 @@ function paintSubmit(box, u, sub) {
   box.querySelector('.fpj-sout').hidden = !!u;
   if (!u) { st.textContent = ''; fb.hidden = true; return; }
   if (sub && !form.dataset.touched) { form.answer.value = sub.answer || ''; form.link.value = sub.link || ''; }
-  if (sub && sub.status === 'again') st.innerHTML = '<b>Have another go.</b> Read my feedback below, change your answer here, and send it again.';
+  if (sub && sub.status === 'again') st.innerHTML = '<b>Have another go.</b> Read the feedback below, change your answer here, and send it again.';
   else if (sub && sub.status === 'reviewed') st.innerHTML = `<b>Feedback ready</b> · sent ${esc(fmtDate(sub.submittedAt))}`;
-  else if (sub) st.innerHTML = `<b>Sent ${esc(fmtDate(sub.submittedAt))}.</b> I'll reply within 2 to 3 working days, right here.`;
+  else if (sub) st.innerHTML = `<b>Sent ${esc(fmtDate(sub.submittedAt))}.</b> Mayank replies within 2 to 3 working days, right here.`;
   else st.textContent = '';
   form.querySelector('button[type=submit]').textContent = sub ? 'Update my answer' : 'Send my answer';
-  if (sub && sub.feedback) { fb.hidden = false; fb.innerHTML = `<p class="aip-lab">My feedback · ${esc(fmtDate(sub.feedbackAt))}</p><div>${esc(sub.feedback).replace(/\n/g, '<br>')}</div>`; }
+  if (sub && sub.feedback) { fb.hidden = false; fb.innerHTML = `<p class="aip-lab">Feedback from Mayank · ${esc(fmtDate(sub.feedbackAt))}</p><div>${esc(sub.feedback).replace(/\n/g, '<br>')}</div>`; }
   else fb.hidden = true;
   box.querySelector('.fpj-sverify').hidden = u.emailVerified || (u.providerData || []).some(p => p.providerId === 'google.com');
 }
@@ -390,7 +391,7 @@ function wireSubmit(box) {
       lastSubs[box.dataset.k] = s.data();
       paintSubmit(box, user, s.data());
       track('project_sent', { project: box.dataset.k });
-      toast('Answer sent. I\'ll reply with feedback within 2 to 3 working days.');
+      toast('Answer sent. Mayank replies within 2 to 3 working days.');
     } catch (x) {
       err.textContent = x && x.code === 'permission-denied' ? 'Please verify your email first (check your inbox), then send again.' : msg(x);
     }
@@ -403,12 +404,9 @@ function paintCourseSubs(u, subs) {
     em.textContent = !u ? '' : !s ? 'Not sent' : s.status === 'again' ? 'Have another go' : s.status === 'reviewed' ? 'Feedback ready' : 'Waiting for feedback';
     r.classList.toggle('fb', !!(s && s.status !== 'submitted'));
     r.classList.toggle('sent', !!s);
-    const fb = r.querySelector('[data-fpj-sub-fb]');
-    if (fb) { fb.hidden = !(s && s.feedback); if (s && s.feedback) fb.innerHTML = `<p class="aip-lab">My feedback · ${esc(fmtDate(s.feedbackAt))}</p><div>${esc(s.feedback).replace(/\n/g, '<br>')}</div>`; }
   });
-  const all = Object.values(subs || {});
-  $$('[data-prof-sent]').forEach(el => { el.textContent = all.length; });
-  $$('[data-prof-fb]').forEach(el => { el.textContent = all.filter(x => x.status !== 'submitted').length; });
+  window.tmlAuth.subs = subs;
+  window.dispatchEvent(new Event('tml-subs'));
 }
 
 /* ---------- questions, reviews, completion pages, email choices (used by plus.js) ---------- */

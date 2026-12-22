@@ -30,12 +30,15 @@ SITE = 'https://themetriclens.com'
 NAME = 'The Metric Lens'
 AUTHOR = 'Mayank Tripathi'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html']
+STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html',
+          'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
 # Link-preview cards, made by /mnt/project-files/share-image/make.py (1200x630).
 # Give a changed card a new file name: chat apps cache previews by image URL.
 OG_SITE = ('shots/og-site.jpg', 'The Metric Lens: product teardowns and free PM courses by Mayank Tripathi')
 OG_COURSES = ('shots/og-courses.jpg', 'Free, self-paced PM courses on The Metric Lens, by Mayank Tripathi')
-NOT_ARTICLES = {'home', 'about', 'sessions', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile'}
+NOT_ARTICLES = {'home', 'about', 'sessions', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile', 'practise', 'done'}
+# pages that make sense only for one person: kept out of Google and the sitemap
+NOINDEX = {'privacy', 'profile', 'practise', 'done'}
 VIEW_RE = re.compile(r'<(section|article) class="(view[^"]*)" id="v-([a-z0-9-]+)"([^>]*)>')
 
 
@@ -149,6 +152,93 @@ def lessons_in(chunk):
         body = open(os.path.join(ROOT, 'courses', 'tech-skills', 'm%02d.json' % int(m.group(1))), encoding='utf-8').read()
         return '<script type="application/json" class="tsk-data">' + body.replace('</', '<\\/') + '</script>'
     return re.sub(r'<!--TSK-DATA:(\d+)-->', one, chunk)
+
+
+# ---------- search.json and practice.json, read by plus.js (search box, /practise/) ----------
+COURSES = {'fpj': ('Break into product management', 'first-pm-job'), 'aip': ('AI product management', 'guide-ai-pm'),
+           'tsk': ('Technical skills for non-tech people', 'tech-skills')}
+# technical skills questions that only make sense next to the film, chart or exercise they come after
+PRACTICE_SKIP = set("""0.1_1.1 1.7_0.2 3.1_1.3 3.5_0.1 4.1_0.2 4.2_0.2 4.6_1.0 4.6_1.1 5.1_2.1 5.5_1.3 5.5_3.3 5.6_2.2 5.11_3.1 7.2_0.2
+7.2_0.5 7.2_1.1 7.5_0.4 8.1_2.1 8.2_0.1 9.1_2.2 9.6_0.1 9.7_0.1 10.1_0.2 10.4_1.1 10.5_1.1 12.3_1.2 14.2_1.1 14.3_0.2 14.7_0.1""".split())
+SECTION_RE = re.compile(r'<section class="phase aip-mod[^"]*" id="(fpj|aip)(\d+)-(\d+)" data-n="([\d.]+)"(.*?)</section>', re.S)
+QUIZ_RE = re.compile(r'<div class="aip-q"><p class="q">(.*?)</p><div class="opts">(.*?)</div><p class="why" hidden>(.*?)</p></div>', re.S)
+
+
+def tsk_lessons():
+    for i in range(100):
+        p = os.path.join(ROOT, 'courses', 'tech-skills', 'm%02d.json' % i)
+        if not os.path.exists(p):
+            return
+        d = json.load(open(p, encoding='utf-8'))
+        yield from (dict(l, module=d['title']) for l in d['lessons'])
+
+
+def plain(h):
+    """Text people see: no scripts, drawings, model answers or quiz answers, so search doesn't give them away."""
+    h = re.sub(r'<(script|svg|style|button|textarea|select)\b.*?</\1>', ' ', h, flags=re.S)
+    h = re.sub(r'<details class="locked">.*?</details>|<p class="why".*?</p>|<label.*?</label>', ' ', h, flags=re.S)
+    h = re.sub(r'<(p|span) class="(?:aip-lab|fpj-ivtry)".*?</\1>', ' ', h, flags=re.S)
+    return re.sub(r'(\() | (?=[.,:;?!)])', r'\1', text(h))
+
+
+def search_index(views, out):
+    items = []
+
+    def add(kind, title, url, h, part='', heads='', cap=1500):
+        b = plain(h)
+        items.append({k: v for k, v in dict(k=kind, t=title, u=url, p=part, h=clip(heads, 300), b=clip(b, cap)).items() if v})
+
+    heads = lambda c: ' · '.join(plain(x) for x in re.findall(r'<h[23][^>]*>(.*?)</h[23]>', c, re.S))
+    for r, c in views.items():
+        if r in NOINDEX or r == 'notfound':
+            continue
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', c, re.S)
+        t = 'About Mayank' if r == 'about' else plain(h1.group(1)) if h1 else NAME
+        mod = re.fullmatch(r'(first-pm-job|guide-ai-pm|tech-skills)-(\d+)', r)
+        course = next((n for n, v in COURSES.values() if mod and v == mod.group(1)), '')
+        if mod:
+            for m in SECTION_RE.finditer(c):
+                cid, a, b, n, body = m.groups()
+                h2 = re.search(r'<h2>(.*?)</h2>', body, re.S)
+                add('Lesson', '%s %s' % (n, plain(h2.group(1))) if h2 else n, '%s#%s%s-%s' % (url_of(r), cid, a, b), re.sub(r'^.*?</h2>', '', body, count=1, flags=re.S), course, heads(body))
+        elif r in [v for _, v in COURSES.values()]:
+            add('Course', t, url_of(r), re.sub(r'^.*?</h1>', '', c, count=1, flags=re.S), '', '', 700)
+        elif r == 'toolkit-all':
+            for i, body in re.findall(r'<details class="tpl" id="([^"]+)">(.*?)</details>', c, re.S):
+                h3 = re.search(r'<h3[^>]*>(.*?)</h3>', body, re.S)
+                add('Template', plain(h3.group(1)), url_of(r) + '#' + i, re.sub(r'^.*?</h3>', '', body, count=1, flags=re.S), '', '', 700)
+        elif r != 'home':
+            kind = 'Guide' if r.startswith('guide-') else 'Page' if r in NOT_ARTICLES or r == 'teardowns' else 'Teardown'
+            add(kind, t, url_of(r), re.sub(r'^.*?</h1>', '', c, count=1, flags=re.S), '', heads(c), 2200)
+    for l in tsk_lessons():
+        said = ' '.join(re.sub(r'<pre.*?</pre>', ' ', str(b.get('h', '')), flags=re.S) for st in l['steps'] for b in st['b'] if b['k'] in ('p', 'note', 'big', 'c'))
+        a, b = l['n'].split('.')
+        add('Lesson', '%s %s' % (l['n'], plain(l['t'])), '/tech-skills-%s/#tsk%s-%s' % (a, a, b), '%s %s %s' % (l['goal'], ' '.join(l['card'][:2]), said), COURSES['tsk'][0], ' · '.join([plain(l['module'])] + [plain(st['t']) for st in l['steps']]))
+    with open(os.path.join(out, 'search.json'), 'w', encoding='utf-8') as f:
+        json.dump(items, f, ensure_ascii=False, separators=(',', ':'))
+
+
+def practice_bank(views, out):
+    """Every quiz question, by the same key plus.js uses when someone gets one wrong."""
+    q = {}
+    for r, c in views.items():
+        for m in SECTION_RE.finditer(c):
+            short = re.search(r'data-short="([^"]*)"', m.group(5))
+            for i, (ask, opts, why) in enumerate(QUIZ_RE.findall(m.group(5))):
+                o = re.findall(r'<button type="button" data-ok="(\d)">(.*?)</button>', opts, re.S)
+                q['%s_%s_%d' % (m.group(1), m.group(4), i)] = {'t': html.unescape(short.group(1)) if short else '', 'q': ask, 'o': [x[1] for x in o], 'r': [x[0] for x in o].index('1'), 'w': why}
+    show = {'p': lambda b: '<p>%s</p>' % b['h'], 'c': lambda b: '<p>%s</p>' % b['h'], 'code': lambda b: '<pre>%s</pre>' % b['h'], 'prompt': lambda b: '<pre>%s</pre>' % b['h'],
+            'table': lambda b: '<div class="scroll"><table>%s</table></div>' % ''.join('<tr>%s</tr>' % ''.join('<%s>%s</%s>' % (('td', 'NULL' if x is None else x, 'td') if i else ('th', x, 'th')) for x in row) for i, row in enumerate(b['r']))}
+    for l in tsk_lessons():
+        for s, st in enumerate(l['steps']):
+            for i, b in enumerate(st['b']):
+                k = '%s_%d.%d' % (l['n'], s, i)
+                if b['k'] != 'pick' or k in PRACTICE_SKIP:
+                    continue
+                q['tsk_' + k] = {'t': re.sub(r'<[^>]+>', '', html.unescape(l['t'])), 'q': b['q'], 'o': [x['t'] for x in b['o']], 'f': [x['f'] for x in b['o']],
+                                 'r': [bool(x.get('ok')) for x in b['o']].index(True), 'c': ''.join(show[x['k']](x) for x in st['b'][:i] if x['k'] in show)}
+    with open(os.path.join(out, 'practice.json'), 'w', encoding='utf-8') as f:
+        json.dump(q, f, ensure_ascii=False, separators=(',', ':'))
 
 
 def main(out):
@@ -265,7 +355,7 @@ def main(out):
                 page = sub_meta(page, 'name', 'description', desc)
                 page = sub_meta(page, 'property', 'og:description', desc)
                 page = sub_meta(page, 'name', 'twitter:description', desc)
-        if r in ('privacy', 'profile'):
+        if r in NOINDEX:
             page = page.replace('</title>', '</title>\n<meta name="robots" content="noindex">', 1)
 
         # structured data
@@ -303,10 +393,12 @@ def main(out):
 
         path = os.path.join(out, 'index.html') if r == 'home' else os.path.join(out, r, 'index.html')
         built.append((path, page))
-        if r not in ('privacy', 'profile'):
+        if r not in NOINDEX:
             pages.append(canon)
 
     write_pages(out, built)
+    search_index(views, out)
+    practice_bank(views, out)
 
     with open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')

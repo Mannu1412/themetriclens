@@ -11,7 +11,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc, collection, getDocs,
-  serverTimestamp, updateDoc, increment
+  serverTimestamp, updateDoc, increment, addDoc, query, where
 } from 'firebase/firestore/lite';
 
 const cfg = window.TML_FB;
@@ -34,10 +34,11 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 /* every course's progress keys, synced to users/{uid}.progress. tml-courses: when each course was started and last opened */
 const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried', 'tml-fpj-date', 'tml-fpj-last',
   'tml-aip-done', 'tml-aip-port', 'tml-aip-notes', 'tml-aip-tried', 'tml-aip-date', 'tml-aip-last',
-  'tml-tsk-done', 'tml-tsk-port', 'tml-tsk-notes', 'tml-tsk-date', 'tml-tsk-last', 'tml-courses'];
+  'tml-tsk-done', 'tml-tsk-port', 'tml-tsk-notes', 'tml-tsk-date', 'tml-tsk-last', 'tml-courses',
+  'tml-saved', 'tml-prac', 'tml-week', 'tml-plan'];
 /* half-finished answers inside a lesson: big, so they stay on this device and are cleared on log out */
 const LOCAL = ['tml-tsk-state', 'tml-stats'];
-const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried', 'tml-tsk-done'];
+const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried', 'tml-tsk-done', 'tml-saved', 'tml-week'];
 const VALS = ['tml-fpj-date', 'tml-fpj-last', 'tml-aip-date', 'tml-aip-last', 'tml-tsk-date', 'tml-tsk-last'];
 const SUB_KEYS = $$('.fpj-submit').map(b => b.dataset.k);
 let user = null;
@@ -78,7 +79,7 @@ function formMarkup() {
     <button type="submit" class="btn fpj-mgo">Create account</button>
     <button type="button" class="fpj-mforgot">Forgot your password?</button>
   </form>
-  <p class="fpj-mfine">No spam. Your email is used only for your account, my feedback on your projects, and help with your course. <a href="#privacy">Privacy</a></p>`;
+  <p class="fpj-mfine">No spam. Your email is used only for your account, my feedback on your projects, help with your course, and two reminders at most if you stop midway. <a href="#privacy">Privacy</a></p>`;
 }
 function setMode(root, m) {
   root.dataset.mode = m;
@@ -241,6 +242,12 @@ async function pullProgress(u) {
     Object.keys(ln).forEach(k => { if ((ln[k] || '').trim()) notes[k] = ln[k]; });
     if (Object.keys(notes).length) merged[nk] = JSON.stringify(notes);
   }
+  /* practice: for each question, the device that touched it last wins. Plan: the newest one wins */
+  const cp = parse(cloud['tml-prac']), lp = parse(local['tml-prac']), prac = Object.assign({}, cp);
+  Object.keys(lp).forEach(k => { if (!prac[k] || (lp[k].t || 0) >= (prac[k].t || 0)) prac[k] = lp[k]; });
+  if (Object.keys(prac).length) merged['tml-prac'] = JSON.stringify(prac);
+  const pl = [parse(cloud['tml-plan']), parse(local['tml-plan'])].sort((a, b) => (b.u || 0) - (a.u || 0))[0];
+  if (pl.u) merged['tml-plan'] = JSON.stringify(pl);
   for (const k of VALS) { const v = local[k] || cloud[k]; if (v) merged[k] = v; }
   Object.entries(merged).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
   startStats(cloud);
@@ -404,14 +411,41 @@ function paintCourseSubs(u, subs) {
   $$('[data-prof-fb]').forEach(el => { el.textContent = all.filter(x => x.status !== 'submitted').length; });
 }
 
+/* ---------- questions, reviews, completion pages, email choices (used by plus.js) ---------- */
+const own = async (c, u = user) => (await getDocs(query(collection(db, c), where('uid', '==', u.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
+/* verified again right before writing, so someone who has just clicked the link in their inbox isn't refused */
+const fresh = async () => { await user.reload(); user = auth.currentUser; await user.getIdToken(true); if (!user.emailVerified) { const e = new Error(); e.code = 'tml/verify'; throw e; } return user; };
+ERR['tml/verify'] = 'Please confirm your email first. The link is in your inbox (check spam too).';
+const api = {
+  msg,
+  mine: c => own(c),
+  async ask(l, t, q) {
+    const u = await fresh();
+    await addDoc(collection(db, 'questions'), { uid: u.uid, name: (u.displayName || '').slice(0, 100), email: (u.email || '').slice(0, 200), l, t: t.slice(0, 200), q: q.slice(0, 1500), status: 'open', askedAt: serverTimestamp() });
+    track('question_asked', { lesson: l });
+  },
+  async review(c, d) {
+    const u = await fresh();
+    await setDoc(doc(db, 'reviews', u.uid + '_' + c), { uid: u.uid, c, stars: d.stars, good: d.good.slice(0, 800), bad: d.bad.slice(0, 1500), name: (u.displayName || '').slice(0, 100), ok: !!d.ok, at: serverTimestamp() }, { merge: true });
+    track('review_sent', { course: c, stars: d.stars });
+  },
+  async page(id, d) { const u = await fresh(); await setDoc(doc(db, 'certs', id), { ...d, uid: u.uid, at: serverTimestamp() }); track('completion_page', { course: d.c }); },
+  dropPage: id => deleteDoc(doc(db, 'certs', id)),
+  dropQuestion: id => deleteDoc(doc(db, 'questions', id)),
+  async mail(d) { const r = doc(db, 'users', user.uid); if (d) await setDoc(r, { mail: d }, { merge: true }); else { const s = await getDoc(r); return (s.exists() && s.data().mail) || {}; } }
+};
+
 /* ---------- delete account ---------- */
 async function deleteAccount() {
   if (!user) return;
-  if (!confirm('Delete your account, your saved progress and your project answers? This can\'t be undone.')) return;
+  if (!confirm('Delete your account with everything in it: progress, notes, project answers, questions, reviews and completion pages? This can\'t be undone.')) return;
   try {
     const subs = Object.keys(lastSubs).length ? lastSubs : await loadSubs(user);
     await Promise.all(Object.keys(subs).map(k => deleteDoc(doc(db, 'submissions', subId(user.uid, k))).catch(() => {})));
     await deleteDoc(doc(db, 'learnerNotes', user.uid)).catch(() => {});
+    /* questions, reviews and completion pages (older database rules don't know these, so a refusal is fine) */
+    await Promise.all(['questions', 'reviews', 'certs'].map(c => own(c).then(l => Promise.all(l.map(x => deleteDoc(doc(db, c, x.id))))).catch(() => {})));
+    await deleteDoc(doc(db, 'reviewed', user.uid)).catch(() => {});
     await deleteDoc(doc(db, 'users', user.uid)).catch(() => {});
     await deleteUser(user);
     clearLocal();
@@ -438,13 +472,21 @@ async function reviewPage(u) {
       me: { uid: u.uid, name: u.displayName || '' }, msg, project: cfg.projectId,
       users: () => all('users'), subs: () => all('submissions'), notes: () => all('learnerNotes'),
       saveSub: (id, d) => updateDoc(doc(db, 'submissions', id), { ...d, feedbackAt: serverTimestamp() }),
-      saveNote: (id, d) => setDoc(doc(db, 'learnerNotes', id), { ...d, updatedAt: serverTimestamp() }, { merge: true })
+      saveNote: (id, d) => setDoc(doc(db, 'learnerNotes', id), { ...d, updatedAt: serverTimestamp() }, { merge: true }),
+      extra: async () => { const [questions, reviews, certs, reviewed] = await Promise.all(['questions', 'reviews', 'certs', 'reviewed'].map(all)); return { questions, reviews, certs, reviewed }; },
+      answer: (id, d) => updateDoc(doc(db, 'questions', id), { ...d, answeredAt: serverTimestamp() }),
+      dropQuestion: id => deleteDoc(doc(db, 'questions', id)),
+      showReview: (id, on) => updateDoc(doc(db, 'reviews', id), { shown: on }),
+      dropPage: id => deleteDoc(doc(db, 'certs', id)),
+      saveReviewed: (id, m) => setDoc(doc(db, 'reviewed', id), m, { merge: true }),
+      getPublic: async id => { const s = await getDoc(doc(db, 'public', id)); return s.exists() ? s.data().j : ''; },
+      setPublic: (id, o) => setDoc(doc(db, 'public', id), { j: JSON.stringify(o) })
     });
   } catch (e) { el.innerHTML = '<p>The page didn\'t load. Check your connection and reload.</p>'; }
 }
 
 /* ---------- start ---------- */
-window.tmlAuth = { open: openModal, logOut, user: null, admin: false };
+window.tmlAuth = { open: openModal, logOut, user: null, admin: false, api, toast };
 $$('.fpj-submit').forEach(wireSubmit);
 const info = u => u && { name: u.displayName || (u.email || '').split('@')[0], email: u.email || '', verified: !!u.emailVerified || isGoogle(u), since: u.metadata && u.metadata.creationTime };
 function announce(u) {

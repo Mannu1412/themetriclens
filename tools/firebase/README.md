@@ -60,3 +60,19 @@ themetriclens.com must be in Firebase console > Authentication > Settings > Auth
 - Submissions have a third status, `again` (another try). Sending a new version sets it back to `submitted`.
 - GA4 events: sign_up, login, lesson_done, project_sent.
 - Local test: emulators need firebase-tools@14 with Java 21.
+
+## Learner tools (added 2026-12-23)
+Source: `plus/`. gen.py writes `plus.css` and `plus.js` into index.html as their own blocks, `extra_views()` adds /practise/ and /done/, and `plus/netlify/` goes to `netlify/functions` and `netlify/lib`.
+- **Under every lesson** (`tmlTools`): Save lesson, Ask Mayank, Study it with AI. The technical skills player calls `tmlTools` itself (tsk.js).
+- **Local keys** (synced in `users/{uid}.progress`): `tml-saved`, `tml-week`, `tml-prac` (newest `t` wins), `tml-plan` (newest `u` wins).
+- **Firestore:** `questions/{auto}`, `reviews/{uid_course}`, `certs/{12 characters}` (completion pages, readable by anyone with the link), `reviewed/{uid}` (which projects have feedback, written by the admin page), `public/{qa-fpj, qa-aip, qa-tsk, reviews, mail}` (`j` is a JSON string the site reads without signing in). `mail/*` is a log of sent emails that only the server uses. **The new rules must be published before this goes live.**
+- The admin page rebuilds `public/*` and `reviewed/*` every time it loads, so deleted or changed questions and reviews come off the site then.
+- **Search and practice:** tools/build_pages.py writes `search.json` and `practice.json`. `PRACTICE_SKIP` lists technical skills questions that make no sense away from their film or chart. Check it when those lessons change.
+- **Home screen:** `manifest.webmanifest`, `sw.js`, `icon-*.png`. The service worker takes pages from the network first. To test it on localhost, set `localStorage['tml-sw'] = '1'`.
+
+## Emails that send themselves
+`netlify/functions/mail.mjs` runs hourly from 9:30 am to 7:30 pm in India and does nothing until these Netlify environment variables exist: `RESEND_API_KEY`, `FIREBASE_KEY`, `MAIL_FROM`. Optional: `MAIL_REPLY_TO`, and `MAIL_ONLY_TO` (test mode: only this address gets emails).
+- Feedback and answers: once each. Nudges: after 3 days away, once more a week later, then never. Same numbers as tml-admin.js, and it respects the "Do not email" label and the learner's own choices.
+- Addresses come from Firebase Auth and must be confirmed. What a learner's document says is never used.
+- `netlify/functions/emails.mjs` is the page behind the stop link.
+- While it runs, the admin page hides "due a nudge" (it reads `public/mail`).

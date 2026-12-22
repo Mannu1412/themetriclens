@@ -79,42 +79,50 @@ async function copy(t, ok) {
 const bars = (rows, max, unit = '') => `<ul class="ad-bars">${rows.map(r => `<li><span class="t">${r.t}</span><span class="b"><i style="width:${max ? Math.max(r.n / max * 100, r.n ? 1.5 : 0) : 0}%"></i></span><span class="n">${r.v != null ? r.v : r.n + unit}</span></li>`).join('')}</ul>`;
 
 export async function start(el, ctx) {
-  let U = [], S = [], N = {}, notesOn = true, loadedAt = 0;
-  const ui = { tab: { '#answers': 'answers', '#learners': 'learners' }[location.hash] || 'overview', range: 30, metric: 'signups', course: '', lf: { q: '', st: 'all', c: 'all', so: 'last', ids: null, why: '' }, more: 40, af: { f: 'wait', k: 'all', q: '' } };
+  let U = [], S = [], N = {}, Q = [], R = [], P = [], notesOn = true, moreOn = true, mail = null, done = null, loadedAt = 0;
+  const TABS = [['overview', 'Overview'], ['learners', 'Learners'], ['answers', 'Project answers'], ['questions', 'Questions'], ['reviews', 'Reviews']], HASH = Object.fromEntries(TABS.slice(1).map(t => ['#' + t[0], t[0]]));
+  const ui = { tab: HASH[location.hash] || 'overview', range: 30, metric: 'signups', course: '', lf: { q: '', st: 'all', c: 'all', so: 'last', ids: null, why: '' }, more: 40, af: { f: 'wait', k: 'all', q: '' }, qf: 'wait' };
 
   async function load() {
-    const [u, s, n] = await Promise.all([ctx.users(), ctx.subs(), ctx.notes().catch(() => null)]);
+    const [u, s, n, x, mr] = await Promise.all([ctx.users(), ctx.subs(), ctx.notes().catch(() => null), ctx.extra().catch(() => null), ctx.getPublic('mail').catch(() => null)]);
+    moreOn = !!x; Q = x ? x.questions : []; R = x ? x.reviews : []; P = x ? x.certs : []; mail = mr ? parse(mr) : null;
     U = u.filter(x => x.id !== ctx.me.uid).map(learner); /* the admin's own account isn't a learner */ S = s; notesOn = !!n;
     const began = c => U.filter(l => l.cs.find(k => k.cid === c).started).length;
     if (!ui.course) ui.course = CIDS.slice().sort((a, b) => began(b) - began(a))[0]; N = {}; (n || []).forEach(x => { N[x.id] = x; });
     if (!n) { const o = parse(localStorage.getItem('tml-adm-mailed')); Object.keys(o).forEach(id => { N[id] = { id, ...o[id] }; }); } loadedAt = Date.now();
+    done = x ? x.reviewed : null;
   }
   el.innerHTML = '<p>Loading…</p>';
   try { await load(); } catch (x) { el.innerHTML = `<p>${esc(ctx.msg(x))}</p>`; return; }
 
-  el.innerHTML = `<div class="ad-top"><div class="ad-tabs" role="tablist" aria-label="Sections">${[['overview', 'Overview'], ['learners', 'Learners'], ['answers', 'Project answers']].map(t => `<button type="button" role="tab" id="adt-${t[0]}" aria-controls="ad-${t[0]}" data-t="${t[0]}">${t[1]}${t[0] === 'answers' ? ' <b data-pend hidden></b>' : ''}</button>`).join('')}</div>
+  el.innerHTML = `<div class="ad-top"><div class="ad-tabs" role="tablist" aria-label="Sections">${TABS.map(t => `<button type="button" role="tab" id="adt-${t[0]}" aria-controls="ad-${t[0]}" data-t="${t[0]}">${t[1]}${['answers', 'questions', 'reviews'].includes(t[0]) ? ` <b data-pend="${t[0]}" hidden></b>` : ''}</button>`).join('')}</div>
     <button type="button" class="ad-link" data-refresh></button></div>
-    ${['overview', 'learners', 'answers'].map(t => `<section role="tabpanel" id="ad-${t}" aria-labelledby="adt-${t}" hidden></section>`).join('')}<dialog class="ad-dlg" aria-label="Learner"></dialog>`;
+    ${TABS.map(t => t[0]).map(t => `<section role="tabpanel" id="ad-${t}" aria-labelledby="adt-${t}" hidden></section>`).join('')}<dialog class="ad-dlg" aria-label="Learner"></dialog>`;
   const box = t => $('#ad-' + t, el), dlg = $('dialog', el);
   const tab = (t, push = true) => {
     ui.tab = t;
     $$('.ad-tabs button', el).forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-    ['overview', 'learners', 'answers'].forEach(x => { box(x).hidden = x !== t; });
+    TABS.forEach(x => { box(x[0]).hidden = x[0] !== t; });
+    const at = $('#adt-' + t, el); if (at) at.parentNode.scrollLeft = at.offsetLeft - 40;
     if (push) history.replaceState(null, '', location.pathname + (t === 'overview' ? '' : '#' + t));
-    ({ overview, learners, answers })[t]();
+    ({ overview, learners, answers, questions, reviews })[t]();
   };
   $('.ad-tabs', el).addEventListener('click', e => { const b = e.target.closest('button'); if (b) tab(b.dataset.t); });
   $('.ad-tabs', el).addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const b = $$('.ad-tabs button', el), i = (b.indexOf(document.activeElement) + d + b.length) % b.length; tab(b[i].dataset.t); b[i].focus(); });
   const stamp = () => {
     $('[data-refresh]', el).textContent = `Updated ${new Date(loadedAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}. Refresh`;
-    const w = waiting().length, b = $('[data-pend]', el); b.hidden = !w; b.textContent = w;
+    Object.entries({ answers: waiting().length, questions: openQ().length, reviews: newR().length }).forEach(([k, w]) => { const b = $(`[data-pend="${k}"]`, el); b.hidden = !w; b.textContent = w; });
   };
   $('[data-refresh]', el).addEventListener('click', async e => {
     e.target.disabled = true;
-    try { await load(); stamp(); tab(ui.tab); toast('Numbers are up to date.'); } catch (x) { toast(ctx.msg(x)); }
+    try { await load(); stamp(); tab(ui.tab); tidy().catch(() => {}); toast('Numbers are up to date.'); } catch (x) { toast(ctx.msg(x)); }
     e.target.disabled = false;
   });
   const waiting = () => S.filter(r => r.status !== 'reviewed' && r.status !== 'again').sort((a, b) => ms(a.submittedAt) - ms(b.submittedAt));
+  const openQ = () => Q.filter(q => q.status !== 'answered').sort((a, b) => ms(a.askedAt) - ms(b.askedAt));
+  const newR = () => R.filter(r => r.shown === undefined || (r.shown && r.ok && ms(r.at) > r.shown));
+  /* the site's emails run on their own once they're set up (netlify/functions/mail.mjs notes each run in public/mail) */
+  const autoMail = () => !!(mail && Date.now() - ms(mail.at) < 3 * DAY);
   /* a jump to the learners list with one filter set */
   const showLearners = f => { ui.lf = { q: '', st: 'all', c: 'all', so: 'last', ids: null, why: '', ...f }; ui.more = 40; tab('learners'); window.scrollTo(0, 0); };
   const trackedFrom = () => { const d = U.flatMap(l => Object.keys(l.days)).sort()[0]; return d ? ms(d + 'T00:00') : 0; };
@@ -139,8 +147,10 @@ export async function start(el, ctx) {
     const w = waiting(), late = w.filter(r => Date.now() - ms(r.submittedAt) > 3 * DAY).length, q = U.filter(l => l.status === 'quiet'), nd = nudgeList(), nw = U.filter(l => l.status === 'new' && l.joined && l.joined < back(QUIET)), d = due();
     const it = [];
     if (w.length) it.push(['answers', `<b>${many(w.length, 'project answer')}</b> waiting for feedback${late ? `, ${late} for more than 3 days` : ''}`, 'Reply', late]);
+    if (openQ().length) it.push(['questions', `<b>${many(openQ().length, 'question')}</b> waiting for your answer`, 'Answer']);
+    if (newR().length) it.push(['reviews', `<b>${many(newR().length, 'new review')}</b> to read`, 'Read']);
     if (d.length) it.push(['due', `<b>${many(d.length, 'follow-up')}</b> due`, 'See who']);
-    if (nd.length) it.push(['nudge', `<b>${many(nd.length, 'learner')}</b> due a nudge by email`, 'Nudge']);
+    if (nd.length && !autoMail()) it.push(['nudge', `<b>${many(nd.length, 'learner')}</b> due a nudge by email`, 'Nudge']);
     if (q.length) it.push(['quiet', `<b>${many(q.length, 'learner')}</b> started a course and went quiet for 3 days or more`, 'See who']);
     if (nw.length) it.push(['new', `<b>${many(nw.length, 'person', 'people')}</b> signed up more than 3 days ago and never opened a lesson`, 'See who']);
     return `<h2>What needs you</h2>${it.length ? `<ul class="ad-todo">${it.map(x => `<li class="${x[3] ? 'late' : ''}"><span>${x[1]}</span><button type="button" class="btn ghost sm" data-todo="${x[0]}">${x[2]}</button></li>`).join('')}</ul>` : '<p class="ad-mute">Nothing right now. No answers waiting and no one has gone quiet.</p>'}`;
@@ -211,6 +221,7 @@ export async function start(el, ctx) {
     else if (t.dataset.stop) showLearners({ ids: ui.stops[t.dataset.stop], why: `Stopped before ${lessonName(ui.course, t.dataset.stop)}` });
     else if (t.dataset.todo === 'answers') { ui.af = { f: 'wait', k: 'all', q: '' }; tab('answers'); window.scrollTo(0, 0); }
     else if (t.dataset.todo === 'nudge') startNudges();
+    else if (t.dataset.todo === 'questions' || t.dataset.todo === 'reviews') { ui.qf = 'wait'; tab(t.dataset.todo); window.scrollTo(0, 0); }
     else if (t.dataset.todo === 'due') showLearners({ ids: due().map(l => l.id), why: 'Follow-ups that are due' });
     else if (t.dataset.todo === 'new') showLearners({ ids: U.filter(l => l.status === 'new' && l.joined && l.joined < back(QUIET)).map(l => l.id), why: 'Signed up more than 3 days ago, never opened a lesson' });
     else if (t.dataset.todo) showLearners({ st: t.dataset.todo });
@@ -299,6 +310,8 @@ export async function start(el, ctx) {
         const mods = [...new Set(c.need.map(i => i.split('.')[0]))];
         return `<details class="ad-co"><summary><b>${esc(c.title)}</b><span>${c.finished ? `✓ Finished${c.end ? ' ' + esc(fmt(c.end)) : ''}` : `${c.n} of ${c.total}`}</span></summary>${c.next ? `<p>Next: <a href="${lessonUrl(c.cid, c.next)}" target="_blank" rel="noopener">${esc(lessonName(c.cid, c.next))}</a></p>` : ''}${mods.map(m => `<div class="ad-mod"><b>Module ${m}</b><ul>${c.need.filter(i => i.startsWith(m + '.')).map(i => `<li class="${c.done[i] ? 'ok' : ''}">${c.done[i] ? '✓' : '○'} ${esc(lessonName(c.cid, i))}${l.at[c.cid + '_' + i] ? ` <small>${esc(short(ms(l.at[c.cid + '_' + i])))}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</details>`;
       }).join('') || '<p class="ad-mute">Hasn\'t started a course yet.</p>'}
+      ${P.filter(x => x.uid === id).map(x => `<h3>Completion page</h3><p class="ad-rowp"><a href="/done/?p=${esc(x.id)}" target="_blank" rel="noopener">${esc(CAT[x.c] ? CAT[x.c].title : x.c)}</a> <button type="button" class="ad-link" data-drop="${esc(x.id)}">Take it down</button></p>`).join('')}
+      ${Q.some(q => q.uid === id) ? `<h3>Questions</h3><ul class="ad-rows">${Q.filter(q => q.uid === id).map(q => `<li><span>${esc(q.q)}</span><button type="button" class="ad-link" data-q>${q.status === 'answered' ? 'Answered' : 'Waiting for you'}</button></li>`).join('')}</ul>` : ''}
       ${subs.length ? `<h3>Project answers</h3><ul class="ad-rows">${subs.map(s => `<li><span>${esc(s.lesson)} ${esc(s.title || '')}</span><button type="button" class="ad-link" data-sub="${esc(s.id)}">${s.status === 'reviewed' ? 'Feedback sent' : s.status === 'again' ? 'Asked for another try' : 'Waiting for you'}</button></li>`).join('')}</ul>` : ''}
       <h3 data-at="note">Private notes</h3>${notesOn ? `<form class="ad-form" data-notes><label>Label<select name="label"><option value="">None</option>${LABELS.map(x => `<option ${n.label === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>Follow up on<input type="date" name="follow" value="${esc(n.follow || '')}"></label><label class="w">Note<textarea name="note" rows="3" maxlength="4000" placeholder="Only you can see this">${esc(n.note || '')}</textarea></label><div class="rv-act w"><button class="btn sm">Save</button><span class="rv-st">${n.mailed ? 'You last emailed them ' + esc(ago(ms(n.mailed))) : ''}</span></div></form>`
         : `<p class="ad-warn">Notes, labels and follow-up dates need one change in Firebase first: publish the new rules. <a href="https://console.firebase.google.com/project/${esc(ctx.project)}/firestore/rules" target="_blank" rel="noopener">Open the rules page</a></p>`}
@@ -337,6 +350,9 @@ export async function start(el, ctx) {
     if (e.target === dlg || e.target.closest('[data-x]')) { closeDlg(); return; }
     if (e.target.closest('[data-next]')) { nextNudge(); return; }
     const j = e.target.closest('[data-jump]'); if (j) { jump(j.dataset.jump); return; }
+    if (e.target.closest('[data-q]')) { closeDlg(); ui.qf = 'all'; tab('questions'); window.scrollTo(0, 0); return; }
+    const dp = e.target.closest('[data-drop]');
+    if (dp) { if (confirm('Take this completion page down? The link stops working. The learner can make a new one.')) ctx.dropPage(dp.dataset.drop).then(() => { P = P.filter(x => x.id !== dp.dataset.drop); dp.closest('p').textContent = 'Taken down.'; }).catch(x => toast(ctx.msg(x))); return; }
     const s = e.target.closest('[data-sub]'); if (s) { closeDlg(); ui.af = { f: 'all', k: 'all', q: '', only: s.dataset.sub }; tab('answers'); window.scrollTo(0, 0); }
   });
   dlg.addEventListener('close', () => { run = null; if (ui.tab === 'overview') overview(); });
@@ -395,13 +411,88 @@ export async function start(el, ctx) {
         const d = { feedback: text.slice(0, 15000), status: t.dataset.go };
         await ctx.saveSub(r.id, d); Object.assign(r, d, { feedbackAt: new Date().toISOString() });
         try { localStorage.removeItem(DR + r.id); } catch (x) {}
+        if (moreOn) ctx.saveReviewed(r.uid, { [r.k]: true }).catch(() => {});
         stamp(); const n = document.createElement('div'); n.innerHTML = subCard(r); c.replaceWith(n.firstElementChild);
         $$('[data-f]', el).forEach(x => { const k = x.dataset.f; $('b', x).textContent = k === 'all' ? S.length : S.filter(y => k === 'wait' ? isWait(y) : y.status === k).length; });
-        toast('Sent. They\'ll see it under the project. You can email them about it too.');
+        toast(autoMail() ? 'Sent. They\'ll see it under the project, and an email about it goes out on its own.' : 'Sent. They\'ll see it under the project. You can email them about it too.');
       } catch (x) { st.textContent = ctx.msg(x); bs.forEach(y => { y.disabled = false; }); }
     }
   });
 
-  stamp(); tab(ui.tab, false);
-  addEventListener('hashchange', () => { const t = { '#answers': 'answers', '#learners': 'learners' }[location.hash]; if (t && t !== ui.tab) tab(t); });
+  /* ================= questions ================= */
+  const off = () => `<p class="ad-warn">This needs one change in Firebase first: publish the new rules. <a href="https://console.firebase.google.com/project/${esc(ctx.project)}/firestore/rules" target="_blank" rel="noopener">Open the rules page</a></p>`;
+  const cidOf = q => String(q.l).split('_');
+  /* what the site shows to everyone. Rebuilt from the questions and reviews, so nothing that was deleted or changed stays up */
+  const pubQa = c => { const o = {}; Q.filter(q => q.pub && q.status === 'answered' && cidOf(q)[0] === c).sort((a, b) => ms(a.answeredAt) - ms(b.answeredAt)).forEach(q => { const n = cidOf(q)[1]; (o[n] = o[n] || []).push({ q: q.pq || q.q, a: q.answer }); }); return o; };
+  const pubRev = () => R.filter(r => r.ok && r.shown && ms(r.at) <= r.shown && r.good).sort((a, b) => b.shown - a.shown).map(r => ({ c: r.c, s: r.stars, g: r.good, n: String(r.name || '').trim().split(/\s+/)[0] || 'A learner' }));
+  async function publish(id, v) { const old = await ctx.getPublic(id).catch(() => null), t = JSON.stringify(v); if (old ? old !== t : t !== '{}' && t !== '[]') await ctx.setPublic(id, v); }
+  /* on every load: fix what the site shows, and note which projects have feedback (for the completion pages) */
+  async function tidy() {
+    if (!done) return; /* the new rules aren't published yet */
+    for (const c of CIDS) await publish('qa-' + c, pubQa(c));
+    await publish('reviews', pubRev());
+    const have = {}; done.forEach(d => { have[d.id] = d; });
+    for (const s of S) if ((s.status === 'reviewed' || s.status === 'again') && !(have[s.uid] || {})[s.k]) await ctx.saveReviewed(s.uid, { [s.k]: true });
+  }
+  const QD = 'tml-adm-q-';
+  function qCard(q) {
+    const [c, n] = cidOf(q), w = q.status !== 'answered', d = localStorage.getItem(QD + q.id), age = Math.floor((Date.now() - ms(q.askedAt)) / DAY);
+    return `<article class="rv-card ${w ? (age > 3 ? 'late' : '') : 'done'}" data-id="${esc(q.id)}"><header><button type="button" class="ad-link nm" data-who>${esc(q.name || q.email || '(no name)')}</button><em><a href="${lessonUrl(c, n)}" target="_blank" rel="noopener">${esc(n)} ${esc(q.t || '')}</a></em><span class="rv-age">${w ? (age >= 1 ? `Waiting ${many(age, 'day')}` : 'Came in today') : q.pub ? 'Shown under the lesson' : 'Answered'}</span><time>Asked ${esc(fmt(ms(q.askedAt)))}</time></header>
+      <div class="rv-ans">${esc(q.q).replace(/\n/g, '<br>')}</div>
+      <label>Your answer<textarea rows="5" data-a maxlength="8000">${esc(d != null ? d : q.answer || '')}</textarea></label>
+      <label class="ad-chk"><input type="checkbox" data-pub ${q.pub ? 'checked' : ''}><span>Show this question and answer under the lesson, without their name</span></label>
+      <label data-pqw ${q.pub ? '' : 'hidden'}>The question, as everyone will see it<textarea rows="2" data-pq maxlength="500">${esc(q.pq || q.q)}</textarea></label>
+      <div class="rv-act"><button class="btn sm" type="button" data-send>${w ? 'Send answer' : 'Update answer'}</button><button type="button" class="ad-link" data-del>Delete the question</button><span class="rv-st" aria-live="polite">${d != null ? 'Draft kept on this device' : ''}</span></div></article>`;
+  }
+  function questions() {
+    const b = box('questions'); if (!moreOn) { b.innerHTML = off(); return; }
+    b.innerHTML = `<div class="ad-seg wrap" role="group" aria-label="Show">${[['wait', 'Waiting', openQ().length], ['done', 'Answered', Q.length - openQ().length], ['all', 'All', Q.length]].map(s => `<button type="button" data-qf="${s[0]}" aria-pressed="${ui.qf === s[0]}">${s[1]} <b>${s[2]}</b></button>`).join('')}</div>
+      <p class="ad-mute">Learners ask from the bottom of a lesson. Your answer shows there and on their profile page.</p><div class="rv-list"></div>`;
+    const l = ui.qf === 'wait' ? openQ() : Q.filter(q => ui.qf === 'all' || q.status === 'answered').sort((x, y) => ms(y.askedAt) - ms(x.askedAt));
+    $('.rv-list', b).innerHTML = l.map(qCard).join('') || `<p class="ad-mute">${ui.qf === 'wait' ? 'No questions are waiting.' : 'Nothing here yet.'}</p>`;
+  }
+  box('questions').addEventListener('input', e => { const c = e.target.closest('.rv-card'); if (!c || !('a' in e.target.dataset)) return; try { localStorage.setItem(QD + c.dataset.id, e.target.value); } catch (x) {} $('.rv-st', c).textContent = 'Draft kept on this device'; });
+  box('questions').addEventListener('change', e => { if ('pub' in e.target.dataset) $('[data-pqw]', e.target.closest('.rv-card')).hidden = !e.target.checked; });
+  box('questions').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.qf) { ui.qf = t.dataset.qf; questions(); $(`[data-qf="${ui.qf}"]`, el).focus(); return; }
+    const c = t.closest('.rv-card'), q = c && Q.find(x => x.id === c.dataset.id); if (!q) return;
+    const st = $('.rv-st', c);
+    if ('who' in t.dataset) person(q.uid);
+    else if ('del' in t.dataset) { if (!confirm('Delete this question? The learner won\'t see it any more either.')) return; try { await ctx.dropQuestion(q.id); Q = Q.filter(x => x !== q); await publish('qa-' + cidOf(q)[0], pubQa(cidOf(q)[0])); questions(); stamp(); } catch (x) { st.textContent = ctx.msg(x); } }
+    else if ('send' in t.dataset) {
+      const a = $('[data-a]', c).value.trim(), pub = $('[data-pub]', c).checked, pq = $('[data-pq]', c).value.trim(); if (!a) { st.textContent = 'Write your answer first.'; $('[data-a]', c).focus(); return; }
+      t.disabled = true;
+      try {
+        const d = { answer: a, pub, pq: pub ? pq || q.q : '', status: 'answered' }; await ctx.answer(q.id, d); Object.assign(q, d, { answeredAt: new Date().toISOString() });
+        try { localStorage.removeItem(QD + q.id); } catch (x) {}
+        await publish('qa-' + cidOf(q)[0], pubQa(cidOf(q)[0])); stamp();
+        const n = document.createElement('div'); n.innerHTML = qCard(q); c.replaceWith(n.firstElementChild);
+        toast(`Sent.${pub ? ' It also shows under the lesson now.' : ''}`);
+      } catch (x) { st.textContent = ctx.msg(x); t.disabled = false; }
+    }
+  });
+
+  /* ================= reviews ================= */
+  function reviews() {
+    const b = box('reviews'); if (!moreOn) { b.innerHTML = off(); return; }
+    const isNew = new Set(newR()), l = R.slice().sort((x, y) => isNew.has(y) - isNew.has(x) || ms(y.at) - ms(x.at));
+    b.innerHTML = `<p class="ad-mute">Learners leave these when they finish a course. A review shows on the course page only if they said yes and you choose it.</p><div class="rv-list">${l.map(r => {
+      const on = r.ok && r.shown && ms(r.at) <= r.shown;
+      return `<article class="rv-card ${isNew.has(r) ? '' : 'done'}" data-id="${esc(r.id)}"><header><button type="button" class="ad-link nm" data-who>${esc(r.name || '(no name)')}</button><em>${esc(CAT[r.c] ? CAT[r.c].title : r.c)}</em><span class="rv-age">${on ? 'On the course page' : isNew.has(r) ? (r.shown ? 'Changed since you showed it' : 'New') : ''}</span><time>${esc(fmt(ms(r.at)))}</time></header>
+      <p class="ad-stars" role="img" aria-label="${num(r.stars)} out of 5">${'★'.repeat(num(r.stars))}<i>${'★'.repeat(5 - num(r.stars))}</i></p>
+      ${r.good ? `<p><b>What helped:</b> ${esc(r.good)}</p>` : ''}${r.bad ? `<p><b>Confusing or missing:</b> ${esc(r.bad)} <small>(only you see this)</small></p>` : ''}
+      <div class="rv-act">${!r.ok ? '<span class="ad-mute">They didn\'t say you can show it.</span>' : !r.good ? '<span class="ad-mute">There are no words to show.</span>' : `<button type="button" class="btn ${on ? 'ghost ' : ''}sm" data-show="${on ? 0 : 1}">${on ? 'Take it off the course page' : 'Show it on the course page'}</button>`}${isNew.has(r) ? '<button type="button" class="ad-link" data-show="0">Mark as read</button>' : ''}<span class="rv-st" aria-live="polite"></span></div></article>`;
+    }).join('') || '<p class="ad-mute">No reviews yet.</p>'}</div>`;
+  }
+  box('reviews').addEventListener('click', async e => {
+    const t = e.target.closest('button'), c = t && t.closest('.rv-card'), r = c && R.find(x => x.id === c.dataset.id); if (!r) return;
+    if ('who' in t.dataset) { person(r.uid); return; }
+    if (!('show' in t.dataset)) return; t.disabled = true;
+    try { const v = t.dataset.show === '1' ? Date.now() : 0; await ctx.showReview(r.id, v); r.shown = v; await publish('reviews', pubRev()); stamp(); reviews(); if (v) toast('It shows on the course page now.'); }
+    catch (x) { $('.rv-st', c).textContent = ctx.msg(x); t.disabled = false; }
+  });
+
+  stamp(); tab(ui.tab, false); tidy().catch(() => {});
+  addEventListener('hashchange', () => { const t = HASH[location.hash]; if (t && t !== ui.tab) tab(t); });
 }

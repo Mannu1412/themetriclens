@@ -1,0 +1,20 @@
+{
+  "name": "The Metric Lens",
+  "short_name": "Metric Lens",
+  "description": "Free product management courses, guides and teardowns by Mayank Tripathi",
+  "id": "/profile/",
+  "start_url": "/profile/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#dbf2fc",
+  "theme_color": "#dbf2fc",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Practise", "url": "/practise/" },
+    { "name": "Courses", "url": "/courses/" }
+  ]
+}

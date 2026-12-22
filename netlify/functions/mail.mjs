@@ -46,7 +46,7 @@ export async function run(now = Date.now()) {
   ];
   if (work.length) {
     const uids = work.map(w => w.x.uid), [to, who] = await Promise.all([db.emails(uids), people(uids)]);
-    for (const w of work) { if (!room()) break; const u = who[w.x.uid]; if (u && !(u.mail && u.mail.work === false)) await send(w.id, w.x.uid, to[w.x.uid], 'work', w.make(w.x, stopUrl(key, w.x.uid, 'work'))); }
+    for (const w of work) { if (!room()) break; const u = who[w.x.uid]; if (u && !(u.mail && u.mail.work === false) && to[w.x.uid] && (await db.get('learnerNotes/' + w.x.uid) || {}).label !== 'Do not email') await send(w.id, w.x.uid, to[w.x.uid], 'work', w.make(w.x, stopUrl(key, w.x.uid, 'work'))); }
   }
 
   /* 2. nudges, in the evening only */

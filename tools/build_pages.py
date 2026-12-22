@@ -142,6 +142,15 @@ def url_of(route):
     return '/' if route == 'home' else '/' + route + '/'
 
 
+def lessons_in(chunk):
+    """Put a technical skills module's lessons into its page. They live in courses/tech-skills/mNN.json,
+    written by that course's generator, so index.html stays small enough to edit."""
+    def one(m):
+        body = open(os.path.join(ROOT, 'courses', 'tech-skills', 'm%02d.json' % int(m.group(1))), encoding='utf-8').read()
+        return '<script type="application/json" class="tsk-data">' + body.replace('</', '<\\/') + '</script>'
+    return re.sub(r'<!--TSK-DATA:(\d+)-->', one, chunk)
+
+
 def main(out):
     src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     # <!-- NEEDS:view --> ... <!-- /NEEDS --> blocks link to a view that may not exist yet
@@ -201,7 +210,7 @@ def main(out):
     for r in order:
         if r == 'notfound':
             continue
-        chunk = views[r]
+        chunk = lessons_in(views[r])
         own_ids = set(re.findall(r'\sid="([^"]+)"', chunk)) | set(re.findall(r'\sid="([^"]+)"', views['notfound'])) | chrome_ids
 
         # meta for this page
@@ -218,7 +227,7 @@ def main(out):
         # link-preview image: course pages get the course card, teardowns keep their
         # own first screen, every other page gets the site card (never a random shot)
         img = re.search(r'<img src="(shots/[^"]+\.(?:jpe?g|png))"', chunk)
-        if r == 'courses' or re.fullmatch(r'(first-pm-job|guide-ai-pm)(-\d+)?', r):
+        if r == 'courses' or re.fullmatch(r'(first-pm-job|guide-ai-pm|tech-skills)(-\d+)?', r):
             img_rel, img_alt = OG_COURSES
         elif img and r not in NOT_ARTICLES and r != 'teardowns' and not r.startswith('guide-'):
             img_rel, img_alt = img.group(1), h1t
@@ -270,10 +279,11 @@ def main(out):
                   'publisher': {'@type': 'Organization', 'name': NAME, 'url': SITE + '/'}}
         else:
             ld = None
-        # lesson ids (aipN-M, fpjN-M) go to their module page, only when that module exists
+        # lesson ids (aipN-M, fpjN-M, tskN-M) go to their module page, only when that module exists
         mods = {'aip': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'guide-ai-pm-\d+', v)),
-                'fpj': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'first-pm-job-\d+', v))}
-        boot = '<script>window.TML_HOME="v-%s";(function(m,n){window.TML_GO=function(h){if(m[h])return m[h];var x=/^(aip|fpj)(\\d+)-\\d+$/.exec(h);if(!x||n[x[1]].indexOf(+x[2])<0)return null;return (x[1]==="aip"?"/guide-ai-pm-":"/first-pm-job-")+x[2]+"/#"+h}})(%s,%s);</script>' % (
+                'fpj': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'first-pm-job-\d+', v)),
+                'tsk': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'tech-skills-\d+', v))}
+        boot = '<script>window.TML_HOME="v-%s";(function(m,n){window.TML_GO=function(h){if(m[h])return m[h];var x=/^(aip|fpj|tsk)(\\d+)-\\d+$/.exec(h);if(!x||n[x[1]].indexOf(+x[2])<0)return null;return {aip:"/guide-ai-pm-",fpj:"/first-pm-job-",tsk:"/tech-skills-"}[x[1]]+x[2]+"/#"+h}})(%s,%s);</script>' % (
             r, json.dumps(go_map, separators=(',', ':')), json.dumps(mods, separators=(',', ':')))
         extra = boot + ('\n<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False) if ld else '')
         page = page.replace('</title>', '</title>\n' + extra, 1)

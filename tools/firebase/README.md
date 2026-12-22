@@ -51,3 +51,11 @@ themetriclens.com must be in Firebase console > Authentication > Settings > Auth
 - Auth starts with `initializeAuth` and no popup helper. `getAuth()` made phones and Safari load Google's sign-in iframe before reporting who is signed in, so course pages sat on "Checking your sign-in". `signInWithPopup` gets `browserPopupRedirectResolver` directly, and signed-out visitors warm it up in the background (`getRedirectResult`), which Safari needs to allow the popup.
 - The page no longer waits for Firebase: the boot script in gen.py shows lessons at once when the `tml-acct` hint says someone is signed in on this device, otherwise the sign-up card, and adds a modulepreload for the bundle. tml-auth.js corrects it when it knows.
 - tools/build_pages.py moves the big shared style/script blocks to content-hashed files in /assets/ (cached for a year by _headers) and copies tml-auth.js to /assets/tml-auth.<hash>.js, rewriting every '/js/tml-auth.js' reference. It also adds hover/touch prefetch for links to other pages.
+
+## Admin page and learning activity (added 2026-12-22)
+- `tml-admin.js`: the whole "Learners and answers" page (Overview, Learners, Project answers). gen.py copies it to `js/tml-admin.js`; tml-auth.js imports it only for admins and passes Firestore calls in, so it has no imports of its own.
+- `users/{uid}.stats`: `days[YYYY-MM-DD]` {v: visits, l: lessons done, m: minutes}, `at[course_lesson]` when it was done, `min` and `miss` per lesson, `dev` device type, `src` first source (from `tml-src`, set by acct.js). Sent as increments; unsent counts wait in `tml-stats` on the device. Minutes count only while a lesson is on screen and the person touched the page in the last 2 minutes. The learner can write their own stats, so treat them as a guide, not proof.
+- `learnerNotes/{uid}`: private label, note, follow-up date and last email date. Needs the rules in `firestore.rules` published; until then the page works without notes.
+- Submissions have a third status, `again` (another try). Sending a new version sets it back to `submitted`.
+- GA4 events: sign_up, login, lesson_done, project_sent.
+- Local test: emulators need firebase-tools@14 with Java 21.

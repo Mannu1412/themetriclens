@@ -34,6 +34,13 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // private notes about a learner (label, note, follow-up date): only admins can read or write them.
+    // The learner can only remove the document, which happens when they delete their account.
+    match /learnerNotes/{uid} {
+      allow read, create, update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
     // reviewers: add a document whose ID is your user ID (shown on /review.html)
     match /admins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;

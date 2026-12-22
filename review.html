@@ -6,75 +6,186 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Learners and answers · The Metric Lens</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#072d59;--bg:#dbf2fc;--line:#c9dbe6;--mute:#4d6780;--pink:#ff2e7e;--red:#e0156a;--paper:#f4fbfe}
+:root{--ink:#072d59;--bg:#dbf2fc;--line:#c9dbe6;--mute:#4d6780;--pink:#ff2e7e;--red:#e0156a;--paper:#f4fbfe;--ok:#2f7a4d}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-main{max-width:1040px;margin:0 auto;padding:32px 16px 80px}
-h1{font:700 30px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 6px}
-.lead{color:var(--mute);margin:0 0 24px}
-.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--red);color:#fff;font:600 15px system-ui,sans-serif;padding:11px 20px;cursor:pointer;text-decoration:none}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 80px}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em;font-weight:600}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px}
+h2{font-size:22px;line-height:1.25;margin:36px 0 12px}
+h3{font-size:17px;line-height:1.3;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:64ch}
+a{color:inherit}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;min-height:44px;padding:10px 20px;text-decoration:none}
 .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{font-size:14px;padding:8px 16px}
 .btn:disabled{opacity:.5}
+.ad-link{border:0;background:none;padding:10px 0;margin:-6px 0;min-height:44px;font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:4px;text-align:left}
 pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;overflow:auto}
-.rv-sum{font-size:17px}
-.rv-tabs{display:flex;gap:8px;margin:0 0 16px}
-.rv-tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:600 14px system-ui,sans-serif;color:var(--ink);cursor:pointer}
-.rv-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.rv-list{display:grid;gap:16px}
-.rv-card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--pink);border-radius:16px;padding:18px 20px}
-.rv-card.done{border-left-color:#3b8b5a}
-.rv-card header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 10px}
-.rv-card header span,.rv-card time{color:var(--mute);font-size:14px}
-.rv-card header em{font-style:normal;font-weight:600;font-size:14px;background:var(--paper);border-radius:999px;padding:2px 10px}
-.rv-ans{background:var(--paper);border-radius:10px;padding:12px 14px;margin:0 0 12px;white-space:normal;overflow-wrap:anywhere}
-.rv-card label{display:grid;gap:6px;font-weight:600;font-size:14px}
-.rv-card textarea{font:15px/1.5 Inter,system-ui,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;width:100%}
-.rv-act{display:flex;align-items:center;gap:12px;margin-top:10px}
-.rv-st{color:var(--mute);font-size:14px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
-.top a{color:var(--ink)}
-.aip-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90vw}
-.aip-toast.show{transform:translate(-50%,0);opacity:1}
-/* admin: section tabs and learners */
-.ad-tabs{display:flex;gap:8px;margin:0 0 22px;border-bottom:1.5px solid var(--line)}
-.ad-tabs button{border:0;background:none;padding:10px 4px;margin:0 12px -1.5px 0;font:600 16px system-ui,sans-serif;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
-.ad-tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
-.ad-tabs b{font-weight:600;background:#fff;border-radius:999px;padding:1px 8px;font-size:13px;margin-left:4px}
+.top{margin-bottom:20px}
+.ad-mute,.ln-note,.ln-count{color:var(--mute);font-size:14px;margin:8px 0}
+.ad-warn{background:#fff4dc;border-radius:12px;padding:12px 14px;font-size:15px;margin:10px 0}
+.aip-toast{position:fixed;left:50%;bottom:20px;z-index:20;transform:translate(-50%,120%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;width:max-content;max-width:90vw;font-size:15px;pointer-events:none}
+.aip-toast.show{transform:none;translate:-50% 0;opacity:1}
+/* sections */
+.ad-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 20px;border-bottom:1.5px solid var(--line);margin:0 0 22px}
+.ad-tabs{display:flex;gap:4px 22px}
+.ad-tabs button{border:0;background:none;padding:12px 2px;margin:0 0 -1.5px;font-size:16px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.ad-tabs button.on{color:var(--ink);border-bottom-color:var(--pink)}
+.ad-tabs b{font-weight:600;background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;margin-left:2px}
+.ad-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:36px 0 12px}
+.ad-h h2{margin:0}
+#ad-overview>h2:first-child{margin-top:0}
+.ad-seg{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px}
+.ad-seg button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ad-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ad-seg.wrap{display:flex;flex-wrap:wrap;gap:8px;background:none;border:0;padding:0;margin:0 0 14px}
+.ad-seg.wrap button{background:#fff;border:1.5px solid var(--line)}
+.ad-seg.wrap button[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+select,input[type=search],input[type=text],input[type=date]{font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-height:44px;max-width:100%}
+textarea{font-size:16px;line-height:1.5;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;width:100%;background:#fff;resize:vertical}
+.ad-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;min-width:0}
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.ad-grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.ad-quick{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.ad-rows small{color:var(--mute);font-weight:400}
+.ad-todo{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ad-todo li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px}
+.ad-todo li+li{border-top:1px solid var(--line)}
+.ad-todo li.late b{color:#b4123e}
+.ad-todo .btn{flex:none}
 .ln-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 14px}
-.ln-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.ln-stat b{display:block;font:700 28px/1.1 "Space Grotesk",system-ui,sans-serif}
-.ln-stat span{color:var(--mute);font-size:14px}
-.ln-cstats{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:14px;margin:0 0 20px}
-.ln-cstats b{color:var(--ink)}
-.ln-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
-.ln-tools input,.ln-tools select{font:15px Inter,system-ui,sans-serif;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px}
-.ln-tools input{flex:1 1 220px}
-.ln-tools .btn{padding:9px 16px;font-size:14px}
-.ln-count{color:var(--mute);font-size:14px;margin:0 0 10px}
-.ln-list{display:grid;gap:10px}
-.ln-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 150px;gap:8px 20px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
-.ln-who b{display:block;overflow-wrap:anywhere}
-.ln-who span{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
-.ln-cs{display:grid;gap:6px}
-.ln-c{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:center;font-size:14px}
-.ln-c .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln-stat{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 18px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.ln-stat[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ln-stat b{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.ln-stat span{font-size:14px;font-weight:600}
+.ln-stat small{color:var(--mute);font-size:13px;line-height:1.35}
+/* bar chart */
+.ch{display:flex;gap:10px;height:230px;padding:10px 0 26px}
+.ch-y{position:relative;flex:none;width:44px;font-size:12px;color:var(--mute)}
+.ch-y span{position:absolute;right:0;transform:translateY(50%);white-space:nowrap}
+.ch-p{position:relative;flex:1;display:flex;align-items:stretch;border-bottom:1.5px solid var(--line);min-width:0}
+.ch-p .g{position:absolute;left:0;right:0;height:1px;background:#e6eff5}
+.ch-p .c{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center}
+.ch-p .c>i{display:block;width:calc(100% - 2px);max-width:26px;background:#3a5ba8;border-radius:4px 4px 0 0}
+.ch-p .c.on>i{background:var(--ink)}
+.ch-p .c.on{background:rgba(7,45,89,.05)}
+.ch-p .c>span{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font-size:12px;color:var(--mute);white-space:nowrap}
+.ch-p .c:first-child>span{left:0;transform:none}
+.ch-t{position:absolute;top:-8px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap;pointer-events:none;z-index:2}
+.ad-tab summary,.ad-co summary{cursor:pointer}
+.ad-tab summary{font-size:14px;font-weight:600;padding:10px 0}
+.ad-tab table{width:100%;border-collapse:collapse;font-size:14px}
+.ad-tab th,.ad-tab td{text-align:left;padding:7px 0;border-top:1px solid var(--line)}
+.ad-tab th:last-child,.ad-tab td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ad-bars,.ad-rows{list-style:none;margin:0;padding:0}
+.ad-bars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:4px 0;font-size:14px}
+.ad-bars .b{height:12px;background:#eaf4f9;border-radius:4px;overflow:hidden}
+.ad-bars i{display:block;height:100%;background:#3a5ba8;border-radius:0 4px 4px 0}
+.ad-bars .t{overflow-wrap:anywhere}
+.ad-bars .n{min-width:3.6em;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ad-bars small{color:var(--mute);font-weight:400}
+.ad-rows li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;font-size:15px}
+.ad-rows li+li{border-top:1px solid #e6eff5}
+.ad-rows .ad-link,.ad-rows b{flex:none;text-align:right}
+/* learners */
+.ln-tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
+.ln-tools input{flex:1 1 240px}
+.ln-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.ln-bar .ln-count{flex:1 1 220px;margin:0}
+.ln-list{display:grid;gap:10px;list-style:none;margin:0 0 14px;padding:0}
+.ln-row{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 160px;gap:10px 22px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 20px;font-size:15px}
+.ln-row:hover{border-color:var(--ink)}
+.ln-who>b,.ln-who>span{display:block;overflow-wrap:anywhere}
+.ln-who>b{font-size:16px}
+.ln-who>span{color:var(--mute);font-size:14px}
+.ln-who .ln-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ln-tags i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:999px;padding:2px 10px}
+.ln-tags .quiet{background:#fff0d1}.ln-tags .done{background:#dcf2e3}.ln-tags .new{background:#eceff3}
+.ln-cs{display:grid;gap:8px}
+.ln-c{display:grid;grid-template-columns:minmax(0,1fr) 90px 82px;gap:10px;align-items:center;font-size:14px}
 .ln-c .bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}
 .ln-c .bar i{display:block;height:100%;background:var(--cc,var(--red));border-radius:99px}
 .ln-c .n{color:var(--mute);white-space:nowrap}
-.ln-c.fin .n{color:#2f7a4d;font-weight:600}
+.ln-c.fin .n{color:var(--ok);font-weight:600}
 .ln-none{color:var(--mute);font-size:14px}
 .ln-when{font-size:14px;color:var(--mute);text-align:right}
 .ln-when span{display:block}
 .ln-when b{color:var(--ink);font-weight:600}
-.ln-note{color:var(--mute);font-size:13px;margin:18px 0 0}
-@media (max-width:760px){
-  .ln-stats{grid-template-columns:1fr 1fr}
-  .ln-row{grid-template-columns:1fr;padding:14px 16px}
-  .ln-when{text-align:left;display:flex;gap:12px;flex-wrap:wrap}
-  .ln-when span{display:inline}
-  .ln-c{grid-template-columns:minmax(0,1fr) 70px auto}
+/* one learner */
+.ad-dlg{border:0;padding:0;margin:0 0 0 auto;width:min(640px,100%);max-width:none;height:100%;max-height:none;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.ad-dlg::backdrop{background:rgba(7,45,89,.45)}
+.ad-in{padding:0 28px 60px}
+.ad-in>header{position:sticky;top:0;z-index:3;background:#fff;display:flex;justify-content:space-between;gap:12px;padding:20px 0 12px;border-bottom:1px solid var(--line)}
+.ad-in>header h2{margin:0;overflow-wrap:anywhere;outline:0}
+.ad-in>header p{margin:0;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.ad-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);font-size:24px;line-height:1}
+.ad-in>h3{margin:28px 0 10px}
+.ad-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:18px 0 0}
+.ad-facts dt{color:var(--mute);font-size:13px}
+.ad-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.ad-days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;max-width:420px}
+.ad-days i{aspect-ratio:1;border-radius:5px;background:#fff;border:1.5px solid var(--line)}
+.ad-days .v{background:#b5dcef;border-color:#b5dcef}
+.ad-days .l{background:var(--ink);border-color:var(--ink)}
+.ad-co{border:1px solid var(--line);border-radius:14px;padding:0 16px;margin:0 0 8px}
+.ad-co summary{display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-size:15px;list-style:none}
+.ad-co summary::-webkit-details-marker{display:none}
+.ad-co summary b::before{content:"+";display:inline-block;width:18px;color:var(--mute)}
+.ad-co[open] summary b::before{content:"−"}
+.ad-co summary span{color:var(--mute);flex:none}
+.ad-co p{margin:0 0 10px;font-size:15px}
+.ad-mod{margin:0 0 12px;font-size:14px}
+.ad-mod ul{list-style:none;margin:4px 0 0;padding:0}
+.ad-mod li{color:var(--mute);padding:2px 0}
+.ad-mod li.ok{color:var(--ink)}
+.ad-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ad-form label{display:grid;gap:5px;font-size:14px;font-weight:600;min-width:0}
+.ad-form label>*{font-weight:400;width:100%;min-width:0}
+.ad-form .w{grid-column:1/-1}
+/* project answers */
+.rv-list{display:grid;gap:14px;margin-top:14px}
+.rv-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 22px 18px;min-width:0}
+.rv-card header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0 0 6px}
+.rv-card header .nm{font-size:16px;margin:0}
+.rv-card header em{font-style:normal;font-weight:600;font-size:14px;background:var(--bg);border-radius:999px;padding:3px 12px}
+.rv-card header time{color:var(--mute);font-size:14px;margin-left:auto}
+.rv-age{font-size:13px;font-weight:600;border-radius:999px;padding:3px 12px;background:#fff0d1}
+.rv-card.late .rv-age{background:#b4123e;color:#fff}
+.rv-card.done .rv-age{background:#dcf2e3}
+.rv-ans{background:var(--paper);border-radius:12px;padding:14px 16px;margin:0 0 6px;overflow-wrap:anywhere}
+.rv-ans.cut{max-height:300px;overflow:hidden;-webkit-mask:linear-gradient(#000 75%,transparent);mask:linear-gradient(#000 75%,transparent)}
+.rv-link{margin:0 0 10px;overflow-wrap:anywhere}
+.rv-links{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;font-size:14px;margin:4px 0 8px}
+.rv-links a{padding:10px 0}
+.rv-card label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.rv-card label textarea{font-weight:400}
+.rv-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}
+.rv-act .ad-link{margin:0}
+.rv-st{color:var(--mute);font-size:14px}
+@media (max-width:860px){.ln-stats{grid-template-columns:1fr 1fr}.ln-row{grid-template-columns:1fr}.ln-when{text-align:left;display:flex;gap:4px 14px;flex-wrap:wrap}}
+@media (max-width:560px){
+  main{padding:20px 14px 70px}h1{font-size:28px}
+  .ad-top{flex-direction:column-reverse;align-items:stretch}.ad-top>.ad-link{align-self:flex-end}
+  .ad-tabs{gap:14px;justify-content:space-between}.ad-tabs button{font-size:15px}
+  .ad-h .ad-seg{display:flex;width:100%}.ad-h .ad-seg button{flex:1;padding:8px 4px}
+  .ad-h select,.ln-tools select{width:100%}
+  .ad-card,.rv-card{padding:16px}.ad-todo li{padding:12px 14px}
+  .ln-stats{gap:10px}.ln-stat{padding:12px 14px}.ln-stat b{font-size:25px}
+  .ln-row{padding:14px 16px}.ln-c{grid-template-columns:minmax(0,1fr) 64px 78px}
+  .ad-bars li{grid-template-columns:minmax(0,7.2em) minmax(0,1fr) auto;gap:10px}
+  .ad-in{padding:0 16px 50px}.ad-form{grid-template-columns:1fr}
+  .rv-card header time{margin-left:0;width:100%}
+  .rv-act .btn{flex:1 1 140px}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* sign-in modal (same as the course) */
 .fpj-modal{position:fixed;inset:0;z-index:1000;background:rgba(7,45,89,.45);display:grid;place-items:center;padding:16px}
 .fpj-modal[hidden]{display:none}
@@ -94,14 +205,14 @@ pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px
 .fpj-mforgot{background:none;border:0;text-decoration:underline;cursor:pointer}
 .fpj-msub,.fpj-mfine{color:var(--mute);font-size:14px}
 </style>
-<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};</script>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};</script><script>window.TML_ADMIN="/js/tml-admin.js?v=0460e817d5"</script>
 <script type="application/json" id="tml-cat">{"fpj":{"ids":["0.1","0.2","0.3","0.4","0.5","0.6","1.1","1.2","1.3","1.4","1.5","1.6","2.1","2.2","2.3","2.4","2.5","2.6","3.1","3.2","3.3","3.4","3.5","3.6","3.7","4.1","4.2","4.3","4.4","4.5","4.6","5.1","5.2","5.3","5.4","5.5","5.6","5.7","5.8","6.1","6.2","6.3","6.4","6.5","6.6","6.7","7.1","7.2","7.3","7.4","7.5","8.1","8.2","8.3","8.4","8.5","9.1","9.2","9.3","9.4","9.5","9.6","9.7","10.1","10.2","10.3","10.4","10.5","10.6","11.1","11.2","11.3","11.4","11.5","11.6","11.7","11.8","11.9"],"titles":{"0.1":"A PM's week","0.2":"PM vs similar roles","0.3":"Startup vs big company","0.4":"Ways in","0.5":"Your skills","0.6":"Project: why product","1.1":"Jobs to be done","1.2":"Take apart an app","1.3":"UX basics","1.4":"Prioritising","1.5":"Trade-offs","1.6":"Project: improvement note","2.1":"Market size","2.2":"Guesstimates","2.3":"Competitors","2.4":"Business models","2.5":"Unit economics","2.6":"Project: market snapshot","3.1":"Users vs customers","3.2":"User interviews","3.3":"Surveys","3.4":"Affinity mapping","3.5":"Personas and journeys","3.6":"Reviews and data","3.7":"Project: user research","4.1":"Idea to screen","4.2":"Flows and wireframes","4.3":"No-code and AI prototypes","4.4":"Usability testing","4.5":"Working with designers","4.6":"Project: tested prototype","5.1":"North Star and metric tree","5.2":"AARRR","5.3":"Funnels","5.4":"Retention and cohorts","5.5":"A/B tests","5.6":"Excel and SQL","5.7":"Dashboards and tools","5.8":"Project: metric tree and funnel","6.1":"The one-page PRD","6.2":"User stories","6.3":"Roadmaps and backlogs","6.4":"Agile and sprints","6.5":"Tech for PMs","6.6":"Working with engineers","6.7":"Project: PRD and stories","7.1":"Go-to-market","7.2":"Pricing basics","7.3":"Growth levers","7.4":"After launch","7.5":"Project: launch plan","8.1":"Writing","8.2":"Stakeholders","8.3":"AI tools","8.4":"Presenting","8.5":"Project: update and AI summary","9.1":"Real vs noise","9.2":"How AI features work","9.3":"When to use AI","9.4":"Is it any good? Evals","9.5":"AI in interviews","9.6":"What to skip","9.7":"Project: AI feature one-pager","10.1":"Portfolio over certificate","10.2":"Sharpen your problem","10.3":"Put the case together","10.4":"Write it well","10.5":"Publish and share","10.6":"Project: publish your case","11.1":"Hiring in India","11.2":"Resume","11.3":"LinkedIn and outreach","11.4":"Interview rounds","11.5":"Your story","11.6":"Run your search","11.7":"Offers and negotiation","11.8":"First 90 days","11.9":"Project: start your search"},"title":"Break into product management","pre":"fpj","home":"#first-pm-job","finish":"#fpj-finish","acct":true},"aip":{"ids":["0.1","0.2","0.3","0.4","1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","2.1","2.2","2.3","2.4","2.5","3.1","3.2","3.3","3.4","3.5","3.6","4.1","4.2","4.3","4.4","4.5","5.1","5.2","5.3","5.4","5.5","5.6","6.1","6.2","6.3","6.4","6.5","6.6","7.1","7.2","7.3","7.4","7.5","7.6","7.7","8.1","8.2","8.3","8.4","8.5","8.6"],"titles":{"0.1":"What the job is","0.2":"What job posts ask for","0.3":"How to use this course","0.4":"Project: your feature brief","1.1":"Machine learning in one page","1.2":"Precision, recall, thresholds","1.3":"How LLMs work","1.4":"Prompts and context windows","1.5":"Embeddings and RAG","1.6":"Choosing an approach","1.7":"Agents and tool use","1.8":"Prototype it yourself","1.9":"Project: how your feature works","2.1":"Failure cost first","2.2":"The failure catalogue","2.3":"Safety and abuse","2.4":"Bias and the Indian context","2.5":"Project: failure review","3.1":"Building the eval set","3.2":"Writing the rubric","3.3":"Grading","3.4":"Ship rules and re-runs","3.5":"Evals after launch","3.6":"Project: eval set and ship rule","4.1":"The three layers","4.2":"Signals users give","4.3":"A full metric tree","4.4":"When a metric drops","4.5":"Project: metric tree and dashboard","5.1":"Token maths","5.2":"Cutting cost","5.3":"Build or buy","5.4":"Pricing AI features","5.5":"Margin per active user","5.6":"Project: cost model and pricing","6.1":"Where AI fits","6.2":"How much a human checks","6.3":"Designing for trust","6.4":"Privacy and responsible AI","6.5":"Designing agents","6.6":"Project: design and oversight spec","7.1":"The AI PRD","7.2":"Working with ML engineers","7.3":"Launch","7.4":"After launch","7.5":"AI strategy and the roadmap","7.6":"Leading through uncertainty","7.7":"Project: AI PRD and launch plan","8.1":"Should you learn Python?","8.2":"Project 1: eval a feature","8.3":"Projects 2 and 3","8.4":"Interview question bank","8.5":"Telling your story","8.6":"Project: publish your case study"},"title":"AI product management","pre":"aip","home":"#guide-ai-pm","finish":"#aip-finish","acct":true},"tsk":{"ids":["0.1","0.2","0.3","0.4","1.1","1.2","1.3","1.4","1.5","1.6","1.7","2.1","2.2","2.3","2.4","2.5","2.6","3.1","3.2","3.3","3.4","3.5","3.6","3.7","4.1","4.2","4.3","4.4","4.5","4.6","5.1","5.2","5.3","5.4","5.5","5.6","5.7","5.8","5.9","5.10","5.11","6.1","6.2","6.3","6.4","6.5","6.6","6.7","6.8","6.9","6.10","7.1","7.2","7.3","7.4","7.5","8.1","8.2","8.3","8.4","8.5","8.6","9.1","9.2","9.3","9.4","9.5","9.6","9.7","10.1","10.2","10.3","10.4","10.5","10.6","10.7","11.1","11.2","11.3","11.4","11.5","11.6","11.7","11.8","12.1","12.2","12.3","12.4","13.1","13.2","13.3","13.4","14.1","14.2","14.3","14.4","14.5","14.6","14.7"],"titles":{"0.1":"What \"technical\" means for a non-tech job now","0.2":"Meet the tiffin service and its messy data","0.3":"Put a simple page online with AI, in your first sitting","0.4":"Project: pick your path and write your goal","1.1":"What happens when you tap \"Place order\"","1.2":"Frontend, backend, database and servers","1.3":"Look inside any website with browser developer tools","1.4":"Tables, keys and how data is connected","1.5":"Logins, permissions and who can see what","1.6":"Testing, releases and why apps break","1.7":"Project: map one tiffin order and mark three places it can fail","2.1":"What an API does, seen through a UPI payment","2.2":"Read JSON","2.3":"Make real API calls: get, send and update","2.4":"API docs, keys, limits and error codes","2.5":"Webhooks: when the other side calls you","2.6":"Project: connect to a live API and write a one-page integration note","3.1":"How a model comes up with an answer, and why it can be wrong","3.2":"Giving a clear task: context, example, limits, format","3.3":"Giving it your files, and what it does with them","3.4":"Breaking a big job into steps","3.5":"Using AI to learn, not to skip learning","3.6":"Checking an answer when you aren't the expert","3.7":"Project: a prompt kit, tested on cases where you know the answer","4.1":"Rows, columns and data types","4.2":"Cleaning duplicates, blanks and broken dates","4.3":"Lookups across sheets","4.4":"Pivot tables","4.5":"Using AI for formulas, and testing them","4.6":"Project: a clean order sheet and a one-page summary","5.1":"Read a query in plain English","5.2":"Select, filter, sort","5.3":"Count, sum and group","5.4":"Join two tables","5.5":"When a join doubles or drops your rows","5.6":"The missing customers: dates, blanks and duplicates","5.7":"Breaking a long question into steps","5.8":"Window functions: first order, second order","5.9":"Changing data safely","5.10":"Ask AI for the query, catch its mistake","5.11":"Project: find out when and why customers leave","6.1":"Read a script","6.2":"Variables, lists and conditions","6.3":"Loops and functions","6.4":"Open and clean a data file","6.5":"Group, combine and chart","6.6":"Get data from an API","6.7":"Use an AI model inside a script","6.8":"Read errors, and fix a script AI got wrong","6.9":"Run it on a schedule","6.10":"Project: a script that writes the weekly report","7.1":"Start with the decision, not the chart","7.2":"Pick the right chart, and spot a misleading one","7.3":"A dashboard that updates itself","7.4":"Write the finding: what happened, why, and what next","7.5":"Project: the bank meeting","8.1":"Talk to a user, and find the smallest useful version","8.2":"Draw the screens and the flow","8.3":"Design the tables","8.4":"A one-page spec AI can follow","8.5":"Save points: Git and GitHub","8.6":"Project: your spec, data plan and list of tests","9.1":"Get a first version from an AI coding tool","9.2":"Make small changes, and read what changed","9.3":"Connect a real database","9.4":"Add logins and roles","9.5":"When it breaks: describe it, fix it, or go back","9.6":"Watch three people use it","9.7":"Project: the pause and complaint tool, working","10.1":"Test it as a stranger","10.2":"Keep keys and passwords out of sight","10.3":"Personal data, and India's DPDP law","10.4":"Odd inputs, double taps and slow internet","10.5":"Cost limits, backups and logs","10.6":"Put it online, and undo a bad release","10.7":"Project: pass the launch check","11.1":"Spot work worth automating, and measure the time","11.2":"Triggers, steps and conditions","11.3":"Add an AI step","11.4":"When a step fails: retries, alerts and doing it once","11.5":"Connect AI to your tools with connectors and MCP","11.6":"Agents: what it does alone, and where a person approves","11.7":"Run 20 test cases before you trust it","11.8":"Project: Monday's summary, approved by a person","12.1":"What breaks after launch","12.2":"Know before your users tell you","12.3":"The handover note","12.4":"Project: the festival rush","13.1":"Find a real problem in your field","13.2":"Cut it to two weeks","13.3":"Build it","13.4":"Project: five people use it, and you write what happened","14.1":"Turn your project into a case study","14.2":"Resume and LinkedIn, honestly, and how you used AI","14.3":"\"How did you build this?\" and ten questions","14.4":"Practise a live AI build round","14.5":"The SQL and data round","14.6":"Talk to engineers, and write a bug report","14.7":"Interview day"},"title":"Technical skills for non-tech people","pre":"tsk","home":"#tech-skills","finish":"#tsk-finish","acct":true}}</script>
 </head>
 <body>
 <main>
-<div class="top"><a href="/first-pm-job/">← Course</a></div>
+<div class="top"><a href="/courses/">← Courses</a></div>
 <h1>Learners and answers</h1>
-<p class="lead">Who has signed up, how far they are in each course, and the project answers waiting for your feedback. Only admins can open this.</p>
+<p class="lead">Who is learning, where they stop, and the project answers waiting for your feedback. Only admins can open this page.</p>
 <div id="tml-review"><p>Loading…</p></div>
 </main>
 <script type="module">

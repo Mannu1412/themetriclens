@@ -68,7 +68,7 @@ const D=k=>S.d[k];
 const tidy=k=>$$(`[data-k="${k}"] [data-hint],[data-k="${k}"] [data-show]`,room).forEach(x=>{x.hidden=true});
 const pass=(k,v=1)=>{const first=!S.d[k];S.d[k]=v;persist();if(first)after(k);tidy(k)};
 /* help after repeated misses */
-const miss=(e,k)=>{S.miss=S.miss||{};S.miss[k]=(S.miss[k]||0)+1;persist();if(S.miss[k]>=3){const b=$('[data-show]',e);if(b)b.hidden=false}};
+const miss=(e,k)=>{dispatchEvent(new CustomEvent('tml-miss',{detail:'tsk_'+L.n}));S.miss=S.miss||{};S.miss[k]=(S.miss[k]||0)+1;persist();if(S.miss[k]>=3){const b=$('[data-show]',e);if(b)b.hidden=false}};
 const helpRow=(b)=>`<div class="tk-row">${b.hint?'<button type="button" class="tk-act" data-hint>Give me a hint</button>':''}<button type="button" class="tk-act" data-show hidden>Show me an answer</button></div>`;
 const hintUp=(e,b,k)=>{const h=$('[data-hint]',e);if(h)h.onclick=()=>{S.h=S.h||{};const i=S.h[k]||0;say(e,b.hint[Math.min(i,b.hint.length-1)]);S.h[k]=i+1;if(i+1>=b.hint.length+1)$('[data-show]',e).hidden=false;persist()}};
 const editor=(k,b,label,extra='')=>`${b.ask?`<p class="tk-q">${b.ask}</p>`:''}<div class="tk-ed"><textarea rows="${Math.min(16,Math.max(3,(b.s||'').split('\n').length+1))}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="${label}">${esc(S.txt[k]??b.s)}</textarea><div class="tk-bar"><button type="button" class="tk-run">Run</button><span>${extra}</span></div></div><div class="tk-res" aria-live="polite"></div><div class="tk-say" aria-live="polite"></div>${helpRow(b)}`;

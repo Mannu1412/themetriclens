@@ -14,17 +14,26 @@
   const of = p => ids.filter(n => n.split('.')[0] === String(p));
   const catEl = $('#tsk-cat'), CAT = catEl ? JSON.parse(catEl.textContent) : null;
   const titleOf = n => { const a = $(`.tsh-side a[data-t="${n}"]`); return a ? a.textContent.trim() : n; };
-  const SKIP = { pm: [6], ops: [6], mkt: [5, 6], sales: [5, 6], all: [] };
+  const skipped = (port = rd(K.port)) => window.tskSkip ? tskSkip(port) : [], need = (port = rd(K.port)) => window.tskNeed ? tskNeed(port) : ids;
 
   /* the next lesson to open: carry on from the last one, or the first unfinished lesson */
   const nextUp = done => {
-    const first = ids.find(n => !done[n]), last = get(K.last);
+    const last = get(K.last), nd = need(), first = nd.find(n => !done[n]);
     if (!first || !ids.includes(last)) return first;
-    return done[last] ? (ids.slice(ids.indexOf(last) + 1).find(n => !done[n]) || first) : last;
+    if (!done[last]) return last;
+    /* someone who opened a skipped module anyway carries on inside it */
+    const extra = nd.includes(last) ? [] : of(last.split('.')[0]);
+    return ids.slice(ids.indexOf(last) + 1).find(n => !done[n] && (nd.includes(n) || extra.includes(n))) || first;
   };
 
   function paint() {
-    const done = rd(K.done), port = rd(K.port), n = ids.filter(i => done[i]).length;
+    const done = rd(K.done), port = rd(K.port), nd = need(port), total = nd.length, n = nd.filter(i => done[i]).length;
+    if (n === total && !get(K.date)) { try { localStorage.setItem(K.date, new Date().toISOString()); } catch (e) {} }
+    $$('[data-skip]').forEach(b => {
+      const on = skipped(port).includes(+b.dataset.skip);
+      b.textContent = on ? 'Bring this module back' : 'Skip this module';
+      b.nextElementSibling.textContent = on ? "Skipped. It doesn't count towards your completion card." : '';
+    });
     const count = p => of(p).filter(i => done[i]).length;
     $$('[data-tsk-total]').forEach(e => { e.textContent = `${n} of ${total} lessons done`; });
     $$('[data-tsk-short]').forEach(e => { e.textContent = `${n}/${total}`; });
@@ -53,18 +62,18 @@
       mgo.textContent = !k ? `Start with ${nx} →` : k === mine.length ? 'Go through it again →' : `Continue with ${nx} →`;
     }
     if (CAT) paintHome(done, port);
-    drawCard(done, n);
+    drawCard(done);
   }
 
   function paintHome(done, port) {
     /* board, cards, files and takeaways appear once there is something in them */
-    const some = ids.some(i => done[i]) || Object.keys(port).some(k => k !== 'path');
+    const some = ids.some(i => done[i]) || Object.keys(port).some(k => !/^(path|skip\d)$/.test(k));
     $$('[data-mine]').forEach(e => { e.hidden = !some; });
     /* the path you chose */
     $$('[data-path]').forEach(b => b.setAttribute('aria-pressed', b.dataset.path === port.path));
     const say = $('.tsh-say'), pick = $(`[data-path="${port.path}"]`);
     say.innerHTML = pick ? pick.dataset.say : say.dataset.none;
-    $$('.fpj-path a[data-mod]').forEach(a => a.classList.toggle('skippable', (SKIP[port.path] || []).includes(+a.dataset.mod)));
+    $$('.fpj-path a[data-mod]').forEach(a => a.classList.toggle('skippable', skipped(port).includes(+a.dataset.mod)));
     /* Meera's board: one line per finished lesson, newest first; a later line replaces an earlier one with the same name */
     const board = new Map();
     CAT.lessons.filter(l => done[l.n]).forEach(l => (l.b || []).forEach(x => { const [a, b] = x.split(' = '); board.delete(a); board.set(a, b || ''); }));
@@ -95,8 +104,9 @@
 
   /* completion card */
   const cv = $('#tsk-cert-c'), nm = $('#tsk-cert-name'), dl = $('#tsk-cert-dl');
-  function drawCard(done = rd(K.done), n = ids.filter(i => done[i]).length) {
+  function drawCard(done = rd(K.done)) {
     if (!cv) return;
+    const nd = need(), total = nd.length, n = nd.filter(i => done[i]).length, sk = skipped().filter(m => !of(m).every(i => done[i]));
     const g = cv.getContext('2d'), W = 1200, H = 628, all = n === total, F = '"Space Grotesk",system-ui,sans-serif';
     g.textAlign = 'left';
     g.fillStyle = '#dbf2fc'; g.fillRect(0, 0, W, H); g.fillStyle = '#072d59'; g.fillRect(0, 0, W, 14);
@@ -105,7 +115,7 @@
     g.fillStyle = '#072d59'; g.font = '800 62px ' + F; g.fillText('Technical skills for', 80, 196); g.fillText('non-tech people', 80, 266);
     g.fillStyle = '#3e5677'; g.font = '500 30px Inter,system-ui,sans-serif'; g.fillText('Completed by', 80, 342);
     g.fillStyle = '#072d59'; g.font = '800 52px ' + F; g.fillText((nm.value.trim() || 'Your name'), 80, 402, 780);
-    g.fillStyle = '#3e5677'; g.font = '500 24px Inter,system-ui,sans-serif'; g.fillText('APIs, Sheets, SQL, Python, AI, and two tools built and launched', 80, 456);
+    g.fillStyle = '#3e5677'; g.font = '500 24px Inter,system-ui,sans-serif'; g.fillText(['APIs', ...['Sheets', 'SQL', 'Python'].filter((_, i) => !sk.includes(i + 4)), 'AI', 'and two tools built and launched'].join(', '), 80, 456);
     /* a full tiffin, one box for each stage */
     const x = 950, w = 150; g.strokeStyle = '#072d59'; g.lineWidth = 10; g.lineCap = 'round';
     g.beginPath(); g.moveTo(x - 14, 420); g.lineTo(x - 14, 190); g.bezierCurveTo(x - 14, 110, x + w + 14, 110, x + w + 14, 190); g.lineTo(x + w + 14, 420); g.stroke();
@@ -131,6 +141,12 @@
 
   $$('[data-path]').forEach(b => b.addEventListener('click', () => {
     const p = rd(K.port); p.path = b.dataset.path;
+    try { localStorage.setItem(K.port, JSON.stringify(p)); } catch (e) {}
+    changed(); paint();
+  }));
+  $$('[data-skip]').forEach(b => b.addEventListener('click', () => {
+    const p = rd(K.port), m = b.dataset.skip;
+    p['skip' + m] = skipped(p).includes(+m) ? '0' : '1';
     try { localStorage.setItem(K.port, JSON.stringify(p)); } catch (e) {}
     changed(); paint();
   }));

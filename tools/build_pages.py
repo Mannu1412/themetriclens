@@ -27,6 +27,9 @@ import struct
 import sys
 from urllib.parse import quote
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dark  # noqa: E402  (night colours, tools/dark.py)
+
 SITE = 'https://themetriclens.com'
 NAME = 'The Metric Lens'
 AUTHOR = 'Mayank Tripathi'
@@ -243,6 +246,8 @@ def lab_files(page, out):
     def put(name):
         base, ext = name.rsplit('.', 1)
         body = open(os.path.join(ROOT, 'js', 'lab', name), encoding='utf-8').read()
+        if ext == 'css':
+            body = dark.dark(body)
         url = asset_name(body, ext).replace('assets/', 'assets/%s.' % base)
         with open(os.path.join(out, url), 'w', encoding='utf-8') as f:
             f.write(body)
@@ -252,12 +257,38 @@ def lab_files(page, out):
     return page.replace('</body>', ''.join('<script src="%s" defer></script>\n' % put(n) for n in js) + '</body>', 1)
 
 
+# Night mode: follows the phone or computer until someone taps the switch, then keeps their choice (localStorage tml-theme).
+# It runs before anything is drawn, so a page never flashes white first. Printing is always light.
+THEME = ('<script>(function(){var d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)"),k="tml-theme";'
+         'function saved(){try{return localStorage.getItem(k)}catch(e){}}'
+         'function set(){var n=(saved()||(m.matches?"dark":"light"))==="dark",t=document.querySelector("meta[name=theme-color]");'
+         'd.setAttribute("data-theme",n?"dark":"light");if(t)t.content=n?"#071d38":"#dbf2fc";'
+         'document.querySelectorAll("[data-night]").forEach(function(b){b.setAttribute("aria-pressed",n)})}'
+         'set();m.addEventListener&&m.addEventListener("change",set);addEventListener("storage",function(e){if(e.key===k)set()});'
+         'addEventListener("DOMContentLoaded",set);addEventListener("pageshow",set);'
+         'addEventListener("beforeprint",function(){d.setAttribute("data-theme","light")});addEventListener("afterprint",set);'
+         'document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("[data-night]"))return;'
+         'var v=d.getAttribute("data-theme")==="dark"?"light":"dark";try{localStorage.setItem(k,v)}catch(x){}set();d.setAttribute("data-theme",v);dispatchEvent(new Event("tml-theme"));'
+         'if(window.tmlEvent)tmlEvent("night_mode",{on:v})})})()</script>\n')
+STYLE = re.compile(r'(<style[^>]*>)(.*?)(</style>)', re.S)
+
+
+def night(page, out):
+    page = STYLE.sub(lambda m: m.group(1) + dark.dark(m.group(2)) + m.group(3), page)
+    # one small file with the night values of the named colours, shared by every page
+    name = asset_name(dark.BASE, 'css')
+    with open(os.path.join(out, name), 'w', encoding='utf-8') as f:
+        f.write(dark.BASE)
+    page = page.replace('</title>', '</title>\n' + THEME, 1)
+    return page.replace('</head>', '<link rel="stylesheet" href="/%s">\n</head>' % name, 1)
+
+
 def write_pages(out, built):
     os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
     files, data = hashed_files(out), {n: hashed_json(out, n) for n in ('search.json', 'practice.json')}
     fixed = []
     for path, page in built:
-        page = files(lab_files(late_course_css(page, out), out))
+        page = files(lab_files(late_course_css(night(page, out), out), out))
         for n, url in data.items():
             page = page.replace("'/%s'" % n, "'%s'" % url)
         fixed.append((path, page))
@@ -595,6 +626,12 @@ def main(out):
             shutil.copy2(p, os.path.join(out, f))
 
     names = lesson_names(views)
+    for f in ('js/tsk/tsk.css',):
+        p = os.path.join(out, f)
+        if os.path.exists(p):
+            css = dark.dark(open(p, encoding='utf-8').read(), room=True)
+            with open(p, 'w', encoding='utf-8') as fh:
+                fh.write(css)
     pages = []
     built = []
     for r in order:

@@ -64,7 +64,6 @@ window.TML_ANALYTICS={clarity:"zqtlv4gy39",ga4:"G-08GEP8DZPJ"};
    TYPE Bricolage Grotesque headings, Inter text
    LAYOUT laptop: masthead row, lead story split into receipt picture and text, post list below; posts are a 700px column with 1040px figures. Phone: one column */
 :root{color-scheme:light;--bg:#dbf2fc;--ink:#072d59;--mute:#3e5677;--line:#b3d8ee;--soft:#ecf8fe;--blue:#072d59;--red:#e0156a;--pink:#ff2e7e;--hl:#ffc2d8;--paper:#f5fbff}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,"Inter Fallback",system-ui,sans-serif;overflow-x:clip}
@@ -2135,6 +2134,13 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .xt em{font-style:normal;font-weight:600;margin-top:4px}.xt em::after{content:" →";color:var(--pinkt)}
 @media (max-width:1000px){.paths{grid-template-columns:minmax(0,1fr);gap:14px}.path{display:block;padding:24px 22px 8px}#v-home .cprev{display:none}}
 @media (max-width:640px){#v-home .offer{grid-template-columns:minmax(0,1fr) auto;padding:18px 0}#v-home .offer p{display:none}.path>p{display:none}.path li a{padding:13px 0}#v-home .allt{padding:20px 0 70px}#v-home .read{padding:70px 0 40px}.xtra{grid-template-columns:minmax(0,1fr);gap:12px}.xt{padding:20px}}
+/* night mode switch. The night colours themselves are made at build time: tools/dark.py */
+.nav-th{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;opacity:.85}
+.tnav.open .links .m-only.m-th{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);font:500 18px/1 var(--disp);cursor:pointer;margin-top:8px}
+@media (min-width:641px){.tnav.open .links .m-only.m-th{display:none}}
+.nav-th:hover{opacity:1;background:rgba(7,45,89,.07)}
+.th-s,[data-theme=dark] .th-m{display:none}[data-theme=dark] .th-s{display:inline}
+@media (max-width:640px){.nav-th{display:none}}
 </style>
 <style id="acct-css">
 /* Site-wide account in the header (unlayered, next to the header's own styles). Written by first-pm-job-build/gen.py from acct.css */
@@ -2433,9 +2439,9 @@ html:is(.fpj-out,.fpj-pend,.fpj-noacct) .fpj-prof :is(.pf-tabs,.pf-adm){display:
 <header class="tnav" id="nav">
   <a class="logo" href="#home" aria-label="The Metric Lens home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a>
   <nav class="links" id="links" aria-label="Main"><span class="npill" id="npill" aria-hidden="true"></span>
-    <a href="#teardowns">Teardowns</a><a href="#courses">Courses</a><a href="#break-into-pm">Guides</a><a href="#toolkit-all">Toolkit</a><a href="#sessions">1:1 sessions</a><a href="#about">About</a><a class="m-only" href="#subscribe">Subscribe</a>
+    <a href="#teardowns">Teardowns</a><a href="#courses">Courses</a><a href="#break-into-pm">Guides</a><a href="#toolkit-all">Toolkit</a><a href="#sessions">1:1 sessions</a><a href="#about">About</a><a class="m-only" href="#subscribe">Subscribe</a><button type="button" class="m-only m-th" data-night><span>Night mode</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="th-m"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="th-s"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
   </nav>
-  <div class="nav-r"><a class="nav-sub rl" href="#subscribe"><span data-t="Subscribe">Subscribe</span></a><a class="nav-cta rl" href="#courses"><i></i><span data-t="Start learning">Start learning</span></a><button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div>
+  <div class="nav-r"><button type="button" class="nav-th" data-night aria-label="Night mode" title="Night mode"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="th-m"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="th-s"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button><a class="nav-sub rl" href="#subscribe"><span data-t="Subscribe">Subscribe</span></a><a class="nav-cta rl" href="#courses"><i></i><span data-t="Start learning">Start learning</span></a><button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div>
 </header>
 <!-- /RD-NAV -->
 
@@ -6716,7 +6722,7 @@ const FEAT=[1,4,10,15];
 const ALL=[['bl-milk-card','blinkit'],['spotify-home','wrapped'],['zf-swiggy-bill','swiggy'],['pp-home-card','phonepe'],['zf-zomato-bill','zomato'],['instagram','instagram'],['cr-bill-card','cred'],['li-tracker-card','linkedin'],['uber','uber'],['im-eggs-card','instamart'],['gp-ad-card','chatgpt'],['netflix','netflix'],['kt-nudge-card','kite'],['nt-credits-card','notion'],['zepto','zepto'],['bl-bill-card','blinkit'],['zf-zomato-cart','zomato'],['duolingo','duolingo'],['pp-success-card','phonepe'],['li-porter-card','linkedin'],['myntra','myntra'],['spotify-lyrics','wrapped'],['cr-rewards-card','cred'],['gp-phones-card','chatgpt']];
 
 /* ---------------- dot-matrix headline ---------------- */
-const C={k:[7,45,89],b:[124,196,236],p:[255,46,126],w:[255,255,255],P:[224,21,106]};
+const C={get k(){return document.documentElement.dataset.theme==='dark'?[222,239,251]:[7,45,89]},b:[124,196,236],p:[255,46,126],w:[255,255,255],P:[224,21,106]};
 const ICONS=[
 `..kkkkk..
 .kbbbbbk.
@@ -6824,7 +6830,7 @@ function buildDots(){
     const a=ic[Math.floor(i*ic.length/M)],b=txt[Math.floor(i*txt.length/M)];
     const dupA=i>0&&Math.floor((i-1)*ic.length/M)===Math.floor(i*ic.length/M);
     const dupB=i>0&&Math.floor((i-1)*txt.length/M)===Math.floor(i*txt.length/M);
-    D.push({ax:a.x,ay:a.y,ac:C[a.c],as:dupA?0:1,bx:b.x,by:b.y,bc:C[b.c],bs:dupB?0:1,
+    D.push({ax:a.x,ay:a.y,ak:a.c,as:dupA?0:1,bx:b.x,by:b.y,bk:b.c,bs:dupB?0:1,
       r1:Math.random(),r2:Math.random(),vx:(Math.random()-.5),vy:(Math.random()-.5)-.6,ox:0,oy:0,
       sx0:(Math.random()-.5)*cols*1.4,sy0:(Math.random()-.5)*rows*3});
   }
@@ -6833,7 +6839,7 @@ let exitE=0;
 function drawDots(now){
   const t=(now-t0)/1000;
   cx.clearRect(-20,-20,dW+40,dH+60);
-  const rr=dS*.2;
+  const rr=dS*.2,K={k:C.k,b:C.b,p:C.p,w:C.w,P:C.P}; /* read here so the night switch changes them at once */
   for(const d of D){
     const appear=RM?1:eob(clamp((t-.1-d.r1*.5)/.6));
     const lag=(d.bx/(dW/dS))*.35+d.r2*.12;
@@ -6843,7 +6849,7 @@ function drawDots(now){
     x=lerp(x,d.bx,m); y=lerp(y,d.by,m);
     y-=Math.sin(m*Math.PI)*(1.5+d.r1*2);
     let s=lerp(d.as*clamp(appear,0,1.3),d.bs,m);
-    const col=[0,1,2].map(i=>Math.round(lerp(d.ac[i],d.bc[i],m)));
+    const col=[0,1,2].map(i=>Math.round(lerp(K[d.ak][i],K[d.bk][i],m)));
     let px=x*dS,py=y*dS;
     const dx=px-mouse.x,dy=py-mouse.y,dd=Math.hypot(dx,dy),R=dS*5;
     let tx=0,ty=0;if(dd<R&&dd>0){const f=(1-dd/R)**2*dS*1.6;tx=dx/dd*f;ty=dy/dd*f}
@@ -7072,6 +7078,7 @@ function layout(){
   const rebuild=m!==mob||!CARDS.length;mob=m;
   sizes();buildDots();if(rebuild)buildCards();SLOT=[];FIT=null;
 }
+addEventListener('tml-theme',()=>{if(RM)layout()});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120)});
 layout();
 

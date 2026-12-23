@@ -542,7 +542,7 @@ def teardown_extras(r, chunk, h1t, names):
     les = ''
     if t.get('lessons'):
         les = '<aside class="les"><p class="lab-k">Practise this</p><h3>The lessons behind this teardown</h3><div class="les-l">%s</div></aside>\n    ' % ''.join(
-            '<a href="#%s"><small>%s · Lesson %s</small><b>%s</b></a>' % (i, html.escape(names[i][0]), names[i][1], html.escape(names[i][2])) for i in t['lessons'])
+            '<a href="#%s"><small>%s · Lesson\u00a0%s</small><b>%s</b></a>' % (i, html.escape(names[i][0]), names[i][1], html.escape(names[i][2])) for i in t['lessons'])
     for mark, add in (('<div class="share">', les), ('<p class="srcs"', box)):
         if add:
             at = chunk.rfind(mark)

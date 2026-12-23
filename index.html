@@ -1024,7 +1024,7 @@ table th[scope=row]{text-align:left;font-weight:700}
 .fpj .fpj-deep:hover{border-color:var(--pc)}
 .fpj .fpj-deep small{font:700 12px "Bricolage Grotesque","Bricolage Fallback",sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--pc)}
 .fpj .fpj-deep b{font:700 17px/1.3 "Bricolage Grotesque","Bricolage Fallback",sans-serif}
-.fpj .fpj-deep b::after{content:" →"}
+.fpj .fpj-deep b::after{content:"\00a0→"}
 .fpj .fpj-deep span{font-size:15px;color:var(--mute);line-height:1.45}
 /* takeaway box */
 .fpj .fpj-take{display:block;margin:28px 0 0}
@@ -2083,7 +2083,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .gx-links a:hover{border-color:var(--ink)}
 .gx-links small{font:600 12px/1.3 "Bricolage Grotesque","Bricolage Fallback",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--pinkf)}
 .gx-links b{font:700 16.5px/1.3 "Bricolage Grotesque","Bricolage Fallback",sans-serif}
-.gx-links b::after{content:" →"}
+.gx-links b::after{content:"\00a0→"}
 /* long file names in checklists must wrap on 320px phones */
 .checks li{overflow-wrap:anywhere}
 @media (max-width:600px){.gx-fig .fv{padding:8px;border-radius:16px}.gx-rem,.gx-prac{padding:18px}}
@@ -2131,7 +2131,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .xt .mono{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pinkt)}
 .xt b{font:500 clamp(26px,2.6vw,36px)/1.05 var(--disp);letter-spacing:-.035em}
 .xt span:not(.mono){color:var(--muted);line-height:1.5;font-size:16px}
-.xt em{font-style:normal;font-weight:600;margin-top:4px}.xt em::after{content:" →";color:var(--pinkt)}
+.xt em{font-style:normal;font-weight:600;margin-top:4px}.xt em::after{content:"\00a0→";color:var(--pinkt)}
 @media (max-width:1000px){.paths{grid-template-columns:minmax(0,1fr);gap:14px}.path{display:block;padding:24px 22px 8px}#v-home .cprev{display:none}}
 @media (max-width:640px){#v-home .offer{grid-template-columns:minmax(0,1fr) auto;padding:18px 0}#v-home .offer p{display:none}.path>p{display:none}.path li a{padding:13px 0}#v-home .allt{padding:20px 0 70px}#v-home .read{padding:70px 0 40px}.xtra{grid-template-columns:minmax(0,1fr);gap:12px}.xt{padding:20px}}
 /* night mode switch. The night colours themselves are made at build time: tools/dark.py */
@@ -2141,6 +2141,23 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .nav-th:hover{opacity:1;background:rgba(7,45,89,.07)}
 .th-s,[data-theme=dark] .th-m{display:none}[data-theme=dark] .th-s{display:inline}
 @media (max-width:640px){.nav-th{display:none}}
+
+/* placement fixes, 2026-12-23: labels, numbers and buttons that touched or sat crooked */
+.view p,.view li{text-wrap:pretty}
+.view .sec-h .kick,.view div>.kick:has(+h1){margin-bottom:14px}
+.view.gw .ph-head :is(p,h2){margin:0}
+.view.gw:not(.aip-course) .ph-head .ph-w{margin-bottom:4px}
+.ss-card .ss-meta{align-items:center}
+.view :is(.scroll,ul.checks)+*{margin-top:22px}
+#v-home .tag.deep+h3{margin-top:10px}
+#v-home #latest h3+p{margin-top:6px}
+.aip-course .aip-outs li::before{top:16px}
+#v-practise .px-prac{margin-left:0;margin-top:32px}
+#v-home .cp-prog{justify-content:center}
+/* the dot sits in the space before each item, and is cut off when that item starts a new line */
+.art .byline{margin-left:-28px;clip-path:inset(-12px -12px -12px 23px)}
+.art .byline>span{position:relative;padding-left:28px}
+.art .byline span+span::before{position:absolute;left:12px;top:50%;margin:-2px 0 0}
 </style>
 <style id="acct-css">
 /* Site-wide account in the header (unlayered, next to the header's own styles). Written by first-pm-job-build/gen.py from acct.css */

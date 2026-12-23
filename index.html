@@ -2431,6 +2431,24 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 html:is(.fpj-out,.fpj-pend,.fpj-noacct) .fpj-prof :is(.pf-tabs,.pf-adm){display:none}
 /* nobody's first visit needs a weekly count: only the courses */
 .fpj-prof.fresh .pf-side{display:none}.fpj-prof.fresh .pf-two{grid-template-columns:minmax(0,1fr)}
+
+/* what's new: a small note in the corner, and a dot on the account button until it's read */
+.px-news{position:fixed;right:20px;bottom:20px;z-index:45;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 100px);overflow:auto;padding:14px 20px 8px;border-radius:22px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(4,32,63,.45);font-family:var(--body);animation:mIn .3s var(--ease)}
+.px-nh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.px-news h2{margin:0;font:600 20px/1.2 var(--disp);color:var(--ink);outline:none}
+.px-nx{display:grid;place-items:center;width:44px;height:44px;margin-right:-12px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}.px-nx:hover{background:var(--bg)}
+.px-news ul{list-style:none;margin:0;padding:0}
+.px-news li{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;padding:9px 0;border-top:1px solid var(--line)}
+.px-news li div{flex:1;min-width:0}.px-news li b,.px-news li span{display:block}.px-news li b{font-size:16px;line-height:1.35;font-weight:600}.px-news li div span{font-size:15px;line-height:1.4;color:var(--mute)}
+.px-news li .px-link{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:15px}
+.px-news .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:640px){.px-news{left:12px;right:12px;bottom:12px;width:auto;padding:10px 18px 6px}}
+@media (prefers-reduced-motion:reduce){.px-news{animation:none}}
+@media print{.px-news{display:none}}
+.has-news :is(.nav-r .nav-av,.nav-menu){position:relative}
+.has-news :is(.nav-r .nav-av,.nav-menu)::after{content:"";position:absolute;top:-1px;right:-1px;width:12px;height:12px;border-radius:50%;background:#ff2e7e;border:2px solid #fff}
+.has-news .tnav :is(.acct-menu,.links .m-alinks) [data-px-news]::after{content:"";display:inline-block!important;position:static;opacity:1;transform:none;width:8px;height:8px;margin-left:8px;border-radius:50%;background:#ff2e7e;vertical-align:2px}
+@media (min-width:641px){.has-news .nav-menu::after{display:none}}
 </style>
 </head>
 <body>
@@ -7483,11 +7501,11 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
         mob.innerHTML = '<button type="button" class="m-login" data-acct-login>Log in</button><span class="m-note">Free account for courses</span>';
         return;
       }
-      const items = `${links.map(l => `<a href="${l[0]}" role="menuitem">${l[1]}</a>`).join('')}<button type="button" role="menuitem" data-fpj-auth="out" data-acct-out>Log out</button>`;
+      const items = `${links.map(l => `<a href="${l[0]}" role="menuitem">${l[1]}</a>`).join('')}<a href="#" role="menuitem" data-px-news>What's new</a><button type="button" role="menuitem" data-fpj-auth="out" data-acct-out>Log out</button>`;
       box.innerHTML = `<button type="button" class="nav-av" aria-haspopup="true" aria-expanded="${menuOpen}" aria-label="Your account: ${esc(u.n)}"><span>${initial(u.n)}</span></button>`
         + `<div class="acct-menu" role="menu" ${menuOpen ? '' : 'hidden'}><div class="acct-who"><b>${esc(u.n)}</b><span>${esc(u.e || '')}</span></div>${items}</div>`;
       mob.innerHTML = `<a class="m-who" href="#profile"><span class="nav-av" aria-hidden="true"><span>${initial(u.n)}</span></span><span><b>${esc(u.n)}</b><small>Your profile</small></span></a>`
-        + `<div class="m-alinks">${a ? '<a class="w" href="/review.html">Learners and answers</a>' : ''}<a href="#pf-projects">Projects</a><a href="#pf-notes">Notes</a><a href="/practise/">Practise</a><a href="#pf-account">Account</a></div>`
+        + `<div class="m-alinks">${a ? '<a class="w" href="/review.html">Learners and answers</a>' : ''}<a href="#pf-projects">Projects</a><a href="#pf-notes">Notes</a><a href="/practise/">Practise</a><a href="#pf-account">Account</a><a class="w" href="#" data-px-news>What's new</a></div>`
         + `<button type="button" class="m-out" data-fpj-auth="out" data-acct-out>Log out</button>`;
     }
     const setMenu = o => {
@@ -8358,6 +8376,54 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
 
   /* ================= pages opened before also work without internet (sw.js) ================= */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.getItem('tml-sw') === '1')) addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+
+  /* ---------- what's new: a short note for people with an account ---------- */
+  /* To announce something: change NEWS and set `at` to the day it goes live. Each learner sees the note once, never
+     in the middle of a lesson, and people who joined after `at` don't get it. It stays in the account menu.
+     tml-read.site holds the last note they read (synced); tml-news is the last one shown on this device. */
+  const NEWS = { at: '2026-12-23T18:00:00+05:30', items: [
+    ['Night mode', 'Easier on the eyes in the evening.', '<button type="button" class="px-link" data-night>Switch<span class="sr-only"> night mode</span></button>'],
+    ['Find the leak', 'A two-minute game with real app screens.', '<a class="px-link" href="/find-the-leak/">Play<span class="sr-only"> Find the leak</span></a>'],
+    ['Calculators in the teardowns', 'Change the numbers and see what happens to the money.', '<a class="px-link" href="/blinkit/">Try one<span class="sr-only"> in the Blinkit teardown</span></a>'],
+    ['India app numbers', 'Figures from the teardowns on one page, with sources.', '<a class="px-link" href="/india-app-numbers/">See them<span class="sr-only">: India app numbers</span></a>']
+  ] };
+  const newsAt = Date.parse(NEWS.at) / 1000, root = document.documentElement;
+  const newsRead = () => (load('tml-read').site || 0) >= newsAt;
+  let newsBox = null, newsFrom = null;
+  const newsDot = on => root.classList.toggle('has-news', on);
+  const readNews = () => { newsDot(false); if (newsRead()) return; const r = load('tml-read'); r.site = Math.max(newsAt, Math.round(Date.now() / 1000)); put('tml-read', r); changed(); };
+  const closeNews = () => { if (!newsBox) return; newsBox.remove(); newsBox = null; readNews(); if (newsFrom && newsFrom.isConnected) newsFrom.focus(); newsFrom = null; };
+  function openNews(from) {
+    if (!newsBox) {
+      newsBox = document.createElement('section'); newsBox.className = 'px-news'; newsBox.setAttribute('aria-labelledby', 'px-news-h');
+      newsBox.innerHTML = `<div class="px-nh"><h2 id="px-news-h" tabindex="-1">New on the site</h2><button type="button" class="px-nx" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ul>${NEWS.items.map(([t, d, a]) => `<li><div><b>${t}</b><span>${d}</span></div>${a}</li>`).join('')}</ul>`;
+      newsBox.addEventListener('click', e => { if (e.target.closest('.px-nx')) closeNews(); else if (e.target.closest('a')) readNews(); });
+      document.body.append(newsBox);
+      track('news_shown', { how: from ? 'menu' : 'auto' });
+    }
+    if (from) { newsFrom = from; readNews(); $('h2', newsBox).focus({ preventScroll: true }); }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-px-news]'); if (!b) return;
+    e.preventDefault(); const nav = $('.tnav'), small = nav && nav.classList.contains('open'); if (nav) nav.classList.remove('open');
+    setTimeout(() => openNews(small ? $('.nav-menu') : $('.nav-acct .nav-av')), 0);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && newsBox && !$('dialog[open]')) closeNews(); });
+  /* wait for the account's own progress, so a note read on the phone doesn't come back on the laptop */
+  const newsUser = () => window.tmlAuth && window.tmlAuth.user;
+  addEventListener('tml-auth-change', e => { if (!e.detail) { newsDot(false); if (newsBox) { newsBox.remove(); newsBox = null; } } });
+  const checkNews = () => {
+    if (!newsUser()) return;
+    if (newsRead()) { newsDot(false); return; }
+    if (!(Date.parse(newsUser().since) / 1000 < newsAt)) return;
+    newsDot(true);
+    const lesson = /^\/(first-pm-job|guide-ai-pm|tech-skills)-\d+\//.test(location.pathname) || /^\/(done|find-the-leak)\//.test(location.pathname);
+    if (lesson || Number(load('tml-news').at) >= newsAt) return;
+    setTimeout(() => { if (newsBox || newsRead() || !newsUser() || $('dialog[open]')) return; put('tml-news', { at: newsAt }); openNews(); }, 1200);
+  };
+  addEventListener('tml-progress-sync', checkNews);
+  /* on a slow phone the account can be ready before this script is */
+  if (newsUser()) setTimeout(checkNews, 1500);
 }
 </script>
 </body>

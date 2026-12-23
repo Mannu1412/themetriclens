@@ -211,7 +211,8 @@ function open(n){const v=views.find(x=>x.dataset.m===n.split('.')[0]);if(!v)retu
 /* fetch the practice database or Python while the learner reads, so the first Run doesn't have to wait. Python is a few MB, so not for people who asked their browser to save data */
 const warm=l=>setTimeout(()=>{if(L!==l)return;const ks=l.steps.flatMap(s=>s.b.map(b=>b.k));if(ks.includes('sql'))getSql().catch(()=>{});if(ks.includes('py')&&!navigator.connection?.saveData){getData().catch(()=>{});worker().catch(()=>{})}},1200);
 const close=()=>{films.forEach(f=>f.pause());films=[];document.documentElement.classList.remove('tsk-on');room?.remove();room=null;L=null};
-const locked=()=>{const c=document.documentElement.classList;return c.contains('fpj-out')||c.contains('fpj-pend')};
+/* the first lesson opens without an account */
+const locked=()=>{const c=document.documentElement.classList;return location.hash!=='#tsk0-1'&&(c.contains('fpj-out')||c.contains('fpj-pend'))};
 const route=()=>{const m=/^#tsk(\d+)-(\d+)$/.exec(location.hash);if(!m){if(L)close();return}const v=views.find(x=>x.dataset.m===m[1]);if(!v)return close();if(locked()){close();return}if(L&&L.n===m[1]+'.'+m[2]&&room)return;if(open(m[1]+'.'+m[2])){scrollTo(0,0);$('.tk-h',room)?.focus({preventScroll:true})}else close()};
 wide.addEventListener('change',()=>{if(L)render()});addEventListener('hashchange',route);addEventListener('tml-auth-change',route);
 /* this lesson was changed somewhere else (another tab, or the account's copy just arrived): show the newer one, unless someone is typing here */

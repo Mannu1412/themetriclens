@@ -25,6 +25,10 @@ import re
 import shutil
 import struct
 import sys
+from urllib.parse import quote
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dark  # noqa: E402  (night colours, tools/dark.py)
 
 SITE = 'https://themetriclens.com'
 NAME = 'The Metric Lens'
@@ -85,9 +89,32 @@ DESCS = {
     'linkedin': 'Every LinkedIn job card tells you how crowded a job is. None of them tells you if the hirer ever answers.',
     'notion': 'Free Notion AI lets me use more than ten models and never says how much I have left. The next plan with AI costs ₹2,700 a month.',
     'phonepe': "45% of India's UPI payments go through PhonePe, and they barely pay. One ₹1 lakh loan earns what about 20,000 payments do.",
+    'find-the-leak': 'A two-minute game for product people. Five real app screens, and one spot on each that costs you or the company. Can you find all five?',
+    'india-app-numbers': 'What Zepto, Blinkit, Instamart, Zomato, PhonePe, CRED and Zerodha make on one order, payment or user, with periods and sources.',
+    'wrapped': 'How Spotify Wrapped 2026 pushes one number, shares per user, the three places it leaks, and the one fix I would ship.',
+    'zepto': "Zepto's IPO filing shows a ₹59.40 loss on every order. Where the money goes, and why more orders alone can't fix it.",
     'zomato-fees': 'One ₹125 burger from the same McDonald\'s on Zomato and Swiggy. The platform fee is almost the same. The gap is in the other lines.',
 }
-NOT_ARTICLES = {'home', 'about', 'sessions', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile', 'practise', 'done'}
+# One entry per teardown. title = what shows in Google and the browser tab, in the words people search for (the page's own
+# heading and link previews keep the <h1>). published / updated = when the text went live or was last rewritten: change
+# "updated" only when the article really changed. lessons = course lessons that teach what the teardown uses; their names
+# are read from the courses. A teardown without an entry still builds, with no date, no lessons, and a warning.
+TEARDOWNS = {
+    'zepto': {'title': 'How Zepto makes money, and why it loses ₹59 an order', 'published': '2026-12-20', 'lessons': ['fpj2-5', 'fpj2-4', 'fpj5-4']},
+    'zomato-fees': {'title': 'Zomato vs Swiggy charges: platform fee, packaging and GST', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj7-2', 'fpj2-5', 'fpj2-3']},
+    'blinkit': {'title': 'How Blinkit makes money: search ads and small-cart fees', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj2-5', 'fpj1-5', 'fpj2-3']},
+    'instamart': {'title': 'How Instamart makes money, and why it loses ₹69 an order', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj2-5', 'fpj2-3', 'fpj7-2']},
+    'phonepe': {'title': 'How PhonePe makes money: loans, not UPI payments', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj2-4', 'fpj5-1', 'tsk2-1']},
+    'chatgpt': {'title': 'How ChatGPT makes money in India: ads or subscribers?', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['aip5-1', 'aip5-5', 'aip5-4']},
+    'kite': {'title': 'How Zerodha makes money when delivery trades are free', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj2-4', 'fpj5-4', 'fpj1-3']},
+    'cred': {'title': 'How CRED makes money: loans inside a rewards app', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj2-4', 'fpj1-5', 'fpj5-1']},
+    'linkedin': {'title': 'Why LinkedIn job applications get no reply', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj5-3', 'fpj1-1', 'fpj11-3']},
+    'notion': {'title': 'Notion AI limits and pricing in India, explained', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['aip5-4', 'aip5-1', 'aip6-3']},
+    'wrapped': {'title': 'Spotify Wrapped 2026: why everyone shares it', 'published': '2026-12-08', 'lessons': ['fpj7-3', 'fpj5-1', 'fpj5-5']},
+}
+# other pages whose sitemap entry carries a date
+PAGE_DATES = {'india-app-numbers': '2026-12-20'}
+NOT_ARTICLES = {'home', 'about', 'sessions', 'find-the-leak', 'india-app-numbers', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile', 'practise', 'done'}
 # pages that make sense only for one person: kept out of Google and the sitemap
 NOINDEX = {'privacy', 'profile', 'practise', 'done'}
 VIEW_RE = re.compile(r'<(section|article) class="(view[^"]*)" id="v-([a-z0-9-]+)"([^>]*)>')
@@ -207,12 +234,61 @@ def late_course_css(page, out):
     return COURSE_CSS.sub('', page).replace('</head>', link + '</head>', 1)
 
 
+# The calculators, share row, lesson links, leak game and numbers page have their own small files (js/lab/).
+# Only pages that use them load them.
+LAB_USE = re.compile(r'<div data-lab=|class="shr"|class="nm-l"|data-leak ')
+
+
+def lab_files(page, out):
+    if not LAB_USE.search(page):
+        return page
+
+    def put(name):
+        base, ext = name.rsplit('.', 1)
+        body = open(os.path.join(ROOT, 'js', 'lab', name), encoding='utf-8').read()
+        if ext == 'css':
+            body = dark.dark(body)
+        url = asset_name(body, ext).replace('assets/', 'assets/%s.' % base)
+        with open(os.path.join(out, url), 'w', encoding='utf-8') as f:
+            f.write(body)
+        return '/' + url
+    page = page.replace('</head>', '<link rel="stylesheet" href="%s">\n</head>' % put('lab.css'), 1)
+    js = ['lab.js'] + (['leak.js'] if 'data-leak ' in page else [])
+    return page.replace('</body>', ''.join('<script src="%s" defer></script>\n' % put(n) for n in js) + '</body>', 1)
+
+
+# Night mode: follows the phone or computer until someone taps the switch, then keeps their choice (localStorage tml-theme).
+# It runs before anything is drawn, so a page never flashes white first. Printing is always light.
+THEME = ('<script>(function(){var d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)"),k="tml-theme";'
+         'function saved(){try{return localStorage.getItem(k)}catch(e){}}'
+         'function set(){var n=(saved()||(m.matches?"dark":"light"))==="dark",t=document.querySelector("meta[name=theme-color]");'
+         'd.setAttribute("data-theme",n?"dark":"light");if(t)t.content=n?"#071d38":"#dbf2fc";'
+         'document.querySelectorAll("[data-night]").forEach(function(b){b.setAttribute("aria-pressed",n)})}'
+         'set();m.addEventListener&&m.addEventListener("change",set);addEventListener("storage",function(e){if(e.key===k)set()});'
+         'addEventListener("DOMContentLoaded",set);addEventListener("pageshow",set);'
+         'addEventListener("beforeprint",function(){d.setAttribute("data-theme","light")});addEventListener("afterprint",set);'
+         'document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("[data-night]"))return;'
+         'var v=d.getAttribute("data-theme")==="dark"?"light":"dark";try{localStorage.setItem(k,v)}catch(x){}set();d.setAttribute("data-theme",v);dispatchEvent(new Event("tml-theme"));'
+         'if(window.tmlEvent)tmlEvent("night_mode",{on:v})})})()</script>\n')
+STYLE = re.compile(r'(<style[^>]*>)(.*?)(</style>)', re.S)
+
+
+def night(page, out):
+    page = STYLE.sub(lambda m: m.group(1) + dark.dark(m.group(2)) + m.group(3), page)
+    # one small file with the night values of the named colours, shared by every page
+    name = asset_name(dark.BASE, 'css')
+    with open(os.path.join(out, name), 'w', encoding='utf-8') as f:
+        f.write(dark.BASE)
+    page = page.replace('</title>', '</title>\n' + THEME, 1)
+    return page.replace('</head>', '<link rel="stylesheet" href="/%s">\n</head>' % name, 1)
+
+
 def write_pages(out, built):
     os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
     files, data = hashed_files(out), {n: hashed_json(out, n) for n in ('search.json', 'practice.json')}
     fixed = []
     for path, page in built:
-        page = files(late_course_css(page, out))
+        page = files(lab_files(late_course_css(night(page, out), out), out))
         for n, url in data.items():
             page = page.replace("'/%s'" % n, "'%s'" % url)
         fixed.append((path, page))
@@ -327,6 +403,8 @@ COURSE_TOPICS = {
 
 # words people search for that a page or lesson doesn't use in its title
 SEARCH_WORDS = {
+    'find-the-leak': ['game', 'quiz', 'play', 'leak', 'practice', 'practise'],
+    'india-app-numbers': ['data', 'stats', 'statistics', 'numbers', 'unit economics', 'revenue per user', 'platform fee', 'orders per store', 'aov', 'average order value', 'ebitda per order', 'upi market share'],
     'sessions': ['1:1', 'one on one', 'sessions', 'session', 'booking', 'book a call', 'call', 'mentor', 'mentorship', 'mentoring', 'mock interview', 'resume review', 'coaching', 'topmate'],
     'guide-india': ['salary', 'salaries', 'pay', 'ctc', 'package', 'jobs in india', 'pm jobs', 'india jobs', 'levels', 'negotiation'],
     'guide-questions': ['interview questions', 'question bank'],
@@ -412,6 +490,87 @@ def no_questions(views, keys):
     return [k for k in every if k not in have]
 
 
+# ---------- what every teardown gets: its date, a share row, and links to the lessons behind it ----------
+ICONS = {
+    'share': '<path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+    'whatsapp': '<path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l.8-1.8-2-1-.9.9c-1.2-.5-2-1.3-2.5-2.5l.9-.9-1-2z"/>',
+    'linkedin': '<path d="M4 9.5V20M4 5v.01M9.5 20V9.5M9.5 14c0-2.5 1.5-4.5 4.5-4.5s5 2 5 5V20"/>',
+    'link': '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',
+    'picture': '<path d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/>',
+}
+MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+
+
+def icon(k):
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' % ICONS[k]
+
+
+def day(iso):
+    y, m, d = iso.split('-')
+    return '%d %s %s' % (int(d), MONTHS[int(m) - 1], y)
+
+
+def lesson_names(views):
+    names = {}
+    for c in views.values():
+        for m in SECTION_RE.finditer(c):
+            h2 = re.search(r'<h2>(.*?)</h2>', m.group(5), re.S)
+            names['%s%s-%s' % m.group(1, 2, 3)] = (COURSES[m.group(1)][0], m.group(4), text(h2.group(1)))
+    for l in tsk_lessons():
+        names['tsk' + l['n'].replace('.', '-')] = (COURSES['tsk'][0], l['n'], text(l['t']))
+    return names
+
+
+def teardown_extras(r, chunk, h1t, names):
+    url, t = SITE + url_of(r), TEARDOWNS.get(r, {})
+    if not t:
+        print('note: %s has no entry in TEARDOWNS (tools/build_pages.py), so it shows no date and no lessons' % r)
+    esc = lambda x: html.escape(x, quote=True)
+    date = t.get('updated') or t.get('published')
+    when = '<span>%s<time datetime="%s">%s</time></span>' % ('Updated ' if t.get('updated') else '', date, day(date)) if date else ''
+    share = '<span class="byl-w"><button type="button" class="byl-s" data-shtop data-t="%s" data-u="%s">%sShare</button></span>' % (esc(h1t), url, icon('share'))
+    chunk = re.sub(r'(<div class="byline">.*?)(</div>)', lambda m: m.group(1) + when + share + m.group(2), chunk, count=1, flags=re.S)
+    q = lambda x: quote(x, safe='')
+    box = ('<div class="shr"><p class="lab-k">Share this teardown</p><div class="shr-b">'
+           '<a href="https://wa.me/?text=%s" target="_blank" rel="noopener" data-sh="whatsapp">%s WhatsApp</a>'
+           '<a href="https://www.linkedin.com/sharing/share-offsite/?url=%s" target="_blank" rel="noopener" data-sh="linkedin">%s LinkedIn</a>'
+           '<button type="button" data-copy="%s" data-m="copy_link">%s <span>Copy link</span></button>' % (q(h1t + ' ' + url), icon('whatsapp'), q(url), icon('linkedin'), url, icon('link')))
+    card = 'shots/og-td-%s.jpg' % r
+    if os.path.exists(os.path.join(ROOT, card)):
+        box += '<a href="/%s" download="the-metric-lens-%s.jpg" data-sh="picture">%s Save the picture</a>' % (card, r, icon('picture'))
+    box += '</div></div>\n    '
+    les = ''
+    if t.get('lessons'):
+        les = '<aside class="les"><p class="lab-k">Practise this</p><h3>The lessons behind this teardown</h3><div class="les-l">%s</div></aside>\n    ' % ''.join(
+            '<a href="#%s"><small>%s · Lesson %s</small><b>%s</b></a>' % (i, html.escape(names[i][0]), names[i][1], html.escape(names[i][2])) for i in t['lessons'])
+    for mark, add in (('<div class="share">', les), ('<p class="srcs"', box)):
+        if add:
+            at = chunk.rfind(mark)
+            assert at > 0, '%s: no %s to put the extras before' % (r, mark)
+            chunk = chunk[:at] + add + chunk[at:]
+    return chunk
+
+
+def crumbs(*steps):
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(steps)]}
+
+
+PERSON = {'@type': 'Person', 'name': AUTHOR, 'url': SITE + '/about/'}
+
+
+# hours for the whole course, as its own page says
+WORKLOAD = {'first-pm-job': 'PT66H', 'guide-ai-pm': 'PT40H', 'tech-skills': 'PT43H'}
+
+
+def course_ld(r):
+    name = next(n for n, v in COURSES.values() if v == r)
+    return {'@type': 'Course', 'name': name, 'description': DESCS[r], 'url': SITE + url_of(r), 'inLanguage': 'en-IN', 'isAccessibleForFree': True,
+            'provider': {'@type': 'Organization', 'name': NAME, 'url': SITE + '/'}, 'instructor': PERSON,
+            'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'INR', 'category': 'Free'},
+            'hasCourseInstance': {'@type': 'CourseInstance', 'courseMode': 'Online', 'courseWorkload': WORKLOAD[r]}}
+
+
 def main(out):
     src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     # <!-- NEEDS:view --> ... <!-- /NEEDS --> blocks link to a view that may not exist yet
@@ -466,6 +625,13 @@ def main(out):
         elif os.path.exists(p):
             shutil.copy2(p, os.path.join(out, f))
 
+    names = lesson_names(views)
+    for f in ('js/tsk/tsk.css',):
+        p = os.path.join(out, f)
+        if os.path.exists(p):
+            css = dark.dark(open(p, encoding='utf-8').read(), room=True)
+            with open(p, 'w', encoding='utf-8') as fh:
+                fh.write(css)
     pages = []
     built = []
     for r in order:
@@ -486,12 +652,18 @@ def main(out):
             title = NAME + ': PM teardowns, guides and templates'
             desc = None  # keep the site description already in the head
         else:
-            title = h1t + ' · ' + NAME
+            title = (TEARDOWNS[r]['title'] if r in TEARDOWNS else h1t) + ' · ' + NAME
+        teardown = r not in NOT_ARTICLES and r != 'teardowns' and not re.match(r'(guide|first-pm-job|tech-skills)\b', r)
+        if teardown:
+            chunk = teardown_extras(r, chunk, h1t, names)
         # link-preview image: courses, guides, the toolkit and sessions have their own card, teardowns keep
         # their own first screen, every other page gets the site card (never a random shot)
         img = re.search(r'<img src="(shots/[^"]+\.(?:jpe?g|png))"', own)
         card = next((c for pat, c in OG_FOR if re.fullmatch(pat, r)), None)
-        if card:
+        td_card = 'shots/og-td-%s.jpg' % r
+        if teardown and os.path.exists(os.path.join(ROOT, td_card)):
+            img_rel, img_alt = td_card, h1t
+        elif card:
             img_rel, img_alt = card
         elif img and r not in NOT_ARTICLES and r != 'teardowns' and not r.startswith('guide-'):
             img_rel, img_alt = img.group(1), h1t
@@ -543,12 +715,29 @@ def main(out):
                   'publisher': {'@type': 'Organization', 'name': NAME, 'url': SITE + '/'}}
         else:
             ld = None
+        if teardown:
+            dates = TEARDOWNS.get(r, {})
+            if dates.get('published'):
+                ld.update(datePublished=dates['published'], dateModified=dates.get('updated') or dates['published'])
+            ld = [ld, crumbs(('Teardowns', '/teardowns/'), (h1t, url_of(r)))]
+        elif r in WORKLOAD:
+            ld = [{'@context': 'https://schema.org', **course_ld(r)}, crumbs(('Courses', '/courses/'), (h1t, url_of(r)))]
+        elif r == 'courses':
+            ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': i + 1, 'item': course_ld(v)} for i, v in enumerate(v for _, v in COURSES.values() if v in views)]}
+        elif r == 'about':
+            ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'mainEntity': {
+                **PERSON, 'jobTitle': 'Product manager', 'image': SITE + '/shots/me.webp', 'sameAs': ['https://www.linkedin.com/in/mayankt141', 'https://themetriclens.substack.com']}}
+        elif r == 'india-app-numbers':
+            ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': h1t, 'description': desc, 'url': canon, 'dateModified': PAGE_DATES[r], 'author': PERSON}
         # lesson ids (aipN-M, fpjN-M, tskN-M) go to their module page, only when that module exists
         mods = {'aip': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'guide-ai-pm-\d+', v)),
                 'fpj': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'first-pm-job-\d+', v)),
                 'tsk': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'tech-skills-\d+', v))}
         boot = '<script>window.TML_HOME="v-%s";(function(m,n){window.TML_GO=function(h){if(m[h])return m[h];var x=/^(aip|fpj|tsk)(\\d+)-\\d+$/.exec(h);if(!x||n[x[1]].indexOf(+x[2])<0)return null;return {aip:"/guide-ai-pm-",fpj:"/first-pm-job-",tsk:"/tech-skills-"}[x[1]]+x[2]+"/#"+h}})(%s,%s);</script>' % (
             r, json.dumps(go_map, separators=(',', ':')), json.dumps(mods, separators=(',', ':')))
+        if r in TEARDOWNS:
+            boot = '<script>window.TML_TITLE=%s</script>\n' % json.dumps(title, ensure_ascii=False) + boot
         extra = boot + ('\n<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False) if ld else '')
         page = page.replace('</title>', '</title>\n' + extra, 1)
 
@@ -568,7 +757,8 @@ def main(out):
         path = os.path.join(out, 'index.html') if r == 'home' else os.path.join(out, r, 'index.html')
         built.append((path, page))
         if r not in NOINDEX:
-            pages.append(canon)
+            t = TEARDOWNS.get(r, {})
+            pages.append((canon, t.get('updated') or t.get('published') or PAGE_DATES.get(r)))
 
     search_index(views, out)
     keys = practice_bank(views, out)
@@ -580,8 +770,8 @@ def main(out):
 
     with open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-        for u in pages:
-            f.write('  <url><loc>%s</loc></url>\n' % u)
+        for u, date in pages:
+            f.write('  <url><loc>%s</loc>%s</url>\n' % (u, '<lastmod>%s</lastmod>' % date if date else ''))
         f.write('</urlset>\n')
     print('built %d pages into %s' % (len(pages) + 1, out))
 

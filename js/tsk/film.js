@@ -53,14 +53,25 @@ const HT={phone:50,server:42,db:46,bot:62,tiffin:44,bike:52,sheet:48,laptop:40,l
 const isP=t=>t in PEOPLE,topOf=(a,s)=>a.ty==='card'?a.h/2:(isP(a.ty)?72:HT[a.ty])*s,botOf=(a,s)=>a.ty==='card'?a.h/2:(isP(a.ty)?60:a.ty==='bot'?52:HT[a.ty])*s;
 function compile(d){let t=0;const fr=d.f.map(([cap,dur,cmds])=>{const f={cap,t0:t,dur,ev:[]};const n=cmds.filter(c=>c[0]==='~').length;let at=.15,k=0;const L=n?(dur-1.1)/n:0;
   cmds.forEach(c=>{if(c[0]==='~'){at=Math.max(at,.15+.1*k);f.ev.push({c,at,len:Math.min(L,2.2)*.92});at+=L}else f.ev.push({c,at:at+(c[0]==='+'?.1*k++:0)})});t+=dur;return f});return{fr,len:t}}
+let soundOn=true;try{soundOn=localStorage.getItem('tml-voice')!=='off'}catch(e){}
 function mount(el,d){
  const {fr,len}=compile(d);const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
  const ticks=fr.slice(1).map(f=>`<i style="left:${f.t0/len*100}%"></i>`).join('');
  el.innerHTML=`<figure class="tf"><div class="tf-stage"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.t)}"><g class="bg"></g><g class="as"></g><g class="fx"></g></svg><button type="button" class="tf-big" aria-label="Play: ${esc(d.t)}"><span><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="currentColor"/></svg></span><b>${esc(d.t)}</b><small>${mm(len)}</small></button></div><figcaption class="tf-cap"></figcaption>
- <div class="tf-bar"><button type="button" class="tf-play" aria-label="Play"></button><div class="tf-seek"><div class="tf-tk">${ticks}</div><input type="range" min="0" max="${len.toFixed(2)}" step="0.05" value="0" aria-label="Move through the video"></div><span class="tf-time"></span><button type="button" class="tf-spd" aria-label="Playback speed">1x</button><button type="button" class="tf-full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button></div></figure>`;
+ <div class="tf-bar"><button type="button" class="tf-play" aria-label="Play"></button><div class="tf-seek"><div class="tf-tk">${ticks}</div><input type="range" min="0" max="${len.toFixed(2)}" step="0.05" value="0" aria-label="Move through the video"></div><span class="tf-time"></span>${d.v?'<button type="button" class="tf-snd"></button>':''}<button type="button" class="tf-spd" aria-label="Playback speed">1x</button><button type="button" class="tf-full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button></div></figure>`;
  const q=s=>el.querySelector(s),fig=q('.tf'),as=q('.as'),fx=q('.fx'),bgG=q('.bg'),cap=q('.tf-cap'),R=q('input'),tm=q('.tf-time'),bp=q('.tf-play'),big=q('.tf-big');
  const nodes={};let curBg='',curCap=-1,t=0,playing=false,last=0,spd=1,raf=0;
+ /* the voice. While it plays, its clock moves the picture. If it's off, late or missing, the picture runs on its own clock and the captions tell the story */
+ let au=null,wait=0;const sb=q('.tf-snd');
+ const snd=()=>!!d.v&&soundOn;
+ const auOn=()=>{if(!snd())return;if(!au){au=new Audio(d.v);au.preload='auto'}au.playbackRate=spd;if(Math.abs(au.currentTime-t)>.12)au.currentTime=t;wait=0;const p=au.play();if(p)p.catch(()=>{wait=9})},auOff=()=>{if(au)au.pause()};
+ const step=dt=>{if(!snd()||!au||au.error||au.ended)return t+dt*spd;
+  if(!au.paused&&!au.seeking&&au.readyState>2){if(wait>=2.5&&Math.abs(au.currentTime-t)>.3){au.currentTime=t;wait=0;return t}wait=0;return Math.max(t,au.currentTime)}
+  wait+=dt;return wait<2.5?t:t+dt*spd};
+ const sic=()=>{if(!sb)return;sb.setAttribute('aria-label',soundOn?'Turn the voice off':'Turn the voice on');sb.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/><path d="${soundOn?'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11':'M16 9.5l5 5M21 9.5l-5 5'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`};
+ if(sb){sic();sb.onclick=()=>{soundOn=!soundOn;try{soundOn?localStorage.removeItem('tml-voice'):localStorage.setItem('tml-voice','off')}catch(e){}document.dispatchEvent(new Event('tf-sound'))}}
+ document.addEventListener('tf-sound',()=>{sic();if(playing)soundOn?auOn():auOff()});
  const node=a=>{const k=a.id+'|'+a.ty+'|'+(a.ty==='card'?a.lb:'');let n=nodes[a.id];if(n&&n.k===k)return n;if(n)n.g.remove();
   const g=document.createElementNS(NS,'g'),m={k,g};if(a.ty==='card'){const b=textBox(a.lb.split('/').map(x=>x.trim()),18.5,{st:I,py:18,px:32,r:12});m.h=b.h;m.w=b.w;g.innerHTML='<g class="in">'+b.s+'</g>'}else g.innerHTML='<g class="in">'+(isP(a.ty)?person(PEOPLE[a.ty]):PROPS[a.ty]())+'</g><g class="lb"></g><g class="mk"></g>';if(a.ty==='card')g.innerHTML+='<g class="lb"></g><g class="mk"></g>';
   as.append(g);['in','lb','mk','ey','bd','m0','m1'].forEach(c=>m[c]=g.querySelector('.'+c));m.lg=[...g.querySelectorAll('.lg')];m.ar=[...g.querySelectorAll('.ar')];m.wh=[...g.querySelectorAll('.wh')];m.bl=[...g.querySelectorAll('.bl')];m.sp=g.querySelector('.sp');m.hh=g.querySelector('.hh');m.hm=g.querySelector('.hm');nodes[a.id]=m;return m};
@@ -100,14 +111,15 @@ function mount(el,d){
   fx.innerHTML=out;if(ci!==curCap){curCap=ci;cap.textContent=fr[ci].cap}
   R.value=t;R.style.setProperty('--p',t/len*100+'%');R.setAttribute('aria-valuetext',mm(t)+' of '+mm(len));tm.textContent=mm(t)+' / '+mm(len)}
  const ic=()=>{bp.innerHTML=`<svg viewBox="0 0 24 24">${playing?'<path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor"/>':t>=len-.05?'<path d="M12 5a7 7 0 1 1-6.7 5M12 1v8l-5-4z" fill="none" stroke="currentColor" stroke-width="2.2"/>':'<path d="M7 4l14 8-14 8z" fill="currentColor"/>'}</svg>`;bp.setAttribute('aria-label',playing?'Pause':t>=len-.05?'Play again':'Play')};
- const loop=n=>{if(!playing)return;if(!el.isConnected){playing=false;return}const dt=Math.min(.1,(n-last)/1000);if(n-last>=30){last=n;render(t+dt*spd);if(t>=len){playing=false;ic();fig.classList.add('seen');d.onend&&d.onend();return}}raf=requestAnimationFrame(loop)};
- const play=()=>{big.hidden=true;if(t>=len-.05)render(0);playing=true;last=performance.now();ic();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);document.dispatchEvent(new CustomEvent('tf-play',{detail:el}))},pause=()=>{playing=false;cancelAnimationFrame(raf);ic()};
+ const loop=n=>{if(!playing)return;if(!el.isConnected){playing=false;auOff();return}const dt=Math.min(.1,(n-last)/1000);if(n-last>=30){last=n;render(step(dt));if(t>=len){playing=false;auOff();ic();fig.classList.add('seen');d.onend&&d.onend();return}}raf=requestAnimationFrame(loop)};
+ const play=()=>{big.hidden=true;if(t>=len-.05)render(0);playing=true;last=performance.now();ic();auOn();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);document.dispatchEvent(new CustomEvent('tf-play',{detail:el}))},pause=()=>{playing=false;auOff();cancelAnimationFrame(raf);ic()};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});
  document.addEventListener('tf-play',e=>{if(e.detail!==el&&playing)pause()});
  big.onclick=()=>{play();bp.focus({preventScroll:true})};bp.onclick=()=>playing?pause():play();q('.tf-stage').addEventListener('click',e=>{if(!big.hidden||e.target.closest('button'))return;playing?pause():play()});
  let was=false,drag=false;const down=()=>{if(!drag){drag=true;was=playing;pause()}},up=()=>{if(drag){drag=false;if(was&&t<len-.05)play();else ic()}};
  R.addEventListener('pointerdown',down);R.addEventListener('input',()=>{if(!drag&&playing){was=true;pause();drag=true}big.hidden=true;render(+R.value);ic()});R.addEventListener('change',up);R.addEventListener('pointerup',up);R.addEventListener('pointercancel',up);
- q('.tf-spd').onclick=e=>{spd=spd===1?1.5:spd===1.5?.75:1;e.currentTarget.textContent=(spd===1.5?'1.5':spd)+'x'};
+ q('.tf-spd').onclick=e=>{spd=spd===1?1.5:spd===1.5?.75:1;if(au)au.playbackRate=spd;e.currentTarget.textContent=(spd===1.5?'1.5':spd)+'x'};
  const fb=q('.tf-full');if(!fig.requestFullscreen)fb.hidden=true;else fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else fig.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})};
  render(Math.min(len,fr[0].dur*.8));const c0=curCap;cap.textContent=fr[0].cap;t=0;R.value=0;R.style.setProperty('--p','0%');tm.textContent='0:00 / '+mm(len);ic();
- return{seek:render,play,pause,len,get t(){return t},get playing(){return playing}}}
+ return{seek:render,play,pause,len,get voice(){return au},get t(){return t},get playing(){return playing}}}
 return{mount}})();

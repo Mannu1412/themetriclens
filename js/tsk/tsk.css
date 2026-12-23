@@ -172,6 +172,7 @@ html.tsk-on body{background:#fff}
 :is(.tk-picks,.tk-spot) button.right::after,.tk-ord li.ok>span::after{content:' ✓';font-weight:700;color:var(--ok)}
 .tk-keys{display:none}
 @media(pointer:coarse){.tk-keys{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;background:#0b3a70}.tk-sheet .tk-keys{background:var(--pale)}.tk-api .tk-keys{padding:8px 0 0;background:none}.tsk-room .tk-keys button{flex:none;min-width:42px;height:42px;padding:0 10px;border:0;border-radius:9px;background:#fff;color:var(--ink);font:600 16px var(--code)}.tk-sheet .tk-keys button{border:1.5px solid var(--line)}}
+@media(max-width:380px){.tf-bar{gap:4px 5px;padding-inline:9px}.tsk-room .tf-bar button{width:44px;height:44px}.tf-time{font-size:13px;letter-spacing:-.01em}}
 
 /* course page and module pages of "Technical skills for non-tech people" (lesson styles are above) */
 html.fpj-pend .tsk-mod .aip-shell,html.fpj-out .tsk-mod .aip-shell{display:none!important}

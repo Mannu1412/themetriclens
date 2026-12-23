@@ -51,3 +51,39 @@ themetriclens.com must be in Firebase console > Authentication > Settings > Auth
 - Auth starts with `initializeAuth` and no popup helper. `getAuth()` made phones and Safari load Google's sign-in iframe before reporting who is signed in, so course pages sat on "Checking your sign-in". `signInWithPopup` gets `browserPopupRedirectResolver` directly, and signed-out visitors warm it up in the background (`getRedirectResult`), which Safari needs to allow the popup.
 - The page no longer waits for Firebase: the boot script in gen.py shows lessons at once when the `tml-acct` hint says someone is signed in on this device, otherwise the sign-up card, and adds a modulepreload for the bundle. tml-auth.js corrects it when it knows.
 - tools/build_pages.py moves the big shared style/script blocks to content-hashed files in /assets/ (cached for a year by _headers) and copies tml-auth.js to /assets/tml-auth.<hash>.js, rewriting every '/js/tml-auth.js' reference. It also adds hover/touch prefetch for links to other pages.
+
+## Admin page and learning activity (added 2026-12-22)
+- `tml-admin.js`: the whole "Learners and answers" page (Overview, Learners, Project answers). gen.py copies it to `js/tml-admin.js`; tml-auth.js imports it only for admins and passes Firestore calls in, so it has no imports of its own.
+- `users/{uid}.stats`: `days[YYYY-MM-DD]` {v: visits, l: lessons done, m: minutes}, `at[course_lesson]` when it was done, `min` and `miss` per lesson, `dev` device type, `src` first source (from `tml-src`, set by acct.js). Sent as increments; unsent counts wait in `tml-stats` on the device. Minutes count only while a lesson is on screen and the person touched the page in the last 2 minutes. The learner can write their own stats, so treat them as a guide, not proof.
+- `learnerNotes/{uid}`: private label, note, follow-up date and last email date. Needs the rules in `firestore.rules` published; until then the page works without notes.
+- Nudges (`QUIET`, `NUDGES`, `GAP` at the top of tml-admin.js): first at 3 days away, one more a week later, then none. Opened in the admin's own email app, never sent by the site. `learnerNotes.nudges` counts them.
+- Submissions have a third status, `again` (another try). Sending a new version sets it back to `submitted`.
+- GA4 events: sign_up, login, lesson_done, project_sent.
+- Local test: emulators need firebase-tools@14 with Java 21.
+
+## Learner tools (added 2026-12-23)
+Source: `plus/`. gen.py writes `plus.css` and `plus.js` into index.html as their own blocks, `extra_views()` adds /practise/ and /done/, and `plus/netlify/` goes to `netlify/functions` and `netlify/lib`.
+- **Under every lesson** (`tmlTools`): Save lesson, Ask a question, Study it with AI. The technical skills player calls `tmlTools` itself (tsk.js).
+- **Local keys** (synced in `users/{uid}.progress`): `tml-saved`, `tml-week`, `tml-prac` (newest `t` wins), `tml-plan` (newest `u` wins).
+- **Firestore:** `questions/{auto}`, `reviews/{uid_course}`, `certs/{12 characters}` (completion pages, readable by anyone with the link), `reviewed/{uid}` (which projects have feedback, written by the admin page), `public/{qa-fpj, qa-aip, qa-tsk, reviews, mail}` (`j` is a JSON string the site reads without signing in). `mail/*` is a log of sent emails that only the server uses. **The new rules must be published before this goes live.**
+- The admin page rebuilds `public/*` and `reviewed/*` every time it loads, so deleted or changed questions and reviews come off the site then.
+- **Search and practice:** tools/build_pages.py writes `search.json` and `practice.json`. `PRACTICE_SKIP` lists technical skills questions that make no sense away from their film or chart. Check it when those lessons change.
+- **Home screen:** `manifest.webmanifest`, `sw.js`, `icon-*.png`. The service worker takes pages from the network first. To test it on localhost, set `localStorage['tml-sw'] = '1'`.
+
+## Emails that send themselves
+`netlify/functions/mail.mjs` runs hourly from 9:30 am to 7:30 pm in India and does nothing until these Netlify environment variables exist: `RESEND_API_KEY`, `FIREBASE_KEY`, `MAIL_FROM`. Optional: `MAIL_REPLY_TO`, and `MAIL_ONLY_TO` (test mode: only this address gets emails).
+- Feedback and answers: once each. Nudges: after 3 days away, once more a week later, then never. Same numbers as tml-admin.js, and it respects the "Do not email" label and the learner's own choices.
+- Addresses come from Firebase Auth and must be confirmed. What a learner's document says is never used.
+- `netlify/functions/emails.mjs` is the page behind the stop link.
+- While it runs, the admin page hides "due a nudge" (it reads `public/mail`).
+
+## Profile page (redone 2026-12-23)
+- Four tabs, one panel each (`data-pf-panel` in gen.py `profile_page`): Courses, Projects, Notes, Account. The address keeps the tab (/profile/#pf-notes). Older links such as #pf-questions open the right tab.
+- Progress is always one module at a time: `tmlStep` / `tmlStepPaint` at the top of AIP-JS (source: ai-pm-path-build/aip.js), used by all three courses and the profile. Don't bring back "x of 99 lessons".
+- Projects come from `projects` in the lesson list (`cat[...]['projects']` in gen.py) and are grouped by course. A new course with projects needs only its own list there, plus its keys in the database rules.
+- "New for you" and the number on the Projects tab: replies not opened yet (`tml-read`, synced). Replies older than 14 days never count as new.
+- A project or question opens on its own (`paintRead` in plus.js) with a Back button. The open one is kept in the history entry (`history.state.tmlRead`), and tabs add history entries too, so the phone's Back button goes back one step instead of leaving the page.
+- Learner screens say "Mayank", not "me" or "my". A reply is labelled just "Feedback" or "Answer".
+- The CSS of the older course styles sits in a layer, and an `!important` there beats one in plus.css. Remove the old rule instead of overriding it.
+- `tml-acct.a` remembers that someone is an admin, only so the menu link shows at once (phones too). The admin page checks again.
+- Search: `COURSE_TOPICS` in tools/build_pages.py lists what people type when they mean a course. Course first, then its module, then lessons.

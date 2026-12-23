@@ -34,6 +34,85 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // private notes about a learner (label, note, follow-up date): only admins can read or write them.
+    // The learner can only remove the document, which happens when they delete their account.
+    match /learnerNotes/{uid} {
+      allow read, create, update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // questions about a lesson. Only the learner who asked and admins can read one.
+    // Answers that Mayank chooses to show go into public/qa-<course>, without the learner's name.
+    match /questions/{id} {
+      function ask() {
+        let d = request.resource.data;
+        return signedIn() && request.auth.token.email_verified == true
+          && d.keys().hasOnly(['uid', 'name', 'email', 'l', 't', 'q', 'status', 'askedAt'])
+          && d.uid == request.auth.uid && d.status == 'open'
+          && d.l is string && d.l.matches('(fpj|aip|tsk)_[0-9]{1,2}[.][0-9]{1,2}')
+          && d.t is string && d.t.size() <= 200
+          && d.name is string && d.name.size() <= 100 && d.email is string && d.email.size() <= 200
+          && d.q is string && d.q.size() >= 5 && d.q.size() <= 1500
+          && d.askedAt == request.time;
+      }
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if ask();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['answer', 'pq', 'pub', 'status', 'answeredAt']);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // one review per learner per course: id is <uid>_<course>
+    match /reviews/{id} {
+      function mine() {
+        let d = request.resource.data;
+        return signedIn() && request.auth.token.email_verified == true
+          && d.uid == request.auth.uid && d.c in ['fpj', 'aip', 'tsk'] && id == request.auth.uid + '_' + d.c
+          && d.stars is int && d.stars >= 1 && d.stars <= 5
+          && d.good is string && d.good.size() <= 800 && d.bad is string && d.bad.size() <= 1500
+          && d.name is string && d.name.size() <= 100 && d.ok is bool && d.at == request.time;
+      }
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if mine() && request.resource.data.keys().hasOnly(['uid', 'c', 'stars', 'good', 'bad', 'name', 'ok', 'at']);
+      allow update: if (mine() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stars', 'good', 'bad', 'name', 'ok', 'at']))
+                    || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shown']));
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // completion pages (/done/?p=<id>): anyone who has the link can open one, nobody can list them
+    match /certs/{id} {
+      function link(d, k) { return !(k in d) || (d[k] is string && d[k].size() <= 300 && d[k].matches('https://.+')); }
+      function label(d, k) { return !(k in d) || (d[k] is string && d[k].size() <= 80); }
+      function page() {
+        let d = request.resource.data;
+        return signedIn() && request.auth.token.email_verified == true
+          && id.matches('[a-z0-9]{12}')
+          && d.keys().hasOnly(['uid', 'c', 'name', 'd', 't1', 'u1', 't2', 'u2', 't3', 'u3', 'at'])
+          && d.uid == request.auth.uid && d.c in ['fpj', 'aip', 'tsk']
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+          && d.d is string && d.d.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}') && d.at == request.time
+          && link(d, 'u1') && link(d, 'u2') && link(d, 'u3') && label(d, 't1') && label(d, 't2') && label(d, 't3');
+      }
+      allow get: if true;
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if page();
+      allow update: if page() && resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // which projects Mayank has read, shown on a completion page. Only admins write it, so a learner can't claim it.
+    match /reviewed/{uid} {
+      allow get: if true;
+      allow list, create, update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // what the site shows to everyone: answered questions, reviews, and when the emails last ran
+    match /public/{id} {
+      allow get: if true;
+      allow write: if isAdmin();
+    }
+
     // reviewers: add a document whose ID is your user ID (shown on /review.html)
     match /admins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;

@@ -9,6 +9,10 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# the voice in the technical skills cartoons (a new recording gets a new ?name)
+/js/tsk/voice/*
+  Cache-Control: public, max-age=2592000
+
 # the technical skills course: Python that runs in the browser (big files that never change under the same name)
 /js/tsk/py/*
   Cache-Control: public, max-age=2592000

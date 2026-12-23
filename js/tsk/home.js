@@ -35,9 +35,7 @@
       b.nextElementSibling.textContent = on ? "Skipped. It doesn't count towards your completion card." : '';
     });
     const count = p => of(p).filter(i => done[i]).length;
-    $$('[data-tsk-total]').forEach(e => { e.textContent = `${n} of ${total} lessons done`; });
-    $$('[data-tsk-short]').forEach(e => { e.textContent = `${n}/${total}`; });
-    $$('[data-tsk-bar]').forEach(e => { e.style.width = (n / total * 100) + '%'; });
+    if (window.tmlStep) tmlStepPaint('tsk', tmlStep(nd, done, nextUp(done)));
     $$('[data-tsk-ph]').forEach(e => {
       const p = e.dataset.tskPh, k = count(p), all = of(p).length;
       e.textContent = !k ? '' : k === all ? '✓ Done' : `${k}/${all}`;

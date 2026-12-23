@@ -7,11 +7,11 @@ import {
   initializeAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signInWithPopup, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail,
   updateProfile, signOut, connectAuthEmulator, deleteUser, browserLocalPersistence, indexedDBLocalPersistence,
-  browserPopupRedirectResolver, getRedirectResult
+  browserPopupRedirectResolver, getRedirectResult, getAdditionalUserInfo
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc, collection, getDocs,
-  query, orderBy, serverTimestamp, updateDoc
+  serverTimestamp, updateDoc, increment, addDoc, query, where
 } from 'firebase/firestore/lite';
 
 const cfg = window.TML_FB;
@@ -33,9 +33,13 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 /* every course's progress keys, synced to users/{uid}.progress. tml-courses: when each course was started and last opened */
 const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried', 'tml-fpj-date', 'tml-fpj-last',
-  'tml-aip-done', 'tml-aip-port', 'tml-aip-notes', 'tml-aip-tried', 'tml-aip-date', 'tml-aip-last', 'tml-courses'];
-const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried'];
-const VALS = ['tml-fpj-date', 'tml-fpj-last', 'tml-aip-date', 'tml-aip-last'];
+  'tml-aip-done', 'tml-aip-port', 'tml-aip-notes', 'tml-aip-tried', 'tml-aip-date', 'tml-aip-last',
+  'tml-tsk-done', 'tml-tsk-port', 'tml-tsk-notes', 'tml-tsk-date', 'tml-tsk-last', 'tml-courses',
+  'tml-saved', 'tml-prac', 'tml-week', 'tml-plan', 'tml-read'];
+/* half-finished answers inside a lesson: big, so they stay on this device and are cleared on log out */
+const LOCAL = ['tml-tsk-state', 'tml-stats'];
+const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried', 'tml-tsk-done', 'tml-saved', 'tml-week', 'tml-read'];
+const VALS = ['tml-fpj-date', 'tml-fpj-last', 'tml-aip-date', 'tml-aip-last', 'tml-tsk-date', 'tml-tsk-last'];
 const SUB_KEYS = $$('.fpj-submit').map(b => b.dataset.k);
 let user = null;
 let lastSubs = {};
@@ -75,7 +79,7 @@ function formMarkup() {
     <button type="submit" class="btn fpj-mgo">Create account</button>
     <button type="button" class="fpj-mforgot">Forgot your password?</button>
   </form>
-  <p class="fpj-mfine">No spam. Your email is used only for your account and my feedback on your projects. <a href="#privacy">Privacy</a></p>`;
+  <p class="fpj-mfine">No spam. Your email is used only for your account, Mayank's feedback on your projects, help with your course, and two reminders at most if you stop midway. <a href="#privacy">Privacy</a></p>`;
 }
 function setMode(root, m) {
   root.dataset.mode = m;
@@ -93,7 +97,7 @@ function wireForm(root, done) {
   $$('.fpj-mtabs button', root).forEach(b => b.addEventListener('click', () => setMode(root, b.dataset.mode)));
   root.querySelector('.fpj-google').addEventListener('click', async () => {
     err.textContent = '';
-    try { await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver); done(); } catch (e) { err.textContent = msg(e); }
+    try { const r = await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver), a = getAdditionalUserInfo(r); track(a && a.isNewUser ? 'sign_up' : 'login', { method: 'google' }); done(); } catch (e) { err.textContent = msg(e); }
   });
   root.querySelector('.fpj-mforgot').addEventListener('click', async () => {
     const em = f.email.value.trim();
@@ -111,10 +115,10 @@ function wireForm(root, done) {
         await updateProfile(cr.user, { displayName: nm });
         try { await sendEmailVerification(cr.user); } catch (x) {}
         await saveProfile(cr.user, nm);
-        paintAll(cr.user); announce(cr.user);
+        paintAll(cr.user); announce(cr.user); track('sign_up', { method: 'email' });
         toast('Account created. Check your inbox to verify your email, so you can send project answers.');
       } else {
-        await signInWithEmailAndPassword(auth, em, pw);
+        await signInWithEmailAndPassword(auth, em, pw); track('login', { method: 'email' });
       }
       done();
     } catch (x) { err.textContent = msg(x); }
@@ -192,10 +196,9 @@ function paintProfile(u) {
   const set = (sel, t) => $$(sel, pv).forEach(el => { el.textContent = t; });
   set('[data-prof-name]', name);
   set('[data-prof-av]', (name || '?').charAt(0).toUpperCase());
-  set('[data-prof-meta]', [u.email, since && 'learning since ' + since].filter(Boolean).join(' · '));
+  set('[data-prof-meta]', since ? 'Learning since ' + since : '');
   set('[data-prof-email]', u.email || '');
   set('[data-prof-provider]', [isGoogle(u) && 'Google', hasPassword(u) && 'Email and password'].filter(Boolean).join(', ') || 'Email');
-  set('[data-prof-since]', since);
   const vb = pv.querySelector('[data-prof-verify]'); if (vb) vb.hidden = u.emailVerified || isGoogle(u);
   const rb = pv.querySelector('[data-prof-reset]'); if (rb) rb.hidden = !hasPassword(u);
   const f = pv.querySelector('.pf-nameform'); if (f && !f.dataset.touched) f.name.value = u.displayName || '';
@@ -224,7 +227,7 @@ async function saveProfile(u, name) {
 }
 async function pullProgress(u) {
   let cloud = {};
-  try { const s = await getDoc(doc(db, 'users', u.uid)); if (s.exists()) cloud = s.data().progress || {}; } catch (e) { return; }
+  try { const s = await getDoc(doc(db, 'users', u.uid)); if (s.exists()) { cloud = s.data().progress || {}; hasSrc = !!(s.data().stats || {}).src; } } catch (e) { return; }
   const local = readLocal(), merged = {};
   for (const k of MAPS) if (cloud[k] || local[k]) merged[k] = JSON.stringify(Object.assign({}, parse(cloud[k]), parse(local[k])));
   const cc = parse(cloud['tml-courses']), lc = parse(local['tml-courses']), courses = {};
@@ -233,13 +236,20 @@ async function pullProgress(u) {
     courses[id] = { since: pick(a.since, b.since, (x, y) => x < y ? x : y), seen: pick(a.seen, b.seen, (x, y) => x > y ? x : y) };
   });
   if (Object.keys(courses).length) merged['tml-courses'] = JSON.stringify(courses);
-  for (const nk of ['tml-fpj-notes', 'tml-aip-notes']) {
+  for (const nk of ['tml-fpj-notes', 'tml-aip-notes', 'tml-tsk-notes', 'tml-tsk-port']) {
     const ln = parse(local[nk]), cn = parse(cloud[nk]), notes = Object.assign({}, cn);
     Object.keys(ln).forEach(k => { if ((ln[k] || '').trim()) notes[k] = ln[k]; });
     if (Object.keys(notes).length) merged[nk] = JSON.stringify(notes);
   }
+  /* practice: for each question, the device that touched it last wins. Plan: the newest one wins */
+  const cp = parse(cloud['tml-prac']), lp = parse(local['tml-prac']), prac = Object.assign({}, cp);
+  Object.keys(lp).forEach(k => { if (!prac[k] || (lp[k].t || 0) >= (prac[k].t || 0)) prac[k] = lp[k]; });
+  if (Object.keys(prac).length) merged['tml-prac'] = JSON.stringify(prac);
+  const pl = [parse(cloud['tml-plan']), parse(local['tml-plan'])].sort((a, b) => (b.u || 0) - (a.u || 0))[0];
+  if (pl.u) merged['tml-plan'] = JSON.stringify(pl);
   for (const k of VALS) { const v = local[k] || cloud[k]; if (v) merged[k] = v; }
   Object.entries(merged).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
+  startStats(cloud);
   pulled = true;
   window.dispatchEvent(new Event('tml-progress-sync'));
   pushProgress(true);
@@ -250,21 +260,86 @@ const writeProgress = u => setDoc(doc(db, 'users', u.uid), { progress: readLocal
 function pushProgress(now) {
   if (!user || !pulled) return;
   clearTimeout(pushT);
-  pushT = setTimeout(() => { writeProgress(user).catch(() => {}); }, now ? 0 : 1500);
+  pushT = setTimeout(() => { writeProgress(user).catch(() => {}); sendStats(); }, now ? 0 : 1500);
 }
 /* on log out or delete, this device forgets the account's progress (it stays in the account), so the next person on a shared computer starts clean */
 const clearLocal = () => {
-  PKEYS.concat('tml-acct').forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  PKEYS.concat('tml-acct', LOCAL).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   window.dispatchEvent(new Event('tml-progress-sync'));
 };
 async function logOut() {
   clearTimeout(pushT);
-  if (user && pulled) await writeProgress(user).catch(() => {});
+  if (user && pulled) { await writeProgress(user).catch(() => {}); await sendStats(); }
   await signOut(auth);
   clearLocal();
   toast('You\'re logged out. Your progress is saved in your account.');
 }
-window.addEventListener('tml-progress-change', () => pushProgress(false));
+window.addEventListener('tml-progress-change', () => { newLessons(); pushProgress(false); });
+
+/* ---------- learning activity: users/{uid}.stats ----------
+   For the admin page: days active, minutes, when each lesson was done, wrong tries, device type and first source.
+   Counts are sent as increments, so a phone and a laptop never overwrite each other. What hasn't been sent waits
+   in localStorage (tml-stats) and belongs to one account. */
+const DONE = { fpj: 'tml-fpj-done', aip: 'tml-aip-done', tsk: 'tml-tsk-done' };
+const track = (n, p) => { try { if (window.tmlEvent) window.tmlEvent(n, p); } catch (e) {} };
+const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+let known = null, hasSrc = false, lastInput = Date.now();
+const pend = () => { const s = parse(localStorage.getItem('tml-stats')); return user && s.uid === user.uid ? s : { uid: user && user.uid }; };
+const keep = s => { try { localStorage.setItem('tml-stats', JSON.stringify(s)); } catch (e) {} };
+const add = (s, path, n) => { let o = s; path.slice(0, -1).forEach(k => { o = o[k] || (o[k] = {}); }); const k = path[path.length - 1]; o[k] = typeof n === 'number' ? Math.round(((o[k] || 0) + n) * 100) / 100 : n; };
+const doneNow = () => { const o = new Set(); for (const c in DONE) { const d = parse(localStorage.getItem(DONE[c])); Object.keys(d).forEach(k => { if (d[k]) o.add(c + '_' + k); }); } return o; };
+const deviceType = () => { const w = Math.min(screen.width, screen.height), t = matchMedia('(pointer:coarse)').matches; return !t ? 'computer' : w >= 600 ? 'tablet' : 'phone'; };
+function startStats(cloud) {
+  known = new Set();
+  for (const c in DONE) { const d = parse(cloud[DONE[c]]); Object.keys(d).forEach(k => { if (d[k]) known.add(c + '_' + k); }); }
+  newLessons();
+  let seen = null; try { seen = sessionStorage.getItem('tml-visit'); sessionStorage.setItem('tml-visit', user.uid + today()); } catch (e) {}
+  const s = pend();
+  if (seen !== user.uid + today()) { add(s, ['days', today(), 'v'], 1); add(s, ['dev', deviceType()], 1); }
+  if (!hasSrc) { const src = parse(localStorage.getItem('tml-src')); if (src.d) { s.src = src; hasSrc = true; } }
+  keep(s);
+}
+function newLessons() {
+  if (!known || !user) return;
+  const now = doneNow(), s = pend(); let n = 0;
+  now.forEach(k => { if (!known.has(k)) { n++; add(s, ['at', k], new Date().toISOString().slice(0, 16) + 'Z'); track('lesson_done', { course: k.slice(0, 3), lesson: k.slice(4) }); } });
+  if (n) { add(s, ['days', today(), 'l'], n); keep(s); }
+  known = now;
+}
+window.addEventListener('tml-miss', e => { if (!user || !e.detail) return; const s = pend(); add(s, ['miss', e.detail], 1); keep(s); });
+['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => window.addEventListener(t, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
+/* which lesson is on the screen: the player's open lesson, or the lesson section in the middle of the page */
+function onLesson() {
+  const t = window.tskOpen && window.tskOpen();
+  if (t && t.L) return 'tsk_' + t.L.n;
+  const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2), s = e && e.closest('section.aip-mod[data-n]');
+  return s ? s.id.slice(0, 3) + '_' + s.dataset.n : '';
+}
+const TICK = 15;
+let sinceSend = 0;
+setInterval(() => {
+  if (!user || !pulled || document.visibilityState !== 'visible' || Date.now() - lastInput > 120000) return;
+  const n = onLesson(); if (!n) return;
+  const s = pend(); add(s, ['days', today(), 'm'], TICK / 60); add(s, ['min', n], TICK / 60); keep(s);
+  if ((sinceSend += TICK) >= 120) sendStats();
+}, TICK * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sendStats(); });
+let sending = false;
+async function sendStats() {
+  if (!user || !pulled || sending) return;
+  const s = pend(); delete s.uid;
+  if (!Object.keys(s).length) return;
+  sending = true; sinceSend = 0;
+  const u = user, inc = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? increment(v) : v && typeof v === 'object' ? inc(v) : v]));
+  const out = inc(s); if (s.src) out.src = s.src;
+  keep({ uid: u.uid });
+  try { await setDoc(doc(db, 'users', u.uid), { stats: out }, { merge: true }); }
+  catch (e) { /* put it back, together with anything new, and try again later */
+    const back = pend(), put = (o, path) => Object.entries(o).forEach(([k, v]) => v && typeof v === 'object' && k !== 'src' ? put(v, path.concat(k)) : add(back, path.concat(k), v));
+    put(s, []); keep(back);
+  }
+  sending = false;
+}
 
 /* ---------- project submissions ---------- */
 const subId = (uid, k) => uid + '_' + k;
@@ -276,7 +351,9 @@ async function loadSubs(u) {
   }));
   return out;
 }
-const courseSubKeys = () => $$('[data-fpj-sub-row]').map(r => r.dataset.fpjSubRow);
+/* rows on the course page and, on the profile page, every course's projects (from its lesson list) */
+const catProjects = (() => { try { return Object.values(JSON.parse(document.getElementById('tml-cat').textContent)).flatMap(c => (c.projects || []).map(p => p[0])); } catch (e) { return []; } })();
+const courseSubKeys = () => $$('[data-fpj-sub-row]').map(r => r.dataset.fpjSubRow).concat(document.getElementById('v-profile') ? catProjects : []);
 function paintSubmit(box, u, sub) {
   const st = box.querySelector('.fpj-sst'), fb = box.querySelector('.fpj-sfb'), form = box.querySelector('form');
   box.classList.toggle('out', !u);
@@ -284,11 +361,12 @@ function paintSubmit(box, u, sub) {
   box.querySelector('.fpj-sout').hidden = !!u;
   if (!u) { st.textContent = ''; fb.hidden = true; return; }
   if (sub && !form.dataset.touched) { form.answer.value = sub.answer || ''; form.link.value = sub.link || ''; }
-  if (sub && sub.status === 'reviewed') st.innerHTML = `<b>Feedback ready</b> · sent ${esc(fmtDate(sub.submittedAt))}`;
-  else if (sub) st.innerHTML = `<b>Sent ${esc(fmtDate(sub.submittedAt))}.</b> I'll reply within 2 to 3 working days, right here.`;
+  if (sub && sub.status === 'again') st.innerHTML = '<b>Have another go.</b> Read the feedback below, change your answer here, and send it again.';
+  else if (sub && sub.status === 'reviewed') st.innerHTML = `<b>Feedback ready</b> · sent ${esc(fmtDate(sub.submittedAt))}`;
+  else if (sub) st.innerHTML = `<b>Sent ${esc(fmtDate(sub.submittedAt))}.</b> Mayank replies within 2 to 3 working days, right here.`;
   else st.textContent = '';
   form.querySelector('button[type=submit]').textContent = sub ? 'Update my answer' : 'Send my answer';
-  if (sub && sub.feedback) { fb.hidden = false; fb.innerHTML = `<p class="aip-lab">My feedback · ${esc(fmtDate(sub.feedbackAt))}</p><div>${esc(sub.feedback).replace(/\n/g, '<br>')}</div>`; }
+  if (sub && sub.feedback) { fb.hidden = false; fb.innerHTML = `<p class="aip-lab">Feedback · ${esc(fmtDate(sub.feedbackAt))}</p><div>${esc(sub.feedback).replace(/\n/g, '<br>')}</div>`; }
   else fb.hidden = true;
   box.querySelector('.fpj-sverify').hidden = u.emailVerified || (u.providerData || []).some(p => p.providerId === 'google.com');
 }
@@ -312,7 +390,8 @@ function wireSubmit(box) {
       const s = await getDoc(ref);
       lastSubs[box.dataset.k] = s.data();
       paintSubmit(box, user, s.data());
-      toast('Answer sent. I\'ll reply with feedback within 2 to 3 working days.');
+      track('project_sent', { project: box.dataset.k });
+      toast('Answer sent. Mayank replies within 2 to 3 working days.');
     } catch (x) {
       err.textContent = x && x.code === 'permission-denied' ? 'Please verify your email first (check your inbox), then send again.' : msg(x);
     }
@@ -322,24 +401,49 @@ function wireSubmit(box) {
 function paintCourseSubs(u, subs) {
   $$('[data-fpj-sub-row]').forEach(r => {
     const s = subs && subs[r.dataset.fpjSubRow], em = r.querySelector('em');
-    em.textContent = !u ? '' : !s ? 'Not sent' : s.status === 'reviewed' ? 'Feedback ready' : 'Waiting for feedback';
-    r.classList.toggle('fb', !!(s && s.status === 'reviewed'));
+    em.textContent = !u ? '' : !s ? 'Not sent' : s.status === 'again' ? 'Have another go' : s.status === 'reviewed' ? 'Feedback ready' : 'Waiting for feedback';
+    r.classList.toggle('fb', !!(s && s.status !== 'submitted'));
     r.classList.toggle('sent', !!s);
-    const fb = r.querySelector('[data-fpj-sub-fb]');
-    if (fb) { fb.hidden = !(s && s.feedback); if (s && s.feedback) fb.innerHTML = `<p class="aip-lab">My feedback · ${esc(fmtDate(s.feedbackAt))}</p><div>${esc(s.feedback).replace(/\n/g, '<br>')}</div>`; }
   });
-  const all = Object.values(subs || {});
-  $$('[data-prof-sent]').forEach(el => { el.textContent = all.length; });
-  $$('[data-prof-fb]').forEach(el => { el.textContent = all.filter(x => x.status === 'reviewed').length; });
+  window.tmlAuth.subs = subs;
+  window.dispatchEvent(new Event('tml-subs'));
 }
+
+/* ---------- questions, reviews, completion pages, email choices (used by plus.js) ---------- */
+const own = async (c, u = user) => (await getDocs(query(collection(db, c), where('uid', '==', u.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
+/* verified again right before writing, so someone who has just clicked the link in their inbox isn't refused */
+const fresh = async () => { await user.reload(); user = auth.currentUser; await user.getIdToken(true); if (!user.emailVerified) { const e = new Error(); e.code = 'tml/verify'; throw e; } return user; };
+ERR['tml/verify'] = 'Please confirm your email first. The link is in your inbox (check spam too).';
+const api = {
+  msg,
+  mine: c => own(c),
+  async ask(l, t, q) {
+    const u = await fresh();
+    await addDoc(collection(db, 'questions'), { uid: u.uid, name: (u.displayName || '').slice(0, 100), email: (u.email || '').slice(0, 200), l, t: t.slice(0, 200), q: q.slice(0, 1500), status: 'open', askedAt: serverTimestamp() });
+    track('question_asked', { lesson: l });
+  },
+  async review(c, d) {
+    const u = await fresh();
+    await setDoc(doc(db, 'reviews', u.uid + '_' + c), { uid: u.uid, c, stars: d.stars, good: d.good.slice(0, 800), bad: d.bad.slice(0, 1500), name: (u.displayName || '').slice(0, 100), ok: !!d.ok, at: serverTimestamp() }, { merge: true });
+    track('review_sent', { course: c, stars: d.stars });
+  },
+  async page(id, d) { const u = await fresh(); await setDoc(doc(db, 'certs', id), { ...d, uid: u.uid, at: serverTimestamp() }); track('completion_page', { course: d.c }); },
+  dropPage: id => deleteDoc(doc(db, 'certs', id)),
+  dropQuestion: id => deleteDoc(doc(db, 'questions', id)),
+  async mail(d) { const r = doc(db, 'users', user.uid); if (d) await setDoc(r, { mail: d }, { merge: true }); else { const s = await getDoc(r); return (s.exists() && s.data().mail) || {}; } }
+};
 
 /* ---------- delete account ---------- */
 async function deleteAccount() {
   if (!user) return;
-  if (!confirm('Delete your account, your saved progress and your project answers? This can\'t be undone.')) return;
+  if (!confirm('Delete your account with everything in it: progress, notes, project answers, questions, reviews and completion pages? This can\'t be undone.')) return;
   try {
     const subs = Object.keys(lastSubs).length ? lastSubs : await loadSubs(user);
     await Promise.all(Object.keys(subs).map(k => deleteDoc(doc(db, 'submissions', subId(user.uid, k))).catch(() => {})));
+    await deleteDoc(doc(db, 'learnerNotes', user.uid)).catch(() => {});
+    /* questions, reviews and completion pages (older database rules don't know these, so a refusal is fine) */
+    await Promise.all(['questions', 'reviews', 'certs'].map(c => own(c).then(l => Promise.all(l.map(x => deleteDoc(doc(db, c, x.id))))).catch(() => {})));
+    await deleteDoc(doc(db, 'reviewed', user.uid)).catch(() => {});
     await deleteDoc(doc(db, 'users', user.uid)).catch(() => {});
     await deleteUser(user);
     clearLocal();
@@ -348,6 +452,7 @@ async function deleteAccount() {
 }
 
 /* ---------- reviewer page (review.html) ---------- */
+/* The page itself lives in js/tml-admin.js and loads only for admins, so learners never download it. */
 async function reviewPage(u) {
   const el = document.getElementById('tml-review');
   if (!el) return;
@@ -358,120 +463,28 @@ async function reviewPage(u) {
     el.innerHTML = `<p>This account can't review submissions yet.</p><p>To make it a reviewer: in the Firebase console, open Firestore, create a collection called <code>admins</code>, and add a document whose ID is:</p><pre>${esc(u.uid)}</pre><p>Leave the document's fields empty (or add <code>name</code>), save, and reload this page.</p><button class="btn ghost" data-fpj-auth="out">Log out</button>`;
     return;
   }
-  el.innerHTML = `<div class="ad-tabs" role="tablist"><button type="button" data-t="learners">Learners</button><button type="button" data-t="answers">Project answers <b data-ad-pend hidden></b></button></div>
-    <section data-ad="learners"><p>Loading learners…</p></section><section data-ad="answers" hidden><p>Loading submissions…</p></section>`;
-  const tab = t => {
-    $$('.ad-tabs button', el).forEach(b => b.classList.toggle('on', b.dataset.t === t));
-    $$('[data-ad]', el).forEach(s => { s.hidden = s.dataset.ad !== t; });
-    history.replaceState(null, '', t === 'answers' ? '#answers' : location.pathname);
-  };
-  $$('.ad-tabs button', el).forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
-  tab(location.hash === '#answers' ? 'answers' : 'learners');
-  learnersPanel(el.querySelector('[data-ad="learners"]'));
-  answersPanel(el.querySelector('[data-ad="answers"]'), el.querySelector('[data-ad-pend]'));
-}
-
-/* ---------- admin: learners and their course progress (read from users/{uid}) ---------- */
-const CAT = (() => { try { return JSON.parse(document.getElementById('tml-cat').textContent) || {}; } catch (e) { return {}; } })();
-const CCOL = { fpj: '#c0245e', aip: '#3a5ba8' };
-const tsMs = v => !v ? 0 : typeof v.toMillis === 'function' ? v.toMillis() : (Date.parse(v) || 0);
-const day = ms => ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-const ago = ms => {
-  if (!ms) return '';
-  const d = Math.floor((Date.now() - ms) / 864e5);
-  return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 30 ? `${d} days ago` : day(ms);
-};
-function learner(id, d) {
-  const p = d.progress || {}, rec = parse(p['tml-courses']);
-  const cs = Object.keys(CAT).map(cid => {
-    const c = CAT[cid], done = parse(p[`tml-${cid}-done`]), n = c.ids.filter(i => done[i]).length, r = rec[cid] || {};
-    return { cid, title: c.title, n, total: c.ids.length, started: n > 0 || !!p[`tml-${cid}-last`] || !!r.since,
-      finished: n > 0 && n === c.ids.length, seen: tsMs(r.seen || r.since) };
-  });
-  const email = d.email || '';
-  return { id, name: d.name || email.split('@')[0] || '(no name)', email, joined: tsMs(d.joined), cs,
-    last: Math.max(tsMs(d.updatedAt), ...cs.map(c => c.seen), 0), done: cs.reduce((t, c) => t + c.n, 0) };
-}
-async function learnersPanel(box) {
-  let L = [];
-  try { L = (await getDocs(collection(db, 'users'))).docs.map(s => learner(s.id, s.data())); }
-  catch (x) { box.innerHTML = `<p>${esc(msg(x))}</p>`; return; }
-  const week = Date.now() - 7 * 864e5;
-  const isOn = l => l.cs.some(c => c.started);
-  const stat = (n, t) => `<div class="ln-stat"><b>${n}</b><span>${t}</span></div>`;
-  const cids = Object.keys(CAT);
-  box.innerHTML = `<div class="ln-stats">${stat(L.length, 'Sign-ups')}${stat(L.filter(isOn).length, 'Started a course')}${stat(L.filter(l => l.last >= week).length, 'Active in the last 7 days')}${stat(L.filter(l => l.cs.some(c => c.finished)).length, 'Finished a course')}</div>
-    <div class="ln-cstats">${cids.map(cid => { const s = L.map(l => l.cs.find(c => c.cid === cid)); return `<span><b>${esc(CAT[cid].title)}</b>: ${s.filter(c => c.started).length} started, ${s.filter(c => c.finished).length} finished</span>`; }).join('')}</div>
-    <div class="ln-tools"><input type="search" placeholder="Search name or email" aria-label="Search learners">
-      <select aria-label="Show" data-ln-f><option value="all">Everyone</option><option value="on">Started a course</option><option value="off">Not started yet</option>${cids.map(cid => `<option value="c:${cid}">${esc(CAT[cid].title)}</option>`).join('')}</select>
-      <select aria-label="Sort" data-ln-s><option value="last">Last active first</option><option value="new">Newest sign-ups first</option><option value="done">Most lessons done</option></select>
-      <button type="button" class="btn ghost" data-ln-csv>Download CSV</button></div>
-    <p class="ln-count" aria-live="polite"></p><div class="ln-list"></div>
-    <p class="ln-note">Sign-ups counts accounts that still exist. "Joined" shows up the next time an older account visits the site. Last active is the last time they opened the site signed in.</p>`;
-  const q = box.querySelector('input'), f = box.querySelector('[data-ln-f]'), so = box.querySelector('[data-ln-s]');
-  const row = l => {
-    const on = l.cs.filter(c => c.started);
-    const cs = on.length ? on.map(c => `<div class="ln-c ${c.finished ? 'fin' : ''}" style="--cc:${CCOL[c.cid] || 'var(--red)'}"><span class="t" title="${esc(c.title)}">${esc(c.title)}</span><span class="bar"><i style="width:${c.total ? c.n / c.total * 100 : 0}%"></i></span><span class="n">${c.finished ? '✓ Finished' : `${c.n} of ${c.total}`}</span></div>`).join('')
-      : '<span class="ln-none">Hasn\'t started a course yet</span>';
-    return `<article class="ln-row"><div class="ln-who"><b>${esc(l.name)}</b><span>${esc(l.email)}</span></div><div class="ln-cs">${cs}</div>
-      <div class="ln-when"><span>Last active <b>${esc(ago(l.last) || 'not yet')}</b></span>${l.joined ? `<span>Joined ${esc(day(l.joined))}</span>` : ''}</div></article>`;
-  };
-  const shown = () => {
-    const t = q.value.trim().toLowerCase(), fv = f.value;
-    const out = L.filter(l => (!t || (l.name + ' ' + l.email).toLowerCase().includes(t))
-      && (fv === 'all' || (fv === 'on' ? isOn(l) : fv === 'off' ? !isOn(l) : l.cs.some(c => c.started && 'c:' + c.cid === fv))));
-    const k = so.value === 'new' ? (l => l.joined) : so.value === 'done' ? (l => l.done) : (l => l.last);
-    return out.sort((a, b) => k(b) - k(a) || b.last - a.last);
-  };
-  const paint = () => {
-    const s = shown();
-    box.querySelector('.ln-count').textContent = s.length === L.length ? `Showing everyone (${L.length})` : `Showing ${s.length} of ${L.length}`;
-    box.querySelector('.ln-list').innerHTML = s.map(row).join('') || '<p>No one matches.</p>';
-  };
-  [q, f, so].forEach(i => i.addEventListener('input', paint));
-  box.querySelector('[data-ln-csv]').addEventListener('click', () => {
-    const cell = v => `"${String(v).replace(/"/g, '""')}"`;
-    const head = ['Name', 'Email', 'Joined', 'Last active', ...cids.map(cid => CAT[cid].title + ' (lessons done)')];
-    const lines = [head].concat(shown().map(l => [l.name, l.email, day(l.joined), day(l.last), ...l.cs.map(c => c.started ? `${c.n} of ${c.total}` : '')]));
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['﻿' + lines.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
-    a.download = `metric-lens-learners-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.append(a); a.click(); setTimeout(() => { a.parentNode.removeChild(a); }, 0);
-  });
-  paint();
-}
-
-/* ---------- admin: project answers ---------- */
-async function answersPanel(el, pendBadge) {
-  el.innerHTML = '<p>Loading submissions…</p>';
-  let rows = [];
-  try { rows = (await getDocs(query(collection(db, 'submissions'), orderBy('submittedAt', 'desc')))).docs.map(d => ({ id: d.id, ...d.data() })); }
-  catch (x) { el.innerHTML = `<p>${esc(msg(x))}</p>`; return; }
-  const pend = rows.filter(r => r.status !== 'reviewed');
-  if (pendBadge && pend.length) { pendBadge.textContent = pend.length; pendBadge.hidden = false; }
-  const card = r => `<article class="rv-card ${r.status === 'reviewed' ? 'done' : ''}" data-id="${esc(r.id)}">
-    <header><b>${esc(r.name || '(no name)')}</b> <span>${esc(r.email)}</span><em>${esc(r.lesson)} ${esc(r.title || '')}</em><time>${esc(fmtDate(r.submittedAt))}</time></header>
-    ${r.link ? `<p><a href="${esc(r.link)}" target="_blank" rel="noopener nofollow">${esc(r.link)}</a></p>` : ''}
-    <div class="rv-ans">${esc(r.answer).replace(/\n/g, '<br>')}</div>
-    <label>Your feedback<textarea rows="6">${esc(r.feedback || '')}</textarea></label>
-    <div class="rv-act"><button class="btn" type="button">${r.status === 'reviewed' ? 'Update feedback' : 'Send feedback'}</button><span class="rv-st">${r.status === 'reviewed' ? 'Sent ' + esc(fmtDate(r.feedbackAt)) : 'Waiting'}</span></div>
-  </article>`;
-  el.innerHTML = `<p class="rv-sum"><b>${pend.length}</b> waiting for feedback · ${rows.length} in total</p>
-    <div class="rv-tabs"><button type="button" class="on" data-f="pend">Waiting</button><button type="button" data-f="all">All</button></div>
-    <div class="rv-list">${rows.map(card).join('') || '<p>No submissions yet.</p>'}</div>`;
-  const setF = f => { $$('.rv-tabs button', el).forEach(b => b.classList.toggle('on', b.dataset.f === f)); $$('.rv-card', el).forEach(c => { c.hidden = f === 'pend' && c.classList.contains('done'); }); };
-  $$('.rv-tabs button', el).forEach(b => b.addEventListener('click', () => setF(b.dataset.f))); setF('pend');
-  $$('.rv-card', el).forEach(c => c.querySelector('.rv-act button').addEventListener('click', async () => {
-    const t = c.querySelector('textarea').value.trim(); if (!t) return;
-    const b = c.querySelector('.rv-act button'); b.disabled = true;
-    try { await updateDoc(doc(db, 'submissions', c.dataset.id), { feedback: t.slice(0, 15000), feedbackAt: serverTimestamp(), status: 'reviewed' }); c.classList.add('done'); c.querySelector('.rv-st').textContent = 'Sent just now'; b.textContent = 'Update feedback'; }
-    catch (x) { c.querySelector('.rv-st').textContent = msg(x); }
-    b.disabled = false;
-  }));
+  const all = async c => (await getDocs(collection(db, c))).docs.map(d => ({ id: d.id, ...d.data() }));
+  try {
+    const m = await import(window.TML_ADMIN || '/js/tml-admin.js');
+    m.start(el, {
+      me: { uid: u.uid, name: u.displayName || '' }, msg, project: cfg.projectId,
+      users: () => all('users'), subs: () => all('submissions'), notes: () => all('learnerNotes'),
+      saveSub: (id, d) => updateDoc(doc(db, 'submissions', id), { ...d, feedbackAt: serverTimestamp() }),
+      saveNote: (id, d) => setDoc(doc(db, 'learnerNotes', id), { ...d, updatedAt: serverTimestamp() }, { merge: true }),
+      extra: async () => { const [questions, reviews, certs, reviewed] = await Promise.all(['questions', 'reviews', 'certs', 'reviewed'].map(all)); return { questions, reviews, certs, reviewed }; },
+      answer: (id, d) => updateDoc(doc(db, 'questions', id), { ...d, answeredAt: serverTimestamp() }),
+      dropQuestion: id => deleteDoc(doc(db, 'questions', id)),
+      showReview: (id, on) => updateDoc(doc(db, 'reviews', id), { shown: on }),
+      dropPage: id => deleteDoc(doc(db, 'certs', id)),
+      saveReviewed: (id, m) => setDoc(doc(db, 'reviewed', id), m, { merge: true }),
+      getPublic: async id => { const s = await getDoc(doc(db, 'public', id)); return s.exists() ? s.data().j : ''; },
+      setPublic: (id, o) => setDoc(doc(db, 'public', id), { j: JSON.stringify(o) })
+    });
+  } catch (e) { el.innerHTML = '<p>The page didn\'t load. Check your connection and reload.</p>'; }
 }
 
 /* ---------- start ---------- */
-window.tmlAuth = { open: openModal, logOut, user: null, admin: false };
+window.tmlAuth = { open: openModal, logOut, user: null, admin: false, api, toast };
 $$('.fpj-submit').forEach(wireSubmit);
 const info = u => u && { name: u.displayName || (u.email || '').split('@')[0], email: u.email || '', verified: !!u.emailVerified || isGoogle(u), since: u.metadata && u.metadata.creationTime };
 function announce(u) {

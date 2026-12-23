@@ -257,14 +257,14 @@ def lab_files(page, out):
     return page.replace('</body>', ''.join('<script src="%s" defer></script>\n' % put(n) for n in js) + '</body>', 1)
 
 
-# Night mode: follows the phone or computer until someone taps the switch, then keeps their choice (localStorage tml-theme).
+# Night mode: the site is always light until someone taps the switch, then it keeps their choice (localStorage tml-theme).
 # It runs before anything is drawn, so a page never flashes white first. Printing is always light.
-THEME = ('<script>(function(){var d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)"),k="tml-theme";'
+THEME = ('<script>(function(){var d=document.documentElement,k="tml-theme";'
          'function saved(){try{return localStorage.getItem(k)}catch(e){}}'
-         'function set(){var n=(saved()||(m.matches?"dark":"light"))==="dark",t=document.querySelector("meta[name=theme-color]");'
+         'function set(){var n=saved()==="dark",t=document.querySelector("meta[name=theme-color]");'
          'd.setAttribute("data-theme",n?"dark":"light");if(t)t.content=n?"#071d38":"#dbf2fc";'
          'document.querySelectorAll("[data-night]").forEach(function(b){b.setAttribute("aria-pressed",n)})}'
-         'set();m.addEventListener&&m.addEventListener("change",set);addEventListener("storage",function(e){if(e.key===k)set()});'
+         'set();addEventListener("storage",function(e){if(e.key===k)set()});'
          'addEventListener("DOMContentLoaded",set);addEventListener("pageshow",set);'
          'addEventListener("beforeprint",function(){d.setAttribute("data-theme","light")});addEventListener("afterprint",set);'
          'document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("[data-night]"))return;'
@@ -542,7 +542,7 @@ def teardown_extras(r, chunk, h1t, names):
     les = ''
     if t.get('lessons'):
         les = '<aside class="les"><p class="lab-k">Practise this</p><h3>The lessons behind this teardown</h3><div class="les-l">%s</div></aside>\n    ' % ''.join(
-            '<a href="#%s"><small>%s · Lesson %s</small><b>%s</b></a>' % (i, html.escape(names[i][0]), names[i][1], html.escape(names[i][2])) for i in t['lessons'])
+            '<a href="#%s"><small>%s · Lesson\u00a0%s</small><b>%s</b></a>' % (i, html.escape(names[i][0]), names[i][1], html.escape(names[i][2])) for i in t['lessons'])
     for mark, add in (('<div class="share">', les), ('<p class="srcs"', box)):
         if add:
             at = chunk.rfind(mark)

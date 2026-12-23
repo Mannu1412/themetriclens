@@ -41,7 +41,8 @@
 .shr-b{display:flex;flex-wrap:wrap;gap:8px}
 .shr svg,.byl-s svg{width:18px;height:18px;flex:none}
 .byl-s{min-height:36px;padding:6px 13px}
-.view .byline .byl-w{margin-left:8px}
+/* on its own row, lined up with the text, at every width */
+.view .byline .byl-w{flex:0 0 100%;margin-top:8px}
 .view .byline .byl-w::before{display:none}
 .les{background:#eef8fd;border-radius:22px;padding:22px 24px;margin:26px 0}
 .view .les h3{font:500 clamp(22px,2vw,26px)/1.15 var(--disp);letter-spacing:-.025em;margin:0 0 14px}
@@ -50,7 +51,7 @@
 .les-l a:hover{border-color:var(--ink)}
 .les-l small{font:500 13px/1.35 var(--body);color:var(--muted)}
 .les-l b{font:600 16.5px/1.3 var(--disp)}
-.les-l b::after{content:" →"}
+.les-l b::after{content:"\00a0→"}
 
 /* the leak game */
 .lk{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(22px,5vw,64px);align-items:start;max-width:940px;margin:12px 0 56px}

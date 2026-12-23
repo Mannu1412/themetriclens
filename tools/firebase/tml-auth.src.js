@@ -89,6 +89,7 @@ const loggedIn = r => { const a = getAdditionalUserInfo(r); track(a && a.isNewUs
 /* ---------- sign-in form (inline on module pages, modal elsewhere) ---------- */
 const GOOGLE_SVG = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 let fid = 0;
+const pwField = (id, name, label, hint) => `<div class="fpj-pwf" data-pw="${name}"><label for="${id}">${label}</label><span class="fpj-pw"><input id="${id}" name="${name}" type="password" autocomplete="new-password" minlength="6" autocapitalize="off" spellcheck="false" required placeholder="${hint}"><button type="button" class="fpj-eye" aria-label="Show password" aria-pressed="false">Show</button></span></div>`;
 function formMarkup() {
   const n = ++fid;
   return `<h3 class="fpj-mt" id="fpj-mt${n}">Create your free account</h3>
@@ -98,14 +99,22 @@ function formMarkup() {
   <form class="fpj-mform" novalidate>
     <label class="fpj-mname">Your name<input name="name" type="text" autocomplete="name" maxlength="60" placeholder="Shown on your completion card"></label>
     <label>Email<input name="email" type="email" autocomplete="email" required></label>
-    <label>Password<input name="pw" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters"></label>
+    ${pwField('fpj-pw' + n, 'pw', 'Password', 'At least 6 characters')}
+    ${pwField('fpj-pwb' + n, 'pw2', 'Password again', 'Type the same password')}
     <p class="fpj-merr" role="alert"></p>
     <button type="submit" class="btn fpj-mgo">Create account</button>
     <button type="button" class="fpj-mforgot">Forgot your password?</button>
   </form>
   <p class="fpj-mfine">No spam. Your email is used only for your account, Mayank's feedback on your projects, help with your course, and two reminders at most if you stop midway. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p>`;
 }
+/* one switch for both password boxes */
+function showPw(root, on) {
+  $$('.fpj-pw input', root).forEach(i => { i.type = on ? 'text' : 'password'; });
+  $$('.fpj-eye', root).forEach(b => { b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on); });
+}
 function setMode(root, m) {
+  showPw(root, false);
+  root.querySelector('[data-pw=pw2]').hidden = m !== 'up';
   root.dataset.mode = m;
   $$('.fpj-mtabs button', root).forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
   root.querySelector('.fpj-mt').textContent = m === 'up' ? 'Create your free account' : 'Welcome back';
@@ -121,6 +130,7 @@ const google = () => { const g = new GoogleAuthProvider(); g.setCustomParameters
 function wireForm(root, done) {
   const f = root.querySelector('form'), err = root.querySelector('.fpj-merr');
   $$('.fpj-mtabs button', root).forEach(b => b.addEventListener('click', () => setMode(root, b.dataset.mode)));
+  $$('.fpj-eye', root).forEach(b => b.addEventListener('click', () => showPw(root, b.getAttribute('aria-pressed') !== 'true')));
   root.querySelector('.fpj-google').addEventListener('click', async () => {
     err.textContent = '';
     if (insideApp) { err.textContent = `Google doesn't allow its login inside this app. Open this page in ${appleTouch ? 'Safari or Chrome' : 'Chrome'}, or use your email and a password here.`; return; }
@@ -140,6 +150,8 @@ function wireForm(root, done) {
     try {
       if (root.dataset.mode === 'up') {
         if (!nm) { err.textContent = 'Please add your name.'; f.name.focus(); go.disabled = false; return; }
+        if (em && pw.length < 6) { err.textContent = ERR[pw ? 'auth/weak-password' : 'auth/missing-password']; f.pw.focus(); go.disabled = false; return; }
+        if (em && pw !== f.pw2.value) { err.textContent = f.pw2.value ? 'The two passwords are not the same. Tap Show to check them.' : 'Please type your password again.'; f.pw2.focus(); go.disabled = false; return; }
         const cr = await createUserWithEmailAndPassword(auth, em, pw);
         await updateProfile(cr.user, { displayName: nm });
         try { await sendEmailVerification(cr.user); } catch (x) {}

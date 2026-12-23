@@ -163,10 +163,10 @@
   const f = $('#tsk-trailer');
   if (f && window.tskFilm) tskFilm.mount(f, JSON.parse($('#tsk-trailer-d').textContent));
 
-  /* signed out: a lesson link opens the sign-up box */
+  /* signed out: a lesson link opens the sign-up box. The first lesson needs no account */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#tsk"]');
-    if (!a || !/^#tsk\d+-\d+$/.test(a.getAttribute('href')) || !document.documentElement.classList.contains('fpj-out') || !window.tmlAuth) return;
+    if (!a || !/^#tsk\d+-\d+$/.test(a.getAttribute('href')) || a.getAttribute('href') === '#tsk0-1' || !document.documentElement.classList.contains('fpj-out') || !window.tmlAuth) return;
     e.preventDefault(); tmlAuth.open('up');
   }, true);
   const wide = matchMedia('(min-width:1001px)');

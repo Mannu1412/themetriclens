@@ -37,7 +37,7 @@ function letter(to, subject, lines, button, url, why, stop) {
   };
 }
 const MINE = 'You\'re getting this because you have an account on themetriclens.com.';
-const help = canReply => canReply ? 'If something was unclear, reply and tell me. I read every email.' : 'If something was unclear, tap "Ask Mayank" at the bottom of the lesson. I read every question.';
+const help = canReply => canReply ? 'If something was unclear, reply and tell me. I read every email.' : 'If something was unclear, tap "Ask a question" at the bottom of the lesson. I read every question.';
 
 export const feedback = (s, stop) => letter(s.name, `My feedback on your project ${s.lesson || ''}`.trim(),
   [`I've read your answer for "${s.title || 'the project'}" and written my feedback.${s.status === 'again' ? ' Have another go with it, and send it to me again.' : ''}`], 'Read the feedback', lessonUrl('fpj', String(s.lesson || '0.6')), MINE, stop);

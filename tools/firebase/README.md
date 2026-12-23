@@ -63,7 +63,7 @@ themetriclens.com must be in Firebase console > Authentication > Settings > Auth
 
 ## Learner tools (added 2026-12-23)
 Source: `plus/`. gen.py writes `plus.css` and `plus.js` into index.html as their own blocks, `extra_views()` adds /practise/ and /done/, and `plus/netlify/` goes to `netlify/functions` and `netlify/lib`.
-- **Under every lesson** (`tmlTools`): Save lesson, Ask Mayank, Study it with AI. The technical skills player calls `tmlTools` itself (tsk.js).
+- **Under every lesson** (`tmlTools`): Save lesson, Ask a question, Study it with AI. The technical skills player calls `tmlTools` itself (tsk.js).
 - **Local keys** (synced in `users/{uid}.progress`): `tml-saved`, `tml-week`, `tml-prac` (newest `t` wins), `tml-plan` (newest `u` wins).
 - **Firestore:** `questions/{auto}`, `reviews/{uid_course}`, `certs/{12 characters}` (completion pages, readable by anyone with the link), `reviewed/{uid}` (which projects have feedback, written by the admin page), `public/{qa-fpj, qa-aip, qa-tsk, reviews, mail}` (`j` is a JSON string the site reads without signing in). `mail/*` is a log of sent emails that only the server uses. **The new rules must be published before this goes live.**
 - The admin page rebuilds `public/*` and `reviewed/*` every time it loads, so deleted or changed questions and reviews come off the site then.

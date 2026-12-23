@@ -2294,28 +2294,31 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 
 /* projects, questions and notes: grouped by course, one line each until opened */
 .px-group{margin:0 0 14px;padding:0 22px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--pl)}
-.px-group>summary,.px-plist summary{display:flex;align-items:center;gap:8px 14px;cursor:pointer;list-style:none}
-.px-group>summary::-webkit-details-marker,.px-plist summary::-webkit-details-marker{display:none}
+.px-group>summary,.px-row{display:flex;align-items:center;gap:8px 14px;cursor:pointer;list-style:none}
+.px-group>summary::-webkit-details-marker{display:none}
 .px-group>summary{padding:20px 0}
 .px-group>summary b{flex:1;min-width:0;font:600 19px/1.3 var(--disp)}.px-group>summary span{flex:none;font-size:14.5px;color:var(--mute)}
-.px-group>summary::after,.px-plist summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 2px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
-.px-group[open]>summary::after,.px-plist details[open]>summary::after{transform:rotate(225deg);margin-top:5px}
+.px-group>summary::after,.px-row::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 2px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.px-group[open]>summary::after{transform:rotate(225deg);margin-top:5px}.px-row::after{transform:rotate(-45deg);margin-top:0}
 .px-group[open]{padding-bottom:20px}
 .px-flat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:20px 22px!important}.px-flat>div{flex:1 1 260px}.px-flat b,.px-flat span{display:block}.px-flat b{font:600 19px/1.3 var(--disp)}.px-flat span{margin-top:4px;font-size:15px;color:var(--mute)}
 .px-plist,.px-later{list-style:none!important;margin:0!important;padding:0!important}
 .px-plist li,.px-later li{margin:0!important;padding:0;border-top:1px solid var(--pl)}
 #pf-questions .px-plist{padding:0 22px!important;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--pl)}#pf-questions .px-plist li:first-child{border-top:0}
-.px-plist summary{padding:14px 0;min-height:44px}
-.px-plist summary>span{flex:1;min-width:0}.px-plist small,.px-later small,.px-nextp small{display:block;margin:0 0 2px;font-size:14px;line-height:1.35;color:var(--mute)}
-.px-plist summary b{display:block;font:600 16.5px/1.4 var(--body);overflow-wrap:anywhere}
+.px-row{width:100%;padding:14px 0;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+.px-row>span{flex:1;min-width:0}.px-plist small,.px-later small,.px-nextp small{display:block;margin:0 0 2px;font-size:14px;line-height:1.35;color:var(--mute)}
+.px-row b{display:block;font:600 16.5px/1.4 var(--body);overflow-wrap:anywhere}
 .px-plist em{flex:none;padding:5px 11px;border-radius:99px;background:var(--bg);font:600 13.5px/1.3 var(--body);color:var(--ink)}
 .px-plist :is(.new,.again){background:var(--pinkf);color:#fff}.px-plist .ok{background:#e4f4ea;color:#1c6a42}
-.px-pbody{padding:2px 0 14px}
+.is-read>:not(.px-read){display:none!important}
+.px-back{display:inline-flex;align-items:center;min-height:44px;margin:-6px 0 14px;padding:0;border:0;background:none;color:var(--ink);font:600 16px/1.3 var(--body);cursor:pointer}.px-back:hover{text-decoration:underline;text-underline-offset:4px}
+.fpj-prof .px-read .px-rtop{margin:0 0 4px!important;font-size:15px!important;color:var(--mute)}.px-read h2{overflow-wrap:anywhere}.px-read h2:focus{outline:0}
+.px-read .px-pbody{margin:18px 0 0;padding:22px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--pl)}.fpj-prof .px-read .px-pbody p+.px-btn{margin-top:10px}
 .fpj-prof .px-pbody p{margin:0 0 8px!important;font-size:16px!important;line-height:1.6!important;overflow-wrap:anywhere}.fpj-prof .px-pbody .h{font-weight:600;color:var(--mute);font-size:15px!important}
 .px-nextp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin:8px 0 0;padding:16px 18px;border-radius:16px;background:var(--bg)}.px-nextp>div{flex:1 1 220px}.px-nextp b{font:600 17px/1.35 var(--body)}
 .px-more>summary{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font:600 15px/1.3 var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer;list-style:none}.px-more>summary::-webkit-details-marker{display:none}
 .px-later a{display:block;padding:11px 0;font-size:16px;line-height:1.4;color:var(--ink);text-decoration:none}.px-later a:hover{text-decoration:underline}
-@media (max-width:560px){.px-group{padding:0 16px}.px-flat{padding:18px 16px!important}#pf-questions .px-plist{padding:0 16px!important}.px-plist summary{flex-wrap:wrap}.px-plist summary>span{flex:1 0 calc(100% - 40px)}.px-plist summary em{order:3}.px-nextp .px-btn{width:100%}}
+@media (max-width:560px){.px-group{padding:0 16px}.px-flat{padding:18px 16px!important}#pf-questions .px-plist{padding:0 16px!important}.px-row{flex-wrap:wrap}.px-row>span{flex:1 0 calc(100% - 40px)}.px-row em{order:3}.px-nextp .px-btn{width:100%}}
 .px-nh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:0 0 16px}.fpj-prof .px-nh h2{margin:0!important}
 .px-notes{list-style:none!important;margin:0!important;padding:0!important}
 .px-notes li{margin:0!important;padding:13px 0;border-top:1px solid var(--pl)}
@@ -5229,6 +5232,7 @@ Thanks,
     </aside>
   </div>
   <div class="pf-panel" id="pf-projects" data-pf-panel hidden>
+    <section class="px-card px-read" data-px-read aria-label="Opened reply" hidden></section>
     <section class="px-card" data-px-projects aria-label="Your projects"></section>
     <section class="px-card" id="pf-questions" data-px-questions aria-label="Your questions" hidden></section>
   </div>
@@ -7792,7 +7796,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     return el;
   };
   window.dispatchEvent(new Event('tml-tools'));
-  const qaItem = x => `<div class="px-q"><p class="q">${esc(x.q)}</p>${x.answer ? `<p class="a"><b>Mayank's answer</b>${esc(x.answer).replace(/\n/g, '<br>')}</p>` : '<p class="w">Waiting for an answer</p>'}</div>`;
+  const qaItem = x => `<div class="px-q"><p class="q">${esc(x.q)}</p>${x.answer ? `<p class="a"><b>Answer</b>${esc(x.answer).replace(/\n/g, '<br>')}</p>` : '<p class="w">Waiting for an answer</p>'}</div>`;
   $$('article.fpj-mod section.aip-mod[data-n]').forEach(s => {
     if (s.classList.contains('fpj-ov')) return;
     const c = s.id.slice(0, 3), at = $('.aip-done', s); if (!C[c] || !at) return;
@@ -7938,13 +7942,33 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
   const setRead = (k, at) => { if (!unread(k, at)) return; const r = load('tml-read'); r[k] = secs(at); put('tml-read', r); changed(); paintNew(); };
   const subsNow = () => (window.tmlAuth && window.tmlAuth.subs) || null;
   const projects = () => { const S = subsNow() || {}; return !CAT ? [] : Object.keys(CAT).flatMap(c => (CAT[c].projects || []).map(([k, n, t, col]) => ({ c, k, n, t, col, s: S[k] || null }))); };
-  let questions = [];
+  let questions = [], askedFor = false;
+  /* one project or question opened on its own, with a Back button. It lives in the history entry, so the phone's Back button closes it too */
+  const readKey = () => (history.state && history.state.tmlRead) || '';
+  function paintRead() {
+    const b = $('[data-px-read]', pv), k = readKey(); if (!b) return;
+    const isQ = k.startsWith('q_'), x = !k ? null : isQ ? questions.find(q => 'q_' + q.id === k) : projects().find(p => p.k === k && p.s), wait = k && !x && (isQ ? !askedFor : !subsNow());
+    b.hidden = !(x || wait); b.parentNode.classList.toggle('is-read', !b.hidden); if (b.hidden) { b.innerHTML = ''; return; }
+    const br = t => esc(t).replace(/\n/g, '<br>'), on = (h, t) => h + (day(t) ? ', ' + day(t) : '');
+    let top = '', title = 'Loading…', body = '';
+    if (x && isQ) {
+      const [c, n] = x.l.split('_'); top = `${esc((C[c] || {}).t || '')}, lesson ${esc(n)}`; title = esc(x.q);
+      body = `${x.answer ? `<p class="h">${on('Answer', x.answeredAt)}</p><p>${br(x.answer)}</p>` : '<p>Mayank hasn\'t answered yet. The answer will show up here.</p>'}${C[c] ? `<a class="px-btn ghost" href="${lessonUrl(c, n)}">Open the lesson</a>` : ''}`;
+    } else if (x) {
+      const s = x.s, again = s.status === 'again'; top = `${esc(CAT[x.c].title)}, module ${x.n.split('.')[0]}`; title = esc(x.t);
+      body = `${again ? '<p><b>Have another go at this one.</b></p>' : ''}${s.feedback ? `<p class="h">${on('Feedback', s.feedbackAt)}</p><p>${br(s.feedback)}</p>` : `<p>You sent this${day(s.submittedAt) ? ' on ' + day(s.submittedAt) : ''}.${s.status === 'reviewed' ? '' : ' Mayank replies within 2 to 3 working days.'}</p>`}<a class="px-btn${again ? '' : ' ghost'}" href="${lessonUrl(x.c, x.n)}">${again ? 'Change your answer' : 'Open the project'}</a>`;
+    }
+    b.innerHTML = `<button type="button" class="px-back" data-back>← Back to ${history.state.from === 'pf-courses' ? 'Courses' : 'Projects'}</button><p class="px-rtop">${top}</p><h2 tabindex="-1">${title}</h2>${body ? `<div class="px-pbody">${body}</div>` : ''}`;
+    /* opening a reply marks it as read */
+    const at = x && (isQ ? x.answer && x.answeredAt : x.s.feedback && x.s.feedbackAt);
+    if (at && unread(k, at)) { setRead(k, at); if (isQ) paintQuestions(); else paintProjects(); }
+  }
   function paintNew() {
     const b = $('[data-px-new]', pv), cn = $('[data-px-count]', pv); if (!b) return;
     const P = projects().filter(x => x.s && x.s.feedback), l = [
       ...P.filter(x => x.s.status === 'again').map(x => ({ k: x.k, t: 'Have another go', w: x.t, a: 'Read why' })),
-      ...P.filter(x => x.s.status !== 'again' && unread(x.k, x.s.feedbackAt)).map(x => ({ k: x.k, t: 'Feedback from Mayank', w: x.t, a: 'Read it' })),
-      ...questions.filter(x => x.answer && unread('q_' + x.id, x.answeredAt)).map(x => ({ k: 'q_' + x.id, t: 'Answer from Mayank', w: x.q, a: 'Read it' }))];
+      ...P.filter(x => x.s.status !== 'again' && unread(x.k, x.s.feedbackAt)).map(x => ({ k: x.k, t: 'Feedback', w: x.t, a: 'Read it' })),
+      ...questions.filter(x => x.answer && unread('q_' + x.id, x.answeredAt)).map(x => ({ k: 'q_' + x.id, t: 'Answer to your question', w: x.q, a: 'Read it' }))];
     b.hidden = !l.length; cn.hidden = !l.length; cn.textContent = l.length; cn.setAttribute('aria-label', l.length + ' new');
     if (l.length) b.innerHTML = `<h2>New for you</h2><ul>${l.map(x => `<li><div><b>${x.t}</b><span>${esc(x.w)}</span></div><button type="button" class="px-btn ghost" data-open="${esc(x.k)}">${x.a}</button></li>`).join('')}</ul>`;
   }
@@ -7957,7 +7981,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     const files = rec.tsk || done('tsk');
     const row = x => {
       const s = x.s, st = s.status === 'again' ? ['again', 'Have another go'] : s.feedback ? (unread(x.k, s.feedbackAt) ? ['new', 'New feedback'] : ['ok', 'Feedback given']) : s.status === 'reviewed' ? ['ok', 'Read by Mayank'] : ['wait', 'Waiting for feedback'];
-      return `<li style="--pc:${x.col}"><details data-k="${x.k}" ${openKeys.has(x.k) ? 'open' : ''}><summary><span><small>Module ${x.n.split('.')[0]}</small><b>${esc(x.t)}</b></span><em class="${st[0]}">${st[1]}</em></summary><div class="px-pbody">${s.feedback ? `<p class="h">Feedback from Mayank${day(s.feedbackAt) ? ', ' + day(s.feedbackAt) : ''}</p><p>${esc(s.feedback).replace(/\n/g, '<br>')}</p>` : `<p>You sent this${day(s.submittedAt) ? ' on ' + day(s.submittedAt) : ''}.${s.status === 'reviewed' ? '' : ' Mayank replies within 2 to 3 working days.'}</p>`}<a class="px-link" href="${lessonUrl(x.c, x.n)}">${s.status === 'again' ? 'Change your answer' : 'Open the project'}</a></div></details></li>`;
+      return `<li style="--pc:${x.col}"><button type="button" class="px-row" data-open="${x.k}"><span><small>Module ${x.n.split('.')[0]}</small><b>${esc(x.t)}</b></span><em class="${st[0]}">${st[1]}</em></button></li>`;
     };
     const group = (c, i) => {
       const l = all.filter(x => x.c === c), sent = l.filter(x => x.s).sort((x, y) => (y.s.status === 'again') - (x.s.status === 'again') || secs(y.s.feedbackAt || y.s.submittedAt) - secs(x.s.feedbackAt || x.s.submittedAt)), rest = l.filter(x => !x.s), nx = rest[0], fresh = sent.filter(x => x.s.status === 'again' || (x.s.feedback && unread(x.k, x.s.feedbackAt))).length, cut = Math.max(3, fresh);
@@ -7978,15 +8002,15 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     b._text = () => text.join('\n\n');
   }
   async function paintQuestions() {
-    const b = $('[data-px-questions]', pv); if (!b) return; const l = questions = await myQuestions();
+    const b = $('[data-px-questions]', pv); if (!b) return; const l = questions = await myQuestions(); askedFor = !!api();
     b.hidden = !l.length; l.sort((x, y) => secs(y.askedAt) - secs(x.askedAt));
-    if (l.length) b.innerHTML = `<h2>Your questions</h2><ul class="px-plist">${l.map(x => { const [c, n] = x.l.split('_'); if (!C[c]) return ''; const nw = x.answer && unread('q_' + x.id, x.answeredAt); return `<li style="--pc:${C[c].col}"><details data-k="q_${esc(x.id)}" ${openKeys.has('q_' + x.id) ? 'open' : ''}><summary><span><small>${esc(C[c].t)}, lesson ${esc(n)}</small><b>${esc(x.q)}</b></span><em class="${nw ? 'new' : x.answer ? 'ok' : 'wait'}">${nw ? 'New answer' : x.answer ? 'Answered' : 'Waiting for an answer'}</em></summary><div class="px-pbody">${x.answer ? `<p class="h">Mayank's answer</p><p>${esc(x.answer).replace(/\n/g, '<br>')}</p>` : '<p>Mayank hasn\'t answered yet. The answer will show up here.</p>'}<a class="px-link" href="${lessonUrl(c, n)}">Open the lesson</a></div></details></li>`; }).join('')}</ul>`;
-    paintNew();
+    if (l.length) b.innerHTML = `<h2>Your questions</h2><ul class="px-plist">${l.map(x => { const [c, n] = x.l.split('_'); if (!C[c]) return ''; const nw = x.answer && unread('q_' + x.id, x.answeredAt); return `<li style="--pc:${C[c].col}"><button type="button" class="px-row" data-open="q_${esc(x.id)}"><span><small>${esc(C[c].t)}, lesson ${esc(n)}</small><b>${esc(x.q)}</b></span><em class="${nw ? 'new' : x.answer ? 'ok' : 'wait'}">${nw ? 'New answer' : x.answer ? 'Answered' : 'Waiting for an answer'}</em></button></li>`; }).join('')}</ul>`;
+    paintNew(); paintRead();
   }
   async function paintMail() {
     const b = $('[data-px-mail]', pv); if (!b || !api()) return; let m; try { m = await api().mail(); } catch (e) { return; }
     const row = (k, t, s) => `<label><input type="checkbox" data-m="${k}" ${m[k] === false ? '' : 'checked'}><span><b>${t}</b>${s}</span></label>`;
-    b.hidden = false; b.innerHTML = `<h2>Emails</h2><p class="pf-sub">Choose what you want to get by email.</p>${row('work', 'Replies from Mayank', 'When there is feedback on your project, or an answer to your question.')}${row('nudge', 'A reminder to come back', 'When you have been away for a few days. Two emails at most.')}`;
+    b.hidden = false; b.innerHTML = `<h2>Emails</h2><p class="pf-sub">Choose what you want to get by email.</p>${row('work', 'Feedback and answers', 'When there is feedback on your project, or an answer to your question.')}${row('nudge', 'A reminder to come back', 'When you have been away for a few days. Two emails at most.')}`;
   }
   /* add to home screen: Android gives an event to use, iPhones need the Share menu */
   let askInstall = null;
@@ -8006,16 +8030,24 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
       panels.forEach(x => { x.hidden = x !== p; }); tabs.forEach(a => { if (a.hash === '#' + p.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       if (move) { const at = el && el !== p && p.contains(el) && !el.hidden ? el : null; if (at) at.scrollIntoView({ block: 'start' }); else scrollTo(0, 0); }
     };
-    const fromHash = () => showTab(location.hash.slice(1), /^#pf-/.test(location.hash));
-    const go = id => { history.replaceState(null, '', '#' + id); showTab(id); const top = $('.pf-tabs', pv).getBoundingClientRect().top; if (top < 90) scrollBy(0, top - 100); };
+    /* y is where the learner was on that screen before opening something else, so going back lands there */
+    const fromHash = () => showTab(location.hash.slice(1), /^#pf-/.test(location.hash) && !(history.state && 'y' in history.state));
+    const go = (id, st) => { const now = panels.find(x => !x.hidden); if (st || readKey() || now.id !== id) { history.replaceState({ ...history.state, y: scrollY, f: st ? st.tmlRead : '' }, ''); history.pushState(st || null, '', '#' + id); } paintRead(); showTab(id); const top = $('.pf-tabs', pv).getBoundingClientRect().top; if (top < 90) scrollBy(0, top - 100); };
     showTab(location.hash.slice(1)); addEventListener('hashchange', () => setTimeout(fromHash, 0));
+    addEventListener('popstate', () => {
+      const s = history.state || {}; paintRead(); showTab(location.hash.slice(1));
+      if ('y' in s) setTimeout(() => { scrollTo(0, s.y); const el = s.f && $$('[data-open]', pv).find(x => x.dataset.open === s.f && x.offsetParent); if (el) el.focus({ preventScroll: true }); }, 40);
+    });
+    /* the header menu's Projects link, while a project is open: the address is the same, so the browser alone wouldn't leave it */
+    document.addEventListener('click', e => { const l = e.target.closest('a[href]'); if (l && !pv.contains(l) && readKey() && l.hash === '#pf-projects' && l.pathname === location.pathname) { e.preventDefault(); go('pf-projects'); } });
     /* came in on a link to one part (the questions, say): go there again once the parts above it have loaded, unless they've started scrolling */
     let aim = /^#pf-/.test(location.hash); const settle = () => { if (aim) setTimeout(() => aim && fromHash(), 60); }; settle();
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { aim = false; }, { passive: true, once: true }));
     pv.addEventListener('click', e => {
       const t = e.target.closest('button,a'); if (!t) return;
       if (t.closest('.pf-tabs')) { e.preventDefault(); go(t.hash.slice(1)); }
-      else if (t.dataset.open) { const k = t.dataset.open; openKeys.add(k); const p = projects().find(x => x.k === k); if (p) { openKeys.delete('x_' + p.c); openKeys.add('g_' + p.c); } paintProjects(); paintQuestions().then(() => { go(k[0] === 'q' ? 'pf-questions' : 'pf-projects'); const el = $(`details[data-k="${k}"]`, pv); if (el) { el.open = true; el.scrollIntoView({ block: 'center' }); $('summary', el).focus({ preventScroll: true }); } }); }
+      else if (t.dataset.open) { go('pf-projects', { tmlRead: t.dataset.open, from: panels.find(x => !x.hidden).id }); $('[data-px-read] h2', pv).focus({ preventScroll: true }); }
+      else if ('back' in t.dataset) history.back();
       else if ('goalc' in t.dataset) { goalOpen = !goalOpen; paintWeek(); $('[data-goalc]', pv).focus(); }
       else if (t.dataset.goal) { goalOpen = false; setPlan({ goal: +t.dataset.goal }); $('[data-goalc]', pv).focus(); }
       else if ('rem' in t.dataset) openReminder();
@@ -8024,23 +8056,19 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
       else if ('cpn' in t.dataset) copy(t.closest('[data-px-notes]')._text(), 'Copied', t);
       else if ('install' in t.dataset && askInstall) { askInstall.prompt(); askInstall = null; }
     });
-    /* opening a reply marks it as read */
     pv.addEventListener('toggle', e => {
-      const t = e.target, k = t.dataset && t.dataset.k; if (!t.dataset) return;
+      const t = e.target; if (!t.dataset) return;
       if (t.dataset.g) { openKeys[t.open ? 'add' : 'delete']('g_' + t.dataset.g); openKeys[t.open ? 'delete' : 'add']('x_' + t.dataset.g); }
       if (t.dataset.ng) shutNotes[t.open ? 'delete' : 'add'](t.dataset.ng);
-      if (!k) return; openKeys[t.open ? 'add' : 'delete'](k); if (!t.open) return;
-      if (k.startsWith('q_')) { const q = questions.find(x => 'q_' + x.id === k); if (q && q.answer) setRead(k, q.answeredAt); }
-      else { const p = projects().find(x => x.k === k); if (p && p.s && p.s.feedback) setRead(k, p.s.feedbackAt); }
     }, true);
     pv.addEventListener('change', async e => {
       const t = e.target; if (!t.dataset.m) return;
       try { await api().mail({ [t.dataset.m]: t.checked }); toast(t.checked ? 'Saved. You\'ll get these emails.' : 'Saved. You won\'t get these emails.'); } catch (x) { t.checked = !t.checked; toast(esc(oops(x))); }
     });
     addEventListener('tml-auth-change', e => { if (e.detail) { paintQuestions().then(settle); paintMail(); } });
-    addEventListener('tml-subs', () => { paintProjects(); paintNew(); settle(); });
+    addEventListener('tml-subs', () => { paintProjects(); paintNew(); paintRead(); settle(); });
     if (api()) { paintQuestions(); paintMail(); }
-    paintProfile(); paintProjects();
+    paintProfile(); paintProjects(); paintRead();
   }
   paintInstall();
 

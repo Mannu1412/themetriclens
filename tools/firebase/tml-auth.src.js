@@ -366,7 +366,7 @@ function paintSubmit(box, u, sub) {
   else if (sub) st.innerHTML = `<b>Sent ${esc(fmtDate(sub.submittedAt))}.</b> Mayank replies within 2 to 3 working days, right here.`;
   else st.textContent = '';
   form.querySelector('button[type=submit]').textContent = sub ? 'Update my answer' : 'Send my answer';
-  if (sub && sub.feedback) { fb.hidden = false; fb.innerHTML = `<p class="aip-lab">Feedback from Mayank · ${esc(fmtDate(sub.feedbackAt))}</p><div>${esc(sub.feedback).replace(/\n/g, '<br>')}</div>`; }
+  if (sub && sub.feedback) { fb.hidden = false; fb.innerHTML = `<p class="aip-lab">Feedback · ${esc(fmtDate(sub.feedbackAt))}</p><div>${esc(sub.feedback).replace(/\n/g, '<br>')}</div>`; }
   else fb.hidden = true;
   box.querySelector('.fpj-sverify').hidden = u.emailVerified || (u.providerData || []).some(p => p.providerId === 'google.com');
 }

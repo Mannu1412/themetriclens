@@ -82,7 +82,8 @@ Source: `plus/`. gen.py writes `plus.css` and `plus.js` into index.html as their
 - Progress is always one module at a time: `tmlStep` / `tmlStepPaint` at the top of AIP-JS (source: ai-pm-path-build/aip.js), used by all three courses and the profile. Don't bring back "x of 99 lessons".
 - Projects come from `projects` in the lesson list (`cat[...]['projects']` in gen.py) and are grouped by course. A new course with projects needs only its own list there, plus its keys in the database rules.
 - "New for you" and the number on the Projects tab: replies not opened yet (`tml-read`, synced). Replies older than 14 days never count as new.
-- Learner screens say "Mayank", not "me" or "my".
+- A project or question opens on its own (`paintRead` in plus.js) with a Back button. The open one is kept in the history entry (`history.state.tmlRead`), and tabs add history entries too, so the phone's Back button goes back one step instead of leaving the page.
+- Learner screens say "Mayank", not "me" or "my". A reply is labelled just "Feedback" or "Answer".
 - The CSS of the older course styles sits in a layer, and an `!important` there beats one in plus.css. Remove the old rule instead of overriding it.
 - `tml-acct.a` remembers that someone is an admin, only so the menu link shows at once (phones too). The admin page checks again.
 - Search: `COURSE_TOPICS` in tools/build_pages.py lists what people type when they mean a course. Course first, then its module, then lessons.

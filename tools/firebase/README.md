@@ -77,6 +77,14 @@ Source: `plus/`. gen.py writes `plus.css` and `plus.js` into index.html as their
 - `netlify/functions/emails.mjs` is the page behind the stop link.
 - While it runs, the admin page hides "due a nudge" (it reads `public/mail`).
 
+## Google login on iPhone and iPad (2026-12-23)
+- Firebase's popup opens as a new tab there, and that tab can lose its sessionStorage. The learner then sees "Unable to process request due to missing initial state". So iPhones and iPads don't use the popup.
+- Instead: `goToGoogle()` in tml-auth.src.js sends the same tab to Google, `signin-return.html` gets the answer and goes back to the page they were on, and `finishGoogle()` logs them in. It keeps what it needs in localStorage (`tml-gs` on the way out, `tml-gr` on the way back), which every tab can read.
+- `/__/auth/handler` is now our `signin-return.html` (netlify.toml). It loads Firebase's own helper for every login that didn't start with `goToGoogle()`, so other phones and computers work as before. No new address is needed in Google Cloud.
+- If Google never answers, the next try uses the popup. Deploy previews always use the popup, because Google sends people back to themetriclens.com.
+- Inside apps such as LinkedIn or Instagram, Google refuses to log anyone in. The form says so and offers email.
+- Test: /mnt/project-files/learner-tools/tests/ios.js (with a stand-in for Google).
+
 ## Profile page (redone 2026-12-23)
 - Four tabs, one panel each (`data-pf-panel` in gen.py `profile_page`): Courses, Projects, Notes, Account. The address keeps the tab (/profile/#pf-notes). Older links such as #pf-questions open the right tab.
 - Progress is always one module at a time: `tmlStep` / `tmlStepPaint` at the top of AIP-JS (source: ai-pm-path-build/aip.js), used by all three courses and the profile. Don't bring back "x of 99 lessons".

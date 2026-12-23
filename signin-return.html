@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="robots" content="noindex">
+<!-- Google sends people here after a Google login (/__/auth/handler, see netlify.toml).
+     iPhone and iPad logins, started by tml-auth.js, carry a state that begins with "tml.". They're finished here and go back
+     to the page they came from. Every other login gets Firebase's own helper page, unchanged. -->
+<script>
+(function () {
+  var p = new URLSearchParams(location.hash.slice(1)), state = p.get('state') || new URLSearchParams(location.search).get('state') || '';
+  if (state.indexOf('tml.') !== 0) {
+    document.write('<script src="/__/auth/experiments.js"><\/script><script src="/__/auth/handler.js"><\/script><script>var POST_BODY = "{{POST_BODY}}"; fireauth.oauthhelper.widget.initialize();<\/script>');
+    return;
+  }
+  var went = null, to = '/profile/', out = { t: Date.now() };
+  try { went = JSON.parse(localStorage.getItem('tml-gs')); localStorage.removeItem('tml-gs'); } catch (e) {}
+  if (went && went.s === state && Date.now() - went.t < 18e5) {
+    /* only ever back to a page of this site */
+    try { var u = new URL(went.u, location.origin); if (u.origin === location.origin) to = u.pathname + u.search + u.hash; } catch (e) {}
+    if (p.get('access_token')) out.k = p.get('access_token'); else out.e = p.get('error') === 'access_denied' ? 'cancel' : 'failed';
+  } else out.e = 'failed';
+  try { localStorage.setItem('tml-gr', JSON.stringify(out)); } catch (e) {}
+  location.replace(to);
+})();
+</script>
+</head>
+<body>
+</body>
+</html>

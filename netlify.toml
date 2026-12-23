@@ -13,6 +13,14 @@
 # Google sign-in runs through our own domain, so Google's screen says
 # "continue to themetriclens.com" instead of the Firebase address.
 # These pass Firebase's sign-in helper pages through untouched.
+# The page Google sends people back to is ours. It finishes iPhone and iPad logins, and loads
+# Firebase's helper for all others.
+[[redirects]]
+  from = "/__/auth/handler"
+  to = "/signin-return.html"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/__/auth/*"
   to = "https://themetriclens-2b20d.firebaseapp.com/__/auth/:splat"

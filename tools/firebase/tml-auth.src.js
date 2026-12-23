@@ -5,7 +5,7 @@
 import { initializeApp } from 'firebase/app';
 import {
   initializeAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signInWithPopup, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail,
+  signInWithPopup, signInWithCredential, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail,
   updateProfile, signOut, connectAuthEmulator, deleteUser, browserLocalPersistence, indexedDBLocalPersistence,
   browserPopupRedirectResolver, getRedirectResult, getAdditionalUserInfo
 } from 'firebase/auth';
@@ -37,7 +37,7 @@ const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried',
   'tml-tsk-done', 'tml-tsk-port', 'tml-tsk-notes', 'tml-tsk-date', 'tml-tsk-last', 'tml-courses',
   'tml-saved', 'tml-prac', 'tml-week', 'tml-plan', 'tml-read'];
 /* half-finished answers inside a lesson: big, so they stay on this device and are cleared on log out */
-const LOCAL = ['tml-tsk-state', 'tml-stats'];
+const LOCAL = ['tml-tsk-state', 'tml-stats', 'tml-ask'];
 const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried', 'tml-tsk-done', 'tml-saved', 'tml-week', 'tml-read'];
 const VALS = ['tml-fpj-date', 'tml-fpj-last', 'tml-aip-date', 'tml-aip-last', 'tml-tsk-date', 'tml-tsk-last'];
 const SUB_KEYS = $$('.fpj-submit').map(b => b.dataset.k);
@@ -61,6 +61,29 @@ const ERR = {
   'permission-denied': 'You don\'t have access to that.'
 };
 const msg = e => ERR[e && e.code] || 'Something went wrong. Please try again.';
+
+/* ---------- Google login ----------
+   Everywhere: Firebase's popup. On iPhone and iPad the popup is a new tab, and that tab can lose what Firebase saved in it
+   ("missing initial state"). So there, this same tab goes to Google and comes back: goToGoogle() saves where the person was,
+   signin-return.html gets Google's answer and brings them back, and finishGoogle() logs them in.
+   The Google client id is public. It's the "Web client" Firebase made, and /__/auth/handler is already on its list of addresses. */
+const GCLIENT = '378588347320-jtvnlip7lkvsvr7g2n0b9aq6jauovv2a.apps.googleusercontent.com';
+const ua = navigator.userAgent;
+const appleTouch = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/* previews run on another address than the one Google sends people back to, so they keep the popup */
+const sameTab = appleTouch && location.hostname === cfg.authDomain;
+/* pages opened inside another app: Google refuses to log anyone in there */
+const insideApp = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Snapchat|MicroMessenger|Twitter|\bLine\/|; wv\)/.test(ua);
+const readOnce = k => { try { const v = JSON.parse(localStorage.getItem(k)); localStorage.removeItem(k); return v; } catch (e) { return null; } };
+function goToGoogle() {
+  const s = 'tml.' + [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
+  localStorage.setItem('tml-gs', JSON.stringify({ s, u: location.href, t: Date.now() }));
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GCLIENT, redirect_uri: location.origin + '/__/auth/handler', response_type: 'token', scope: 'openid email profile', state: s, prompt: 'select_account' }));
+}
+/* went to Google in this tab and got no answer back, so the next try uses the popup */
+let noAnswer = false;
+const wentAndLost = () => { try { const g = JSON.parse(localStorage.getItem('tml-gs')); return noAnswer || !!(g && Date.now() - g.t < 18e5); } catch (e) { return noAnswer; } };
+const loggedIn = r => { const a = getAdditionalUserInfo(r); track(a && a.isNewUser ? 'sign_up' : 'login', { method: 'google' }); };
 
 /* ---------- sign-in form (inline on module pages, modal elsewhere) ---------- */
 const GOOGLE_SVG = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -97,7 +120,10 @@ function wireForm(root, done) {
   $$('.fpj-mtabs button', root).forEach(b => b.addEventListener('click', () => setMode(root, b.dataset.mode)));
   root.querySelector('.fpj-google').addEventListener('click', async () => {
     err.textContent = '';
-    try { const r = await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver), a = getAdditionalUserInfo(r); track(a && a.isNewUser ? 'sign_up' : 'login', { method: 'google' }); done(); } catch (e) { err.textContent = msg(e); }
+    if (insideApp) { err.textContent = `Google doesn't allow its login inside this app. Open this page in ${appleTouch ? 'Safari or Chrome' : 'Chrome'}, or use your email and a password here.`; return; }
+    if (sameTab && !wentAndLost()) { try { goToGoogle(); return; } catch (e) {} }
+    readOnce('tml-gs');
+    try { loggedIn(await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver)); done(); } catch (e) { err.textContent = msg(e); }
   });
   root.querySelector('.fpj-mforgot').addEventListener('click', async () => {
     const em = f.email.value.trim();
@@ -498,8 +524,28 @@ function warmPopup() {
   if (warmed) return; warmed = true;
   (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => getRedirectResult(auth, browserPopupRedirectResolver).catch(() => {}), { timeout: 4000 });
 }
-onAuthStateChanged(auth, async u => {
-  if (!u) warmPopup();
+/* back from Google on an iPhone or iPad. Until it's done, the page says it's checking, not "log in" */
+const back = readOnce('tml-gr');
+let finishing = !!(back && back.k && Date.now() - back.t < 12e4);
+async function finishGoogle() {
+  root.classList.remove('fpj-out'); root.classList.add('fpj-pend');
+  let bad = '';
+  try { loggedIn(await signInWithCredential(auth, GoogleAuthProvider.credential(null, back.k))); } catch (e) { bad = msg(e); }
+  finishing = false;
+  if (bad) {
+    noAnswer = true; onUser(auth.currentUser);
+    if (!auth.currentUser) loginProblem(bad);
+  }
+}
+function loginProblem(t) {
+  openModal('in');
+  const f = $$('.fpj-fcard').find(c => c.offsetParent); if (f) f.querySelector('.fpj-merr').textContent = t;
+}
+onAuthStateChanged(auth, u => { if (u || !finishing) onUser(u); });
+if (finishing) finishGoogle();
+else if (back && back.e !== 'cancel') noAnswer = true, setTimeout(() => { if (!user) loginProblem('Google login didn\'t finish. Please try again, or use your email and a password.'); }, 800);
+async function onUser(u) {
+  if (!u && !insideApp && (!sameTab || wentAndLost())) warmPopup();
   user = u; pulled = false; window.tmlAuth.admin = false;
   root.classList.remove('fpj-pend');
   root.classList.toggle('fpj-in', !!u);
@@ -519,5 +565,5 @@ onAuthStateChanged(auth, async u => {
     paintCourseSubs(u, subs);
   }
   reviewPage(u);
-});
+}
 

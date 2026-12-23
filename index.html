@@ -7399,7 +7399,8 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     addEventListener('tml-admin', () => { put('tml-acct', { ...load('tml-acct'), a: 1 }); paintNav(hint()); });
 
     /* load the sign-in module: now on course and profile pages, when the browser is idle for someone signed in */
-    if (document.querySelector('article.fpj,#tml-review')) loadAuth();
+    /* tml-gr: back from Google on an iPhone, and the login still has to be finished */
+    if (document.querySelector('article.fpj,#tml-review') || localStorage.getItem('tml-gr')) loadAuth();
     else if (hint()) (window.requestIdleCallback || (f => setTimeout(f, 1200)))(loadAuth);
   }
 
@@ -7760,21 +7761,24 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
       else if (b.dataset.a === 'ask') askPanel(b);
       else if (b.dataset.a === 'ai') aiPanel(b);
     });
-    function askPanel() {
+    function askPanel(quiet) {
       if (!show('ask', () => `<form><label>Your question about "${esc(title)}"<textarea name="q" rows="3" maxlength="1500" placeholder="What's not clear?"></textarea></label><p class="px-small">Mayank reads every question. If the answer helps others too, it may show under this lesson, without your name.</p><p class="px-err" role="alert"></p><button type="submit" class="px-btn">Send my question</button></form><div data-mine></div>`)) return;
       const f = $('form', panel), err = $('.px-err', panel);
-      f.elements.q.focus({ preventScroll: true });
+      /* tml-ask: a question written before logging in. On an iPhone, logging in leaves this page and comes back */
+      const kept = load('tml-ask'); if (kept.id === id) f.elements.q.value = kept.q;
+      if (quiet !== true) f.elements.q.focus({ preventScroll: true });
       mine();
       f.addEventListener('submit', async e => {
         e.preventDefault(); err.textContent = '';
         const q = f.elements.q.value.trim();
         if (q.length < 5) { err.textContent = 'Write your question first.'; return; }
-        if (!api()) { if (window.tmlAuth) window.tmlAuth.open('up'); else err.textContent = 'Log in first, so Mayank can reply to you.'; return; }
+        if (!api()) { put('tml-ask', { id, q }); if (window.tmlAuth) window.tmlAuth.open('up'); else err.textContent = 'Log in first, so Mayank can reply to you.'; return; }
         const go = $('button', f); go.disabled = true;
-        try { await api().ask(id, title, q); f.reset(); f.innerHTML = '<p class="px-ok"><b>Sent.</b> The answer will show here and on <a href="/profile/#pf-questions">your profile page</a>.</p>'; mine(true); }
+        try { await api().ask(id, title, q); localStorage.removeItem('tml-ask'); f.reset(); f.innerHTML = '<p class="px-ok"><b>Sent.</b> The answer will show here and on <a href="/profile/#pf-questions">your profile page</a>.</p>'; mine(true); }
         catch (x) { err.innerHTML = esc(oops(x)) + (x && x.code === 'tml/verify' ? ' <button type="button" class="px-link" data-fpj-auth="verify">Send the link again</button>' : ''); go.disabled = false; }
       });
     }
+    if (load('tml-ask').id === id) askPanel(true);
     async function mine(again) {
       const l = (await myQuestions(again)).filter(x => x.l === id), box = $('[data-mine]', panel); if (!box) return;
       box.innerHTML = l.length ? `<h4>What you asked</h4>${l.map(qaItem).join('')}` : '';

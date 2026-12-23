@@ -30,7 +30,7 @@ SITE = 'https://themetriclens.com'
 NAME = 'The Metric Lens'
 AUTHOR = 'Mayank Tripathi'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html',
+STATIC = ['shots', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html', 'signin-return.html',
           'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
 # Link-preview cards, made by /mnt/project-files/share-image/make.py (1200x630).
 # Give a changed card a new file name: chat apps cache previews by image URL.

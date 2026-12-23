@@ -86,7 +86,7 @@
 .tsk-room .tk-ord button{height:44px;border:0;border-radius:9px;background:var(--sky);padding:0}.tsk-room .tk-ord button:disabled{opacity:.3}
 .tk-sortc{border:1.5px solid var(--ink);border-radius:18px;padding:22px 20px;min-height:104px;display:grid;align-items:center;font-size:18px;font-weight:600;background:#fff}
 .tk-sortb{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.tsk-room .tk-sortb button{flex:1 1 130px;min-height:50px;border:1.5px solid var(--ink);border-radius:14px;background:var(--sky);padding:8px 12px}
-.tsk-room .tk-sortb button:hover{background:#c5e8f8}
+@media(hover:hover){.tsk-room .tk-sortb button:hover{background:#c5e8f8}}
 .tk-sorted{display:grid;margin-top:16px;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 .tk-sorted>div{border-top:3px solid var(--ink);padding-top:8px}.tk-sorted ul{margin:6px 0 0;padding:0;list-style:none}.tk-sorted li{margin:0 0 6px;padding:0;font-size:15px;line-height:1.45}
 .tk-spot{display:grid;gap:4px}
@@ -173,6 +173,18 @@ html.tsk-on body{background:#fff}
 .tk-keys{display:none}
 @media(pointer:coarse){.tk-keys{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;background:#0b3a70}.tk-sheet .tk-keys{background:var(--pale)}.tk-api .tk-keys{padding:8px 0 0;background:none}.tsk-room .tk-keys button{flex:none;min-width:42px;height:42px;padding:0 10px;border:0;border-radius:9px;background:#fff;color:var(--ink);font:600 16px var(--code)}.tk-sheet .tk-keys button{border:1.5px solid var(--line)}}
 @media(max-width:380px){.tf-bar{gap:4px 5px;padding-inline:9px}.tsk-room .tf-bar button{width:44px;height:44px}.tf-time{font-size:13px;letter-spacing:-.01em}}
+/* what is left in a step, until Continue takes its place */
+.tk-next{margin-top:24px}.tsk-room .tk-left{flex:1 0 100%;max-width:none;margin:0;font-size:15px;font-weight:600;color:var(--ink)}.tsk-room :is(.tk-left:empty,.tk-next [hidden]){display:none}
+/* sorting: one card at a time */
+.tk-cnt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;font-size:16px;color:var(--pink)}.tk-cnt span{display:flex;gap:5px}
+.tk-cnt i{width:9px;height:9px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-sizing:border-box}.tk-cnt .y{background:var(--ink)}.tk-cnt .n{background:var(--hot);border-color:var(--hot)}
+.tk-deck{position:relative;overflow:hidden;border-radius:18px}.tk-gone{position:absolute;inset:0;opacity:0;pointer-events:none}
+.tk-prev{font-size:15px}
+@keyframes tk-gone{from{transform:none;opacity:1}to{transform:translateX(-105%);opacity:1}}
+@keyframes tk-new{0%{transform:translateX(105%)}45%,75%{transform:none;background:var(--sky)}to{background:#fff}}
+@keyframes tk-pop{40%{transform:scale(1.7)}}
+.tk-gone{animation:tk-gone .4s ease-in-out}.tk-new{animation:tk-new 1s ease-in-out}.tk-cnt .n{animation:tk-pop .6s}
+@media(prefers-reduced-motion:reduce){.tk-gone,.tk-new,.tk-cnt .n{animation:none}}
 
 /* course page and module pages of "Technical skills for non-tech people" (lesson styles are above) */
 html.fpj-pend .tsk-mod .aip-shell,html.fpj-out .tsk-mod .aip-shell{display:none!important}

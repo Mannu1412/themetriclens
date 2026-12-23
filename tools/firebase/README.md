@@ -95,3 +95,6 @@ Source: `plus/`. gen.py writes `plus.css` and `plus.js` into index.html as their
 - The CSS of the older course styles sits in a layer, and an `!important` there beats one in plus.css. Remove the old rule instead of overriding it.
 - `tml-acct.a` remembers that someone is an admin, only so the menu link shows at once (phones too). The admin page checks again.
 - Search: `COURSE_TOPICS` in tools/build_pages.py lists what people type when they mean a course. Course first, then its module, then lessons.
+
+## Passwords (2026-12-23)
+Sign-up asks for the password twice (`pw`, `pw2`); one Show/Hide switch opens both boxes, and log-in has it too. `node pwtest.js` checks it against a faked account service with the site on :8141.

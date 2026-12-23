@@ -52,7 +52,10 @@ function learner(d) {
   const status = !cur.length && !fin.length ? 'new' : !cur.length ? 'done' : last > back(QUIET) ? 'on' : 'quiet';
   const total = k => Object.values(days).reduce((t, x) => t + num(x && x[k]), 0);
   const dev = Object.entries(st.dev || {}).filter(x => num(x[1])).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  return { id: d.id, name: String(d.name || email.split('@')[0] || '(no name)'), email, joined: ms(d.joined), last, cs, cur, fin, status, days, dev,
+  /* accounts from before the join date was saved, and not back since: the first day we know of */
+  const known = [...Object.keys(days).map(k => ms(k + 'T00:00')), ...cs.map(c => c.since), ms(d.updatedAt)].filter(Boolean);
+  const joined = ms(d.joined) || (known.length ? Math.min(...known) : 0);
+  return { id: d.id, name: String(d.name || email.split('@')[0] || '(no name)'), email, joined, guess: !ms(d.joined) && !!joined, noMail: !!(d.mail && d.mail.nudge === false), last, cs, cur, fin, status, days, dev,
     at: st.at || {}, min: st.min || {}, miss: st.miss || {}, src: source(st.src), landed: st.src && st.src.p, lessons: cs.reduce((t, c) => t + c.n, 0),
     minutes: total('m'), nDays: Object.keys(days).length, path: PATHS[parse(p['tml-tsk-port']).path] || '' };
 }
@@ -126,10 +129,10 @@ export async function start(el, ctx) {
   /* a jump to the learners list with one filter set */
   const showLearners = f => { ui.lf = { q: '', st: 'all', c: 'all', so: 'last', ids: null, why: '', ...f }; ui.more = 40; tab('learners'); window.scrollTo(0, 0); };
   const trackedFrom = () => { const d = U.flatMap(l => Object.keys(l.days)).sort()[0]; return d ? ms(d + 'T00:00') : 0; };
-  /* who is due a nudge: away for QUIET days (or signed up that long ago and never started), not marked "Do not email", not nudged NUDGES times or in the last GAP days */
+  /* who is due a nudge: away for QUIET days (or signed up that long ago and never started), not marked "Do not email", didn't switch reminders off, not nudged NUDGES times or in the last GAP days */
   const nudgeList = () => U.filter(l => {
     const n = N[l.id] || {};
-    return l.email && n.label !== 'Do not email' && (l.status === 'quiet' || (l.status === 'new' && l.joined && l.joined < back(QUIET) && l.last <= back(QUIET))) && num(n.nudges) < NUDGES && !(n.mailed && ms(n.mailed) > back(GAP));
+    return l.email && !l.noMail && n.label !== 'Do not email' && (l.status === 'quiet' || (l.status === 'new' && l.joined && l.joined < back(QUIET) && l.last <= back(QUIET))) && num(n.nudges) < NUDGES && !(n.mailed && ms(n.mailed) > back(GAP));
   }).sort((a, b) => b.last - a.last);
   const due = () => U.filter(l => N[l.id] && N[l.id].follow && N[l.id].follow <= key(Date.now()));
 
@@ -207,7 +210,7 @@ export async function start(el, ctx) {
       <div class="ad-card"><h3>How far they get</h3>${bars(steps.map(s => ({ t: s[0], n: s[1], v: pc(s[1]) })), on.length)}</div>
       <div class="ad-card"><h3>Did at least one lesson, by module</h3>${bars(mods.map(m => ({ t: 'Module ' + m.m, n: m.n })), on.length)}</div>
       <div class="ad-card"><h3>Where people stop</h3><p class="ad-mute">The next lesson for people who have been away for 3 days or more.</p>${stops.length ? `<ul class="ad-rows">${stops.map(s => `<li><span>${link(s[0])}</span><button type="button" class="ad-link" data-stop="${s[0]}">${many(s[1].length, 'person', 'people')}</button></li>`).join('')}</ul>` : '<p>No one has stopped in this course.</p>'}</div>
-      <div class="ad-card"><h3>Hardest lessons</h3>${cid === 'tsk' ? `<p class="ad-mute">Wrong tries per person.</p>${hard.length ? `<ul class="ad-rows">${hard.map(h => `<li><span>${link(h.n)}</span><b>${h.avg.toFixed(1)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}` : ''}<p class="ad-mute">Average time spent per person.</p>${long.length ? `<ul class="ad-rows">${long.map(h => `<li><span>${link(h.n)}</span><b>${mins(h.avg)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}</div></div>`;
+      <div class="ad-card"><h3>${cid === 'tsk' ? 'Hardest and longest lessons' : 'Longest lessons'}</h3>${cid === 'tsk' ? `<p class="ad-mute">Wrong tries per person.</p>${hard.length ? `<ul class="ad-rows">${hard.map(h => `<li><span>${link(h.n)}</span><b>${h.avg.toFixed(1)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}` : ''}<p class="ad-mute">Average time spent per person.</p>${long.length ? `<ul class="ad-rows">${long.map(h => `<li><span>${link(h.n)}</span><b>${mins(h.avg)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}</div></div>`;
   }
   function who(b) {
     const count = f => { const o = {}; U.forEach(l => { const k = f(l); if (k) o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, z) => z[1] - a[1]).slice(0, 8).map(x => ({ t: esc(x[0]), n: x[1] })); };
@@ -237,9 +240,9 @@ export async function start(el, ctx) {
   };
   const row = l => {
     const n = N[l.id] || {}, on = l.cs.filter(c => c.started);
-    return `<li><button type="button" class="ln-row" data-open="${esc(l.id)}"><span class="ln-who"><b>${esc(l.name)}</b><span>${esc(l.email)}</span><span class="ln-tags"><i class="st ${l.status}">${STATUS[l.status]}</i>${n.label ? `<i>${esc(n.label)}</i>` : ''}${n.follow ? `<i>Follow up ${esc(short(ms(n.follow + 'T00:00')))}</i>` : ''}</span></span>
+    return `<li><button type="button" class="ln-row" data-open="${esc(l.id)}"><span class="ln-who"><b>${esc(l.name)}</b><span>${esc(l.email)}</span><span class="ln-tags"><i class="st ${l.status}">${STATUS[l.status]}</i>${n.label ? `<i>${esc(n.label)}</i>` : ''}${l.noMail ? '<i>Reminders off</i>' : ''}${n.follow ? `<i>Follow up ${esc(short(ms(n.follow + 'T00:00')))}</i>` : ''}</span></span>
       <span class="ln-cs">${on.map(c => `<span class="ln-c ${c.finished ? 'fin' : ''}" style="--cc:${COL[c.cid] || '#e0156a'}"><span class="t">${esc(c.title)}</span><span class="bar"><i style="width:${c.n / c.total * 100}%"></i></span><span class="n">${c.finished ? '✓ Finished' : `${c.n} of ${c.total}`}</span></span>`).join('') || '<span class="ln-none">Hasn\'t started a course yet</span>'}</span>
-      <span class="ln-when"><span>Last here <b>${esc(ago(l.last) || 'not yet')}</b></span>${l.joined ? `<span>Joined ${esc(fmt(l.joined))}</span>` : ''}</span></button></li>`;
+      <span class="ln-when"><span>Last here <b>${esc(ago(l.last) || 'not yet')}</b></span>${l.joined ? `<span>Joined ${l.guess ? 'around ' : ''}${esc(fmt(l.joined))}</span>` : ''}</span></button></li>`;
   };
   function learners() {
     const b = box('learners'), f = ui.lf, c = s => U.filter(l => l.status === s).length;
@@ -266,8 +269,8 @@ export async function start(el, ctx) {
     else if ('more' in t.dataset) { ui.more += 40; list(); }
     else if (t.dataset.open) person(t.dataset.open);
     else if ('mails' in t.dataset) {
-      const all = shown(), ok = all.filter(l => l.email && (N[l.id] || {}).label !== 'Do not email'), left = all.length - ok.length;
-      if (ok.length) copy(ok.map(l => l.email).join(', '), `${many(ok.length, 'email')} copied.${left ? ` Left out ${left} marked "Do not email" or without an email.` : ''} Paste them in BCC, so no one sees the others.`); else toast('There\'s no email to copy here.');
+      const all = shown(), ok = all.filter(l => l.email && !l.noMail && (N[l.id] || {}).label !== 'Do not email'), left = all.length - ok.length;
+      if (ok.length) copy(ok.map(l => l.email).join(', '), `${many(ok.length, 'email')} copied.${left ? ` Left out ${left} who turned reminders off, are marked "Do not email" or have no email.` : ''} Paste them in BCC, so no one sees the others.`); else toast('There\'s no email to copy here.');
     } else if ('csv' in t.dataset) csv();
   });
   function csv() {
@@ -287,7 +290,7 @@ export async function start(el, ctx) {
     const r = S.filter(s => s.uid === l.id && (s.status === 'reviewed' || s.status === 'again')).sort((a, b) => ms(b.feedbackAt) - ms(a.feedbackAt))[0];
     return {
       start: ['Not started yet', 'Need a hand getting started?', `${hi}You signed up on The Metric Lens but haven't opened a lesson yet. Pick a course and start here:\n${u('/courses/')}\n\nIf something stopped you, just reply and tell me. I read every email.${out}${bye}`],
-      ...(c && { stuck: ['Stopped midway', 'Where did you get stuck?', `${hi}You're ${c.n} lessons into "${c.title}", and the next one is "${(CAT[c.cid].titles || {})[c.next] || c.next}".\n\nWas something unclear, or was it just a busy week? If a lesson confused you, tell me which one and I'll help.\n\nYou can pick up here:\n${u(lessonUrl(c.cid, c.next))}${out}${bye}`] }),
+      ...(c && { stuck: ['Stopped midway', 'Where did you get stuck?', `${hi}${c.n ? `You've done ${many(c.n, 'lesson')} of "${c.title}", and` : `You opened "${c.title}" but haven't finished a lesson yet, and`} the next one is "${(CAT[c.cid].titles || {})[c.next] || c.next}".\n\nWas something unclear, or was it just a busy week? If a lesson confused you, tell me which one and I'll help.\n\nYou can pick up here:\n${u(lessonUrl(c.cid, c.next))}${out}${bye}`] }),
       ...(f && { done: ['Finished a course', `You finished "${f.title}"`, `${hi}You finished the whole of "${f.title}". Not many people do that.\n\nTwo quick questions. What helped you the most, and what would you change?${bye}`] }),
       ...(r && { fb: ['Feedback is ready', `My feedback on your project ${r.lesson || ''}`.trim(), `${hi}I've read your answer for "${r.title || 'the project'}" and written my feedback${r.status === 'again' ? '. Have another go with it and send it again' : ''}. You'll find it under the project here:\n${u(lessonUrl('fpj', String(r.lesson || '0.6')))}${bye}`] }),
       blank: ['Write my own', '', `${hi}${bye}`]
@@ -303,7 +306,7 @@ export async function start(el, ctx) {
     const week = Array.from({ length: 28 }, (_, i) => { const t = back(27 - i), d = l.days[key(t)]; return { t, l: num(d && d.l), m: num(d && d.m), on: !!d }; });
     const fact = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
     dlg.innerHTML = `<div class="ad-in">${run ? `<div class="ad-run"><span><b>Nudge ${run.i + 1} of ${run.ids.length}</b>${num(n.nudges) ? ' (their second and last)' : ''}</span><button type="button" class="btn ghost sm" data-next>${run.i + 1 < run.ids.length ? 'Skip' : 'Finish'}</button></div>` : ''}<header><div><h2 tabindex="-1">${esc(l.name)}</h2><p>${esc(l.email)}</p></div><button type="button" class="ad-x" data-x aria-label="Close">×</button></header>
-      <dl class="ad-facts">${fact('Status', STATUS[l.status])}${fact('Joined', esc(fmt(l.joined)))}${fact('Last here', esc(ago(l.last)))}${fact('Came from', esc(l.src))}${fact('Learns on', esc(l.dev.join(', ')))}${fact('Path', esc(l.path))}${fact('Days active', l.nDays)}${fact('Time learning', l.minutes ? mins(l.minutes) : '')}</dl>
+      <dl class="ad-facts">${fact('Status', STATUS[l.status])}${fact('Joined', l.guess ? 'Around ' + esc(fmt(l.joined)) : esc(fmt(l.joined)))}${fact('Emails', l.noMail ? 'Turned reminders off' : '')}${fact('Last here', esc(ago(l.last)))}${fact('Came from', esc(l.src))}${fact('Learns on', esc(l.dev.join(', ')))}${fact('Path', esc(l.path))}${fact('Days active', l.nDays)}${fact('Time learning', l.minutes ? mins(l.minutes) : '')}</dl>
       <div class="ad-quick"><button type="button" class="btn sm" data-jump="mail">Email them</button><button type="button" class="btn ghost sm" data-jump="note">Write a note</button></div>
       <h3>Last 4 weeks</h3>${l.nDays ? `<div class="ad-days">${week.map(d => `<i class="${d.l ? 'l' : d.on ? 'v' : ''}" title="${esc(short(d.t))}: ${d.on ? `${many(d.l, 'lesson')} done, ${mins(d.m)}` : 'not here'}"></i>`).join('')}</div><p class="ad-mute">Dark: finished a lesson. Light: was here. Empty: not here.</p>` : '<p class="ad-mute">Counted from their next visit.</p>'}
       <h3>Courses</h3>${l.cs.filter(c => c.started).map(c => {
@@ -315,7 +318,7 @@ export async function start(el, ctx) {
       ${subs.length ? `<h3>Project answers</h3><ul class="ad-rows">${subs.map(s => `<li><span>${esc(s.lesson)} ${esc(s.title || '')}</span><button type="button" class="ad-link" data-sub="${esc(s.id)}">${s.status === 'reviewed' ? 'Feedback sent' : s.status === 'again' ? 'Asked for another try' : 'Waiting for you'}</button></li>`).join('')}</ul>` : ''}
       <h3 data-at="note">Private notes</h3>${notesOn ? `<form class="ad-form" data-notes><label>Label<select name="label"><option value="">None</option>${LABELS.map(x => `<option ${n.label === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>Follow up on<input type="date" name="follow" value="${esc(n.follow || '')}"></label><label class="w">Note<textarea name="note" rows="3" maxlength="4000" placeholder="Only you can see this">${esc(n.note || '')}</textarea></label><div class="rv-act w"><button class="btn sm">Save</button><span class="rv-st">${n.mailed ? 'You last emailed them ' + esc(ago(ms(n.mailed))) : ''}</span></div></form>`
         : `<p class="ad-warn">Notes, labels and follow-up dates need one change in Firebase first: publish the new rules. <a href="https://console.firebase.google.com/project/${esc(ctx.project)}/firestore/rules" target="_blank" rel="noopener">Open the rules page</a></p>`}
-      <h3 data-at="mail">Email them</h3>${!l.email ? '<p class="ad-mute">There\'s no email on this account.</p>' : `${n.label === 'Do not email' ? '<p class="ad-warn">You marked this learner "Do not email".</p>' : ''}<form class="ad-form" data-mail><label class="w">What it's about<select name="k">${Object.entries(T).map(([k, t]) => `<option value="${k}" ${k === def ? 'selected' : ''}>${t[0]}</option>`).join('')}</select></label><label class="w">Subject<input name="s" type="text" maxlength="150"></label><label class="w">Message<textarea name="b" rows="9"></textarea></label><div class="rv-act w"><button class="btn sm">Open in my email app</button><button type="button" class="btn ghost sm" data-cp>Copy the message</button></div></form><p class="ad-mute">Nothing is sent from here. Your email app opens with the message filled in, and you press send.</p>`}</div>`;
+      <h3 data-at="mail">Email them</h3>${!l.email ? '<p class="ad-mute">There\'s no email on this account.</p>' : `${n.label === 'Do not email' ? '<p class="ad-warn">You marked this learner "Do not email".</p>' : ''}${l.noMail ? '<p class="ad-warn">This learner turned reminder emails off. Write only if it\'s about something they asked.</p>' : ''}<form class="ad-form" data-mail><label class="w">What it's about<select name="k">${Object.entries(T).map(([k, t]) => `<option value="${k}" ${k === def ? 'selected' : ''}>${t[0]}</option>`).join('')}</select></label><label class="w">Subject<input name="s" type="text" maxlength="150"></label><label class="w">Message<textarea name="b" rows="9"></textarea></label><div class="rv-act w"><button class="btn sm">Open in my email app</button><button type="button" class="btn ghost sm" data-cp>Copy the message</button></div></form><p class="ad-mute">Nothing is sent from here. Your email app opens with the message filled in, and you press send.</p>`}</div>`;
     const mf = $('[data-mail]', dlg), fill = k => { mf.elements.s.value = T[k][1]; mf.elements.b.value = T[k][2]; };
     if (mf) {
       fill(def); mf.elements.k.addEventListener('change', () => fill(mf.elements.k.value));

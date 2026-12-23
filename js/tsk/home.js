@@ -105,29 +105,29 @@
   function drawCard(done = rd(K.done)) {
     if (!cv) return;
     const nd = need(), total = nd.length, n = nd.filter(i => done[i]).length, sk = skipped().filter(m => !of(m).every(i => done[i]));
-    const g = cv.getContext('2d'), W = 1200, H = 628, all = n === total, F = '"Space Grotesk",system-ui,sans-serif';
+    const g = cv.getContext('2d'), W = 1200, H = 628, all = n === total, F = '"Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';
     g.textAlign = 'left';
     g.fillStyle = '#dbf2fc'; g.fillRect(0, 0, W, H); g.fillStyle = '#072d59'; g.fillRect(0, 0, W, 14);
     CAT.col.forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(92 + i * 33, H - 88, 11, 0, 7); g.fill(); });
     g.fillStyle = '#e0156a'; g.font = '700 28px ' + F; g.fillText('THE METRIC LENS · FREE COURSE', 80, 108);
     g.fillStyle = '#072d59'; g.font = '800 62px ' + F; g.fillText('Technical skills for', 80, 196); g.fillText('non-tech people', 80, 266);
-    g.fillStyle = '#3e5677'; g.font = '500 30px Inter,system-ui,sans-serif'; g.fillText('Completed by', 80, 342);
+    g.fillStyle = '#3e5677'; g.font = '500 30px Inter,"Inter Fallback",system-ui,sans-serif'; g.fillText('Completed by', 80, 342);
     g.fillStyle = '#072d59'; g.font = '800 52px ' + F; g.fillText((nm.value.trim() || 'Your name'), 80, 402, 780);
-    g.fillStyle = '#3e5677'; g.font = '500 24px Inter,system-ui,sans-serif'; g.fillText(['APIs', ...['Sheets', 'SQL', 'Python'].filter((_, i) => !sk.includes(i + 4)), 'AI', 'and two tools built and launched'].join(', '), 80, 456);
+    g.fillStyle = '#3e5677'; g.font = '500 24px Inter,"Inter Fallback",system-ui,sans-serif'; g.fillText(['APIs', ...['Sheets', 'SQL', 'Python'].filter((_, i) => !sk.includes(i + 4)), 'AI', 'and two tools built and launched'].join(', '), 80, 456);
     /* a full tiffin, one box for each stage */
     const x = 950, w = 150; g.strokeStyle = '#072d59'; g.lineWidth = 10; g.lineCap = 'round';
     g.beginPath(); g.moveTo(x - 14, 420); g.lineTo(x - 14, 190); g.bezierCurveTo(x - 14, 110, x + w + 14, 110, x + w + 14, 190); g.lineTo(x + w + 14, 420); g.stroke();
     for (let i = 0; i < 4; i++) { g.fillStyle = i === 1 ? '#ff2e7e' : '#4a6572'; g.beginPath(); g.roundRect(x, 196 + i * 56, w, 46, 12); g.fill(); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.roundRect(x + 12, 204 + i * 56, 20, 30, 8); g.fill(); }
     g.fillStyle = '#072d59'; g.beginPath(); g.roundRect(x - 26, 420, w + 52, 14, 7); g.fill();
     let when = new Date(); const s = get(K.date); if (s) when = new Date(s);
-    g.fillStyle = '#3e5677'; g.font = '500 22px Inter,system-ui,sans-serif'; g.textAlign = 'right';
+    g.fillStyle = '#3e5677'; g.font = '500 22px Inter,"Inter Fallback",system-ui,sans-serif'; g.textAlign = 'right';
     g.fillText(when.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · themetriclens.com', W - 80, H - 80);
     if (!all) {
       g.fillStyle = 'rgba(219,242,252,.78)'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(140, H / 2 - 50, W - 280, 90);
       g.fillStyle = '#072d59'; g.font = '800 34px ' + F; g.textAlign = 'center'; g.fillText(`Yours when all ${total} lessons are done (${n} so far)`, W / 2, H / 2 + 6);
     }
     dl.setAttribute('aria-disabled', all ? 'false' : 'true');
-    $('#tsk-cert-st').textContent = all ? 'Post it on LinkedIn with a link to your project, and tag me.' : 'Finish every lesson to download it.';
+    $('#tsk-cert-st').textContent = all ? 'Post it on LinkedIn with a link to your project, and tag Mayank.' : 'Finish every lesson to download it.';
   }
   if (cv) {
     if (window.tmlAuth && tmlAuth.user && tmlAuth.user.name) nm.value = tmlAuth.user.name;
@@ -154,7 +154,9 @@
   if (reset) reset.addEventListener('click', () => {
     if (!confirm('Clear all your progress, notes and saved files in this course? This cannot be undone.')) return;
     Object.values(K).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-    changed(); paint();
+    /* _r: cleared on this day, so the answers kept in the account are cleared too, on every device */
+    try { localStorage.setItem(K.st, JSON.stringify({ _r: Date.now() })); } catch (e) {}
+    changed(); dispatchEvent(new Event('tml-work')); paint();
   });
 
   /* the one-minute film on the course page */

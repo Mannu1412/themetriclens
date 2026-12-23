@@ -35,9 +35,10 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const PKEYS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-notes', 'tml-fpj-tried', 'tml-fpj-date', 'tml-fpj-last',
   'tml-aip-done', 'tml-aip-port', 'tml-aip-notes', 'tml-aip-tried', 'tml-aip-date', 'tml-aip-last',
   'tml-tsk-done', 'tml-tsk-port', 'tml-tsk-notes', 'tml-tsk-date', 'tml-tsk-last', 'tml-courses',
-  'tml-saved', 'tml-prac', 'tml-week', 'tml-plan', 'tml-read'];
-/* half-finished answers inside a lesson: big, so they stay on this device and are cleared on log out */
-const LOCAL = ['tml-tsk-state', 'tml-stats', 'tml-ask'];
+  'tml-saved', 'tml-prac', 'tml-week', 'tml-plan', 'tml-read', 'tml-draft'];
+/* answers inside technical skills lessons (big, so they have their own field, users/{uid}.work, one entry per lesson) */
+const WORK = 'tml-tsk-state';
+const LOCAL = [WORK, 'tml-stats', 'tml-ask'];
 const MAPS = ['tml-fpj-done', 'tml-fpj-port', 'tml-fpj-tried', 'tml-aip-done', 'tml-aip-port', 'tml-aip-tried', 'tml-tsk-done', 'tml-saved', 'tml-week', 'tml-read'];
 const VALS = ['tml-fpj-date', 'tml-fpj-last', 'tml-aip-date', 'tml-aip-last', 'tml-tsk-date', 'tml-tsk-last'];
 const SUB_KEYS = $$('.fpj-submit').map(b => b.dataset.k);
@@ -91,7 +92,7 @@ let fid = 0;
 function formMarkup() {
   const n = ++fid;
   return `<h3 class="fpj-mt" id="fpj-mt${n}">Create your free account</h3>
-  <div class="fpj-mtabs" role="tablist"><button type="button" data-mode="up" class="on">Sign up</button><button type="button" data-mode="in">Log in</button></div>
+  <div class="fpj-mtabs" role="group" aria-label="Sign up or log in"><button type="button" data-mode="up" class="on">Sign up</button><button type="button" data-mode="in">Log in</button></div>
   <button type="button" class="fpj-google">${GOOGLE_SVG}<span>Continue with Google</span></button>
   <p class="fpj-mor"><span>or with email</span></p>
   <form class="fpj-mform" novalidate>
@@ -102,11 +103,11 @@ function formMarkup() {
     <button type="submit" class="btn fpj-mgo">Create account</button>
     <button type="button" class="fpj-mforgot">Forgot your password?</button>
   </form>
-  <p class="fpj-mfine">No spam. Your email is used only for your account, Mayank's feedback on your projects, help with your course, and two reminders at most if you stop midway. <a href="#privacy">Privacy</a></p>`;
+  <p class="fpj-mfine">No spam. Your email is used only for your account, Mayank's feedback on your projects, help with your course, and two reminders at most if you stop midway. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p>`;
 }
 function setMode(root, m) {
   root.dataset.mode = m;
-  $$('.fpj-mtabs button', root).forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $$('.fpj-mtabs button', root).forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
   root.querySelector('.fpj-mt').textContent = m === 'up' ? 'Create your free account' : 'Welcome back';
   root.querySelector('.fpj-mname').hidden = m !== 'up';
   root.querySelector('.fpj-mgo').textContent = m === 'up' ? 'Create account' : 'Log in';
@@ -115,6 +116,8 @@ function setMode(root, m) {
   root.querySelector('input[name=pw]').placeholder = m === 'up' ? 'At least 6 characters' : '';
   root.querySelector('.fpj-merr').textContent = '';
 }
+/* always ask which Google account: on a shared computer the open one may be someone else's */
+const google = () => { const g = new GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); return g; };
 function wireForm(root, done) {
   const f = root.querySelector('form'), err = root.querySelector('.fpj-merr');
   $$('.fpj-mtabs button', root).forEach(b => b.addEventListener('click', () => setMode(root, b.dataset.mode)));
@@ -123,7 +126,7 @@ function wireForm(root, done) {
     if (insideApp) { err.textContent = `Google doesn't allow its login inside this app. Open this page in ${appleTouch ? 'Safari or Chrome' : 'Chrome'}, or use your email and a password here.`; return; }
     if (sameTab && !wentAndLost()) { try { goToGoogle(); return; } catch (e) {} }
     readOnce('tml-gs');
-    try { loggedIn(await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver)); done(); } catch (e) { err.textContent = msg(e); }
+    try { loggedIn(await signInWithPopup(auth, google(), browserPopupRedirectResolver)); done(); } catch (e) { err.textContent = msg(e); }
   });
   root.querySelector('.fpj-mforgot').addEventListener('click', async () => {
     const em = f.email.value.trim();
@@ -166,7 +169,14 @@ function buildModal() {
   const box = modal.querySelector('.fpj-mbox');
   box.setAttribute('aria-labelledby', box.querySelector('.fpj-mt').id);
   modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.fpj-mx')) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+  document.addEventListener('keydown', e => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') closeModal();
+    if (e.key !== 'Tab') return;
+    /* the Tab key stays inside the window until it's closed */
+    const l = $$('button,input,a[href]', box).filter(x => x.offsetParent && !x.disabled && x.tabIndex >= 0), at = l.indexOf(document.activeElement), to = e.shiftKey ? (at <= 0 ? l[l.length - 1] : 0) : (at < 0 || at === l.length - 1 ? l[0] : 0);
+    if (to) { e.preventDefault(); to.focus(); }
+  });
   wireForm(box, closeModal);
 }
 let lastFocus = null;
@@ -216,7 +226,12 @@ const isGoogle = u => (u.providerData || []).some(p => p.providerId === 'google.
 const hasPassword = u => (u.providerData || []).some(p => p.providerId === 'password');
 function paintProfile(u) {
   const pv = document.getElementById('v-profile');
-  if (!pv || !u) return;
+  if (!pv) return;
+  if (!u) { /* logged out: nothing personal stays on the screen */
+    $$('[data-prof-name],[data-prof-av],[data-prof-meta],[data-prof-email],[data-prof-provider]', pv).forEach(el => { el.textContent = el.matches('h1') ? 'Your learning' : el.matches('[data-prof-meta]') ? 'Courses, projects and notes in one place' : ''; });
+    const f = pv.querySelector('.pf-nameform'); if (f) { delete f.dataset.touched; f.reset(); }
+    return;
+  }
   const name = u.displayName || (u.email || '').split('@')[0];
   const since = (() => { try { return new Date(u.metadata.creationTime).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); } catch (e) { return ''; } })();
   const set = (sel, t) => $$(sel, pv).forEach(el => { el.textContent = t; });
@@ -252,8 +267,8 @@ async function saveProfile(u, name) {
   await setDoc(doc(db, 'users', u.uid), d, { merge: true });
 }
 async function pullProgress(u) {
-  let cloud = {};
-  try { const s = await getDoc(doc(db, 'users', u.uid)); if (s.exists()) { cloud = s.data().progress || {}; hasSrc = !!(s.data().stats || {}).src; } } catch (e) { return; }
+  let cloud = {}, work = {};
+  try { const s = await getDoc(doc(db, 'users', u.uid)); if (s.exists()) { cloud = s.data().progress || {}; work = s.data().work || {}; hasSrc = !!(s.data().stats || {}).src; } } catch (e) { return; }
   const local = readLocal(), merged = {};
   for (const k of MAPS) if (cloud[k] || local[k]) merged[k] = JSON.stringify(Object.assign({}, parse(cloud[k]), parse(local[k])));
   const cc = parse(cloud['tml-courses']), lc = parse(local['tml-courses']), courses = {};
@@ -271,22 +286,72 @@ async function pullProgress(u) {
   const cp = parse(cloud['tml-prac']), lp = parse(local['tml-prac']), prac = Object.assign({}, cp);
   Object.keys(lp).forEach(k => { if (!prac[k] || (lp[k].t || 0) >= (prac[k].t || 0)) prac[k] = lp[k]; });
   if (Object.keys(prac).length) merged['tml-prac'] = JSON.stringify(prac);
+  /* project drafts: the newest version of each. A sent one is kept as {t} only, so an older copy can't bring it back */
+  const cd = parse(cloud['tml-draft']), ld = parse(local['tml-draft']), drafts = Object.assign({}, cd);
+  Object.keys(ld).forEach(k => { if (!drafts[k] || (ld[k].t || 0) >= (drafts[k].t || 0)) drafts[k] = ld[k]; });
+  if (Object.keys(drafts).length) merged['tml-draft'] = JSON.stringify(drafts);
   const pl = [parse(cloud['tml-plan']), parse(local['tml-plan'])].sort((a, b) => (b.u || 0) - (a.u || 0))[0];
   if (pl.u) merged['tml-plan'] = JSON.stringify(pl);
   for (const k of VALS) { const v = local[k] || cloud[k]; if (v) merged[k] = v; }
   Object.entries(merged).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
+  joinWork(work);
   startStats(cloud);
   pulled = true;
   window.dispatchEvent(new Event('tml-progress-sync'));
-  pushProgress(true);
+  pushProgress(true); sendWork().catch(() => {});
 }
+
+/* ---------- answers inside technical skills lessons ----------
+   On the device: tml-tsk-state = { '5.2': {at, max, txt, d, t: last change, r: started over}, _t: last opened, _r: course reset }.
+   In the account: users/{uid}.work = { '5.2': the same as a JSON string, _r }. Only lessons that changed are sent, so two
+   devices or tabs in different lessons never overwrite each other. */
+let inAccount = {}, workT = null;
+const oneLesson = (a, b) => {
+  if (!a || !b) return a || b;
+  const [o, n] = (a.t || 0) > (b.t || 0) ? [b, a] : [a, b];
+  if ((n.r || 0) > (o.t || 0)) return n;
+  return { ...o, ...n, txt: { ...o.txt, ...n.txt }, d: { ...o.d, ...n.d }, max: Math.max(o.max || 0, n.max || 0) };
+};
+function joinWork(cloud) {
+  const mine = parse(localStorage.getItem(WORK)), r = Math.max(mine._r || 0, cloud._r || 0), out = { ...(mine._t && { _t: mine._t }), ...(r && { _r: r }) };
+  inAccount = { _r: cloud._r || 0 };
+  new Set([...Object.keys(mine), ...Object.keys(cloud)]).forEach(n => {
+    if (n[0] === '_') return;
+    const c = cloud[n] ? parse(cloud[n]) : null, live = x => (x && (!r || (x.t || 0) > r) ? x : null);
+    if (c) inAccount[n] = c.t || 0;
+    const x = oneLesson(live(c), live(mine[n]));
+    if (!x) return;
+    out[n] = x;
+    if (c && live(mine[n]) && JSON.stringify(x) !== cloud[n]) inAccount[n] = -1;
+  });
+  if (Object.keys(out).length) try { localStorage.setItem(WORK, JSON.stringify(out)); } catch (e) {}
+}
+async function sendWork(u = user) {
+  clearTimeout(workT);
+  if (!u || !pulled) return;
+  const s = parse(localStorage.getItem(WORK)), reset = (s._r || 0) > (inAccount._r || 0), sent = {}, out = {};
+  Object.keys(s).forEach(n => {
+    if (n[0] === '_' || (!reset && inAccount[n] !== undefined && (s[n].t || 0) <= inAccount[n])) return;
+    const x = s[n], txt = Object.fromEntries(Object.entries(x.txt || {}).map(([k, v]) => [k, String(v).slice(0, 12000)]));
+    out[n] = JSON.stringify({ ...x, txt }); sent[n] = x.t || 0;
+  });
+  if (reset) { sent._r = out._r = s._r; }
+  if (!Object.keys(out).length) return;
+  await setDoc(doc(db, 'users', u.uid), { work: out }, reset ? { mergeFields: ['work'] } : { merge: true });
+  inAccount = reset ? sent : { ...inAccount, ...sent };
+}
+window.addEventListener('tml-work', () => { clearTimeout(workT); workT = setTimeout(() => sendWork().catch(() => {}), 2500); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sendWork().catch(() => {}); });
+
 let pushT = null, pulled = false;
 /* mergeFields: the progress map is replaced as a whole, so a course reset also clears it in the account */
+/* tml-acct goes first when another tab logs out and clears this device: never send the cleared progress over the saved one */
+const stillHere = () => !!localStorage.getItem('tml-acct');
 const writeProgress = u => setDoc(doc(db, 'users', u.uid), { progress: readLocal(), updatedAt: serverTimestamp() }, { mergeFields: ['progress', 'updatedAt'] });
 function pushProgress(now) {
   if (!user || !pulled) return;
   clearTimeout(pushT);
-  pushT = setTimeout(() => { writeProgress(user).catch(() => {}); sendStats(); }, now ? 0 : 1500);
+  pushT = setTimeout(() => { pushT = null; if (stillHere()) writeProgress(user).catch(() => {}); sendStats(); }, now ? 0 : 1500);
 }
 /* on log out or delete, this device forgets the account's progress (it stays in the account), so the next person on a shared computer starts clean */
 const clearLocal = () => {
@@ -295,12 +360,25 @@ const clearLocal = () => {
 };
 async function logOut() {
   clearTimeout(pushT);
-  if (user && pulled) { await writeProgress(user).catch(() => {}); await sendStats(); }
+  if (user) {
+    let ok = true;
+    if (!pulled) await pullProgress(user);
+    clearTimeout(pushT);
+    try { if (!pulled) throw 0; await writeProgress(user); await sendWork(); } catch (e) { ok = false; }
+    if (!ok && !confirm('Your latest answers could not be saved to your account. Check your connection and try again.\n\nLog out anyway and lose them?')) return;
+    if (ok) await sendStats();
+  }
+  leaving = true;
   await signOut(auth);
   clearLocal();
-  toast('You\'re logged out. Your progress is saved in your account.');
+  /* a fresh page, so nothing personal stays on the screen. acct.js shows the message after it loads */
+  startAgain('You\'re logged out. Your progress is saved in your account.');
 }
+let leaving = false;
+function startAgain(t) { try { sessionStorage.setItem('tml-bye', t); } catch (e) {} location.reload(); }
 window.addEventListener('tml-progress-change', () => { newLessons(); pushProgress(false); });
+/* progress typed or ticked in the last second is sent before the page goes away */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && pushT && user && pulled) { clearTimeout(pushT); pushT = null; if (stillHere()) writeProgress(user).catch(() => {}); } });
 
 /* ---------- learning activity: users/{uid}.stats ----------
    For the admin page: days active, minutes, when each lesson was done, wrong tries, device type and first source.
@@ -386,19 +464,38 @@ function paintSubmit(box, u, sub) {
   form.hidden = !u;
   box.querySelector('.fpj-sout').hidden = !!u;
   if (!u) { st.textContent = ''; fb.hidden = true; return; }
-  if (sub && !form.dataset.touched) { form.answer.value = sub.answer || ''; form.link.value = sub.link || ''; }
+  const dr = draftOf(box.dataset.k, sub);
+  if (!form.dataset.touched && (dr || sub)) { form.answer.value = (dr ? dr.a : sub.answer) || ''; form.link.value = (dr ? dr.l : sub.link) || ''; }
   if (sub && sub.status === 'again') st.innerHTML = '<b>Have another go.</b> Read the feedback below, change your answer here, and send it again.';
   else if (sub && sub.status === 'reviewed') st.innerHTML = `<b>Feedback ready</b> · sent ${esc(fmtDate(sub.submittedAt))}`;
   else if (sub) st.innerHTML = `<b>Sent ${esc(fmtDate(sub.submittedAt))}.</b> Mayank replies within 2 to 3 working days, right here.`;
   else st.textContent = '';
   form.querySelector('button[type=submit]').textContent = sub ? 'Update my answer' : 'Send my answer';
+  box.dataset.sent = sub ? '1' : '';
+  paintDraft(box, !!dr);
   if (sub && sub.feedback) { fb.hidden = false; fb.innerHTML = `<p class="aip-lab">Feedback · ${esc(fmtDate(sub.feedbackAt))}</p><div>${esc(sub.feedback).replace(/\n/g, '<br>')}</div>`; }
   else fb.hidden = true;
   box.querySelector('.fpj-sverify').hidden = u.emailVerified || (u.providerData || []).some(p => p.providerId === 'google.com');
 }
+/* what someone types in a project is kept as they type: tml-draft[m2] = {a: answer, l: link, t: when}. It goes with the rest of
+   their progress to the account, and is dropped once the answer is sent */
+const when = ts => { try { return ts.toMillis(); } catch (e) { return 0; } };
+const draftOf = (k, sub) => { const d = parse(localStorage.getItem('tml-draft'))[k]; return d && (d.a || d.l) && (!sub || (d.t > when(sub.submittedAt) && (d.a !== (sub.answer || '') || d.l !== (sub.link || '')))) ? d : null; };
+function keepDraft(k, d) {
+  const all = parse(localStorage.getItem('tml-draft')); all[k] = { ...d, t: Date.now() };
+  try { localStorage.setItem('tml-draft', JSON.stringify(all)); } catch (e) { return false; }
+  window.dispatchEvent(new Event('tml-progress-change')); return true;
+}
+function paintDraft(box, on) {
+  let e = box.querySelector('.fpj-sdraft');
+  if (!e) { e = document.createElement('p'); e.className = 'fpj-sdraft'; e.setAttribute('role', 'status'); box.querySelector('button[type=submit]').after(e); }
+  const t = on ? `Draft saved. Press "${box.dataset.sent ? 'Update my answer' : 'Send my answer'}" when it's ready.` : '';
+  if (e.textContent !== t) e.textContent = t;
+}
+window.addEventListener('tml-progress-sync', () => { if (user && !leaving) $$('.fpj-submit').forEach(b => paintSubmit(b, user, lastSubs[b.dataset.k] || null)); });
 function wireSubmit(box) {
   const form = box.querySelector('form');
-  form.addEventListener('input', () => { form.dataset.touched = '1'; });
+  form.addEventListener('input', () => { form.dataset.touched = '1'; const a = form.answer.value, l = form.link.value.trim(); paintDraft(box, keepDraft(box.dataset.k, { a: a.slice(0, 15000), l: l.slice(0, 500) }) && !!(a.trim() || l)); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!user) { openModal('up'); return; }
@@ -412,7 +509,7 @@ function wireSubmit(box) {
       const ref = doc(db, 'submissions', subId(user.uid, box.dataset.k));
       const data = { uid: user.uid, k: box.dataset.k, lesson: box.dataset.n, title: box.dataset.t, name: user.displayName || '', email: user.email || '', answer: answer.slice(0, 15000), link: link.slice(0, 500), status: 'submitted', submittedAt: serverTimestamp() };
       await setDoc(ref, data, { merge: true });
-      delete form.dataset.touched;
+      delete form.dataset.touched; keepDraft(box.dataset.k, {});
       const s = await getDoc(ref);
       lastSubs[box.dataset.k] = s.data();
       paintSubmit(box, user, s.data());
@@ -464,6 +561,9 @@ async function deleteAccount() {
   if (!user) return;
   if (!confirm('Delete your account with everything in it: progress, notes, project answers, questions, reviews and completion pages? This can\'t be undone.')) return;
   try {
+    /* Firebase deletes an account only soon after a login. Check that first, so nothing is erased and then refused */
+    if (Date.now() - Date.parse((await user.getIdTokenResult(true)).authTime) > 27e4) { toast(ERR['auth/requires-recent-login']); return; }
+    clearTimeout(pushT); clearTimeout(workT);
     const subs = Object.keys(lastSubs).length ? lastSubs : await loadSubs(user);
     await Promise.all(Object.keys(subs).map(k => deleteDoc(doc(db, 'submissions', subId(user.uid, k))).catch(() => {})));
     await deleteDoc(doc(db, 'learnerNotes', user.uid)).catch(() => {});
@@ -471,10 +571,11 @@ async function deleteAccount() {
     await Promise.all(['questions', 'reviews', 'certs'].map(c => own(c).then(l => Promise.all(l.map(x => deleteDoc(doc(db, c, x.id))))).catch(() => {})));
     await deleteDoc(doc(db, 'reviewed', user.uid)).catch(() => {});
     await deleteDoc(doc(db, 'users', user.uid)).catch(() => {});
+    leaving = true;
     await deleteUser(user);
     clearLocal();
-    toast('Your account has been deleted.');
-  } catch (x) { toast(msg(x)); }
+    startAgain('Your account has been deleted.');
+  } catch (x) { leaving = false; toast(msg(x)); }
 }
 
 /* ---------- reviewer page (review.html) ---------- */
@@ -486,7 +587,7 @@ async function reviewPage(u) {
   let isAdmin = false;
   try { isAdmin = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch (e) {}
   if (!isAdmin) {
-    el.innerHTML = `<p>This account can't review submissions yet.</p><p>To make it a reviewer: in the Firebase console, open Firestore, create a collection called <code>admins</code>, and add a document whose ID is:</p><pre>${esc(u.uid)}</pre><p>Leave the document's fields empty (or add <code>name</code>), save, and reload this page.</p><button class="btn ghost" data-fpj-auth="out">Log out</button>`;
+    el.innerHTML = '<p>This page is only for Mayank. Your courses are on your profile.</p><p><a class="btn" href="/profile/">Go to your courses</a> <button class="btn ghost" data-fpj-auth="out">Log out</button></p>';
     return;
   }
   const all = async c => (await getDocs(collection(db, c))).docs.map(d => ({ id: d.id, ...d.data() }));
@@ -544,7 +645,11 @@ function loginProblem(t) {
 onAuthStateChanged(auth, u => { if (u || !finishing) onUser(u); });
 if (finishing) finishGoogle();
 else if (back && back.e !== 'cancel') noAnswer = true, setTimeout(() => { if (!user) loginProblem('Google login didn\'t finish. Please try again, or use your email and a password.'); }, 800);
+let was = false;
 async function onUser(u) {
+  /* logged out in another tab: this one starts clean too. A page kept for the Back button is checked in acct.js */
+  if (was && !u && !leaving && document.querySelector('#v-profile,#tml-review')) { location.reload(); return; }
+  was = !!u;
   if (!u && !insideApp && (!sameTab || wentAndLost())) warmPopup();
   user = u; pulled = false; window.tmlAuth.admin = false;
   root.classList.remove('fpj-pend');

@@ -3,11 +3,16 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://*.clarity.ms https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com https://*.clarity.ms https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.clarity.ms https://www.googletagmanager.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; form-action https://themetriclens.substack.com
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://*.clarity.ms https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.googleusercontent.com https://*.clarity.ms https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.clarity.ms https://www.googletagmanager.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; form-action https://themetriclens.substack.com
 
 # content-hashed files from tools/build_pages.py: a new version always gets a new name
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# plain names, used by share previews and old links. Pages use the hashed copies in /assets/
+/shots/*
+  Cache-Control: public, max-age=86400
 
 # the voice in the technical skills cartoons (a new recording gets a new ?name)
 /js/tsk/voice/*

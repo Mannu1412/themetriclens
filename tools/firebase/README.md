@@ -29,7 +29,7 @@ In the browser set `localStorage.tml-emu = "1"` on localhost to use the emulator
 ## Data
 - `users/{uid}`: name, email, progress (localStorage keys tml-fpj-*).
 - `submissions/{uid}_m{N}`: answer, link, status submitted/reviewed, feedback, timestamps.
-- `admins/{uid}`: reviewers. /review.html shows a signed-in user their UID and how to add it.
+- `admins/{uid}`: reviewers. To add one: Firestore > `admins` > new document whose ID is the person's UID (Firebase console > Authentication > Users). The page no longer explains this to learners.
 
 ## Site-wide account (added 2026-12-13)
 - `acct.js` (concatenated before fpj.js into the FPJ-JS block, with the config filled in) puts **Log in** or the avatar menu in the header of every page. On phones it sits inside the menu panel. Its styles are `acct.css`, written unlayered as `<style id="acct-css">` before `</head>`.

@@ -1,14 +1,12 @@
 # Watches the live site from outside Netlify. When something is wrong it opens an issue assigned to the owner,
 # and GitHub emails them. It closes the issue by itself once everything works again.
+# It opens only a few pages: Netlify blocks a browser on GitHub that opens all of them. tests.yml does that on every change.
 # GitHub switches this off after 60 days without a change to the repo, and emails first.
 name: Watch the live site
 on:
   schedule:
     - cron: '12,42 * * * *'
-    - cron: '27 3 * * *' # 8:57 am in India: opens every page in a browser too
   workflow_dispatch:
-    inputs:
-      pages: { type: boolean, default: false, description: Open every page too }
 permissions:
   contents: read
   issues: write
@@ -28,19 +26,10 @@ jobs:
           set +e
           node tests/live.mjs > live.txt; code=$?
           cat live.txt; echo "code=$code" >> "$GITHUB_OUTPUT"
-      - name: Every page in a browser
-        id: pages
-        if: github.event.schedule == '27 3 * * *' || inputs.pages
-        run: |
-          npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium || exit 1
-          set +e
-          node tests/pages.mjs https://themetriclens.com > pages.txt; code=$?
-          cat pages.txt; echo "code=$code" >> "$GITHUB_OUTPUT"
       - name: Tell the owner
         env:
           GH_TOKEN: ${{ github.token }}
           LIVE: ${{ steps.live.outputs.code }}
-          PAGES: ${{ steps.pages.outputs.code }}
         run: |
           tell() { # name, exit code, file with the details
             [ -n "$2" ] || return 0
@@ -53,4 +42,3 @@ jobs:
             fi
           }
           tell "Site alert: something has stopped" "$LIVE" live.txt
-          tell "Site alert: a page is broken" "$PAGES" pages.txt

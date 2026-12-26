@@ -119,5 +119,5 @@ Sign-up asks for the password twice (`pw`, `pw2`); one Show/Hide switch opens bo
 
 ## Tests and alerts (added 2026-12-26)
 - `tests/` in the repo: `pages.mjs` (every page in a browser), `rules.mjs`, `mail.mjs`, `backup.mjs` (Firebase emulators). `.github/workflows/tests.yml` runs them on every pull request and push to main.
-- `.github/workflows/watch.yml` checks the live site, the email job and the weekly backup every half hour, and every page once a day. It opens a GitHub issue assigned to the owner, which GitHub emails, and closes it when things work again.
+- `.github/workflows/watch.yml` checks the live site, the email job and the weekly backup every half hour. It opens only a few pages, because Netlify answers 403 when a browser on GitHub opens all of them. When something is wrong it opens a GitHub issue assigned to the owner, which GitHub emails, and closes it when things work again.
 - A script error in a visitor's browser is counted in Google Analytics as `js_error`.

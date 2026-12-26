@@ -109,4 +109,15 @@ Sign-up asks for the password twice (`pw`, `pw2`); one Show/Hide switch opens bo
 - Each good run writes `public/backup`. The admin page shows the date and warns after 9 days.
 - Put data back: `tools/restore.mjs` in the repo. It only looks until you add `--write`, and it leaves newer data alone unless you add `--overwrite`.
 - `package.json` exists only for `@netlify/blobs`, which the backup needs.
-- Test: /mnt/project-files/testing/backup/bt.mjs, inside `firebase emulators:exec --only auth,firestore`.
+- Test: `tests/backup.mjs` in the repo.
+
+## Question limit (added 2026-12-26)
+- One account can send 10 questions in 24 hours. `limits/{uid}` counts them: `from` (start of the 24 hours), `n`, `q` (the question being counted), `at`. The rules refuse a question that isn't counted in the same write.
+- The number is in two places: `ASKS` in tml-auth.src.js and `n <= 10` in firestore.rules.
+- Until the new rules are published, questions are sent the old way, without a limit.
+- The weekly backup deletes counts older than a day.
+
+## Tests and alerts (added 2026-12-26)
+- `tests/` in the repo: `pages.mjs` (every page in a browser), `rules.mjs`, `mail.mjs`, `backup.mjs` (Firebase emulators). `.github/workflows/tests.yml` runs them on every pull request and push to main.
+- `.github/workflows/watch.yml` checks the live site, the email job and the weekly backup every half hour, and every page once a day. It opens a GitHub issue assigned to the owner, which GitHub emails, and closes it when things work again.
+- A script error in a visitor's browser is counted in Google Analytics as `js_error`.

@@ -1,0 +1,34 @@
+/* Backs up made-up learners from the local Firebase emulators, wipes them and restores them. How to run: see rules.mjs */
+import http from 'node:http';import {generateKeyPairSync} from 'node:crypto';import {execFileSync} from 'node:child_process';import {writeFileSync,mkdtempSync} from 'node:fs';import {gunzipSync} from 'node:zlib';import {createRequire} from 'node:module';
+const R=new URL('../',import.meta.url).pathname,req=createRequire(R+'package.json');const {getStore}=await import(R+'node_modules/@netlify/blobs/dist/main.js');const {BlobsServer}=await import(R+'node_modules/@netlify/blobs/dist/server.js');
+const TMP=mkdtempSync('/tmp/bk-')+'/b.json.gz';let n=0,bad=0;const ok=(t,v,x='')=>{n++;if(!v)bad++;console.log(v?'ok  ':'FAIL',t,v?'':x)};
+const P='demo-tml',A='http://127.0.0.1:9099/identitytoolkit.googleapis.com',F=`http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`,H={'content-type':'application/json',authorization:'Bearer owner'};
+const srv=http.createServer((q,r)=>r.end('{"access_token":"owner"}')).listen(8199);
+const {privateKey}=generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}});
+const env={TEST_TOKEN_URL:'http://127.0.0.1:8199/token',TEST_FIRESTORE:'http://127.0.0.1:8080',TEST_AUTH:A,FIREBASE_KEY:JSON.stringify({private_key:privateKey,client_email:'s@x',project_id:P})};
+const {run}=await import(R+'netlify/functions/backup.mjs');
+const dir=mkdtempSync('/tmp/blobs-'),bs=new BlobsServer({directory:dir,token:'t'}),{port}=await bs.start();const store=getStore({name:'backups',siteID:'s',token:'t',edgeURL:`http://127.0.0.1:${port}`});
+ok('quiet without the key',await run(store)==='not set up');Object.assign(process.env,env);
+const wipe=async()=>{await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${P}/accounts`,{method:'DELETE',headers:H});await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${P}/databases/(default)/documents`,{method:'DELETE'})};await wipe();
+const now=Date.parse('2027-03-20T21:30:00Z');
+await store.set('2027-03-14.json.gz','old');let e;try{await run(store,now)}catch(x){e=x}ok('empty database: refuses',/nothing to back up/.test(e?.message));ok('and keeps old copies',(await store.list()).blobs.length===1);
+const mk=async i=>(await(await fetch(`${A}/v1/accounts:signUp?key=x`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:`p${i}@example.com`,password:'secret1',displayName:'P '+i})})).json()).localId;
+const put=async(p,f)=>{const r=await fetch(`${F}/${p}`,{method:'PATCH',headers:H,body:JSON.stringify({fields:f})});if(!r.ok)throw Error(await r.text())};
+const ids=[];for(let i=0;i<620;i+=20)ids.push(...await Promise.all([...Array(20)].map((_,j)=>mk(i+j))));
+for(let i=0;i<620;i+=20)await Promise.all(ids.slice(i,i+20).map((u,j)=>put('users/'+u,{name:{stringValue:'P '+(i+j)+' é "q"'},updatedAt:{timestampValue:'2027-01-01T10:00:00.123456Z'},stats:{mapValue:{fields:{min:{doubleValue:1.5},n:{integerValue:'7'},'2027-01-01':{mapValue:{}}}}},l:{arrayValue:{values:[{booleanValue:true},{nullValue:null}]}}})));
+await put(`submissions/${ids[0]}_m1`,{uid:{stringValue:ids[0]},answer:{stringValue:'My answer'}});await put('admins/x',{a:{integerValue:'1'}});
+const all=async()=>{const o={};for(const c of ['users','submissions','admins']){let t='';do{const r=await(await fetch(`${F}/${c}?pageSize=300${t&&'&pageToken='+t}`,{headers:H})).json();for(const d of r.documents||[])o[d.name.split('/documents/')[1]]=d.fields||{};t=r.nextPageToken||''}while(t)}return JSON.stringify(Object.entries(o).sort())};
+const ppl=async()=>((await(await fetch(`${A}/v1/projects/${P}/accounts:batchGet?maxResults=1000`,{headers:H})).json()).users||[]).map(u=>u.localId+u.email).sort().join();
+for(let d=7;d<71;d+=7)await store.set(new Date(now+5.5*36e5-d*864e5).toISOString().slice(0,10)+'.json.gz','old');await store.set('mine.txt','keep');
+const t0=Date.now(),said=await run(store,now);console.log(said,Date.now()-t0+'ms');ok('counts',said==='622 documents, 620 accounts',said);
+const keys=(await store.list()).blobs.map(b=>b.key).sort();ok('30 days kept, own files left alone',keys.length===6&&keys.includes('mine.txt')&&keys.includes('2027-03-21.json.gz')&&keys[0]==='2027-02-21.json.gz',keys.length+' '+keys[0]);
+const buf=Buffer.from(await store.get('2027-03-21.json.gz',{type:'arrayBuffer'})),txt=gunzipSync(buf).toString();ok('no passwords inside',!/passwordHash|salt|fakeHash|secret1/.test(txt));ok('admin page note',/2027-03-20/.test(JSON.stringify(await(await fetch(F+'/public/backup',{headers:H})).json())));
+writeFileSync(TMP,buf);const tool=(...a)=>execFileSync('node',[R+'tools/restore.mjs',TMP,...a],{env:{...process.env,...env}}).toString();const tryT=(x,...a)=>new Promise(k=>import('node:child_process').then(c=>c.execFile('node',[R+'tools/restore.mjs',TMP,...a],{env:{...process.env,...env,...x}},(er,so,se)=>k(so+se))));
+const D=await all(),U=await ppl();await wipe();
+let o=await tryT({});ok('looking changes nothing',/620 missing now/.test(o)&&await all()==='[]'&&await ppl()==='',o);
+o=await tryT({},'--write');console.log(o);ok('database identical after a full wipe',await all()===D);ok('accounts identical, same ids',await ppl()===U);
+await put('users/'+ids[1],{name:{stringValue:'Newer'}});await fetch(`${F}/submissions/${ids[0]}_m1`,{method:'DELETE',headers:H});
+o=await tryT({},'--write','--only=submissions,users');const v=await all();ok('puts back one, leaves newer data',/submissions: 1 in the backup, 1 missing now, 1 put back/.test(o)&&v.includes('Newer')&&v.includes('My answer'),o);
+await tryT({},'--write','--overwrite','--only=users');ok('overwrite goes back to the copy',await all()===D);
+o=await tryT({FIREBASE_KEY:JSON.stringify({private_key:privateKey,client_email:'s@x',project_id:'other'})},'--write');ok('refuses another project',/Nothing was changed/.test(o),o);
+console.log(n-bad+'/'+n);srv.close();await bs.stop();process.exit(bad?1:0)

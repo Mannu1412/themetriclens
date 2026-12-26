@@ -56,6 +56,7 @@ DESCS = {
     'about': 'Mayank Tripathi moved from business development into product and was a founding PM on a SaaS. The work, the numbers and how to get in touch.',
     'profile': 'Your courses, progress, notes, project answers and account on The Metric Lens, in one place.',
     'privacy': 'What The Metric Lens counts, what a course account stores, who can see it, and how to delete everything.',
+    'terms': 'The rules for using The Metric Lens: free courses and templates, your account, 1:1 sessions and refunds.',
     'break-into-pm': 'Step-by-step PM guides with templates to copy: a 90-day plan, interviews, resume, portfolio, and PM pay in India.',
     'courses': 'Free, self-paced courses: break into product management, AI product management, and technical skills for non-tech people.',
     'sessions': 'Book a 1:1 call with Mayank Tripathi: a career chat, a resume or case study review, or a mock PM interview.',
@@ -114,9 +115,9 @@ TEARDOWNS = {
 }
 # other pages whose sitemap entry carries a date
 PAGE_DATES = {'india-app-numbers': '2026-12-20'}
-NOT_ARTICLES = {'home', 'about', 'sessions', 'find-the-leak', 'india-app-numbers', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'notfound', 'profile', 'practise', 'done'}
+NOT_ARTICLES = {'home', 'about', 'sessions', 'find-the-leak', 'india-app-numbers', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'terms', 'notfound', 'profile', 'practise', 'done'}
 # pages that make sense only for one person: kept out of Google and the sitemap
-NOINDEX = {'privacy', 'profile', 'practise', 'done'}
+NOINDEX = {'privacy', 'terms', 'profile', 'practise', 'done'}
 VIEW_RE = re.compile(r'<(section|article) class="(view[^"]*)" id="v-([a-z0-9-]+)"([^>]*)>')
 
 
@@ -413,6 +414,24 @@ SEARCH_WORDS = {
 }
 
 
+def llms_txt(listed, out):
+    """/llms.txt: a plain list of the pages with what each one covers, for AI tools that read the site."""
+    groups = [('Teardowns', lambda r: r in TEARDOWNS or r == 'teardowns'), ('Courses', lambda r: r == 'courses' or r in WORKLOAD),
+              ('Course modules', lambda r: re.fullmatch(r'(guide-ai-pm|first-pm-job|tech-skills)-\d+', r)),
+              ('Guides', lambda r: r == 'break-into-pm' or r.startswith('guide-')), ('More', lambda r: r != 'home')]
+    got = {g: [] for g, _ in groups}
+    for r, url, h1, desc in listed:
+        for g, fits in groups:
+            if fits(r):
+                got[g].append('- [%s](%s)%s' % (h1, url, ': ' + desc if desc else ''))
+                break
+    with open(os.path.join(out, 'llms.txt'), 'w', encoding='utf-8') as f:
+        f.write('# %s\n\n> Product teardowns of apps India uses every day, free self-paced product management courses, career guides and templates. Written by %s.\n' % (NAME, AUTHOR))
+        for g, _ in groups:
+            if got[g]:
+                f.write('\n## %s\n\n%s\n' % (g, '\n'.join(got[g])))
+
+
 def search_index(views, out):
     items = []
 
@@ -633,6 +652,7 @@ def main(out):
             with open(p, 'w', encoding='utf-8') as fh:
                 fh.write(css)
     pages = []
+    listed = []
     built = []
     for r in order:
         if r == 'notfound':
@@ -758,6 +778,7 @@ def main(out):
         built.append((path, page))
         if r not in NOINDEX:
             t = TEARDOWNS.get(r, {})
+            listed.append((r, canon, h1t, desc))
             pages.append((canon, t.get('updated') or t.get('published') or PAGE_DATES.get(r)))
 
     search_index(views, out)
@@ -773,6 +794,7 @@ def main(out):
         for u, date in pages:
             f.write('  <url><loc>%s</loc>%s</url>\n' % (u, '<lastmod>%s</lastmod>' % date if date else ''))
         f.write('</urlset>\n')
+    llms_txt(listed, out)
     print('built %d pages into %s' % (len(pages) + 1, out))
 
 

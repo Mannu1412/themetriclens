@@ -21,6 +21,8 @@ export async function run(store, now = Date.now()) {
   await store.set(name(now), new Blob([gzipSync(JSON.stringify({ at: new Date(now).toISOString(), project: key.project_id, docs, people }))]));
   const oldest = name(now - (KEEP - 1) * DAY);
   for (const b of (await store.list()).blobs) if (/^\d{4}-\d\d-\d\d\.json\.gz$/.test(b.key) && b.key < oldest) await store.delete(b.key);
+  /* question counts (limits/{uid} in the database rules) are only needed for a day */
+  for (const [id, f] of Object.entries(docs.limits || {})) if (Date.parse(f.from?.timestampValue) < now - DAY) await db.drop('limits/' + id);
   /* the admin page shows this date, and warns when it gets old */
   await db.set('public/backup', { j: JSON.stringify({ at: new Date(now).toISOString() }) }, ['j']);
   return `${Object.values(docs).reduce((n, c) => n + Object.keys(c).length, 0)} documents, ${people.length} accounts`;

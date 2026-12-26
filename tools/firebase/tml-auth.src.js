@@ -11,7 +11,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc, collection, getDocs,
-  serverTimestamp, updateDoc, increment, addDoc, query, where
+  serverTimestamp, updateDoc, increment, addDoc, query, where, writeBatch
 } from 'firebase/firestore/lite';
 
 const cfg = window.TML_FB;
@@ -548,13 +548,26 @@ function paintCourseSubs(u, subs) {
 const own = async (c, u = user) => (await getDocs(query(collection(db, c), where('uid', '==', u.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
 /* verified again right before writing, so someone who has just clicked the link in their inbox isn't refused */
 const fresh = async () => { await user.reload(); user = auth.currentUser; await user.getIdToken(true); if (!user.emailVerified) { const e = new Error(); e.code = 'tml/verify'; throw e; } return user; };
+/* the database rules allow 10 questions in 24 hours for one account (limits/{uid} counts them). Keep the two numbers the same */
+const ASKS = 10;
+ERR['tml/many'] = `You've sent ${ASKS} questions in a day. Please send the next one tomorrow.`;
 ERR['tml/verify'] = 'Please confirm your email first. The link is in your inbox (check spam too).';
 const api = {
   msg,
   mine: c => own(c),
   async ask(l, t, q) {
     const u = await fresh();
-    await addDoc(collection(db, 'questions'), { uid: u.uid, name: (u.displayName || '').slice(0, 100), email: (u.email || '').slice(0, 200), l, t: t.slice(0, 200), q: q.slice(0, 1500), status: 'open', askedAt: serverTimestamp() });
+    const one = { uid: u.uid, name: (u.displayName || '').slice(0, 100), email: (u.email || '').slice(0, 200), l, t: t.slice(0, 200), q: q.slice(0, 1500), status: 'open', askedAt: serverTimestamp() };
+    const lim = doc(db, 'limits', u.uid); let s;
+    try { s = await getDoc(lim); } catch (x) { if (x.code !== 'permission-denied') throw x; }
+    if (!s) await addDoc(collection(db, 'questions'), one); /* the rules with the limit aren't published yet */
+    else {
+      const c = s.exists() ? s.data() : null, same = !!c && Date.now() - c.from.toMillis() < 864e5;
+      if (same && c.n >= ASKS) { const e = new Error(); e.code = 'tml/many'; throw e; }
+      const to = doc(collection(db, 'questions')), b = writeBatch(db);
+      b.set(to, one); b.set(lim, { from: same ? c.from : serverTimestamp(), n: same ? c.n + 1 : 1, q: to.id, at: serverTimestamp() });
+      await b.commit();
+    }
     track('question_asked', { lesson: l });
   },
   async review(c, d) {

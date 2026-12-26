@@ -53,13 +53,32 @@ service cloud.firestore {
           && d.t is string && d.t.size() <= 200
           && d.name is string && d.name.size() <= 100 && d.email is string && d.email.size() <= 200
           && d.q is string && d.q.size() >= 5 && d.q.size() <= 1500
-          && d.askedAt == request.time;
+          && d.askedAt == request.time
+          // the same write must count this question in limits/{uid}
+          && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.q == id
+          && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.at == request.time;
       }
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if ask();
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys()
                          .hasOnly(['answer', 'pq', 'pub', 'status', 'answeredAt']);
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // how many questions someone has sent: at most 10 in 24 hours. `q` is the question being counted.
+    // Nobody can delete theirs, or the count would start again. The weekly backup clears old ones.
+    match /limits/{uid} {
+      function count() {
+        let d = request.resource.data;
+        return signedIn() && request.auth.uid == uid
+          && d.keys().hasOnly(['from', 'n', 'q', 'at']) && d.at == request.time
+          && d.q is string && d.q.size() <= 40;
+      }
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if count() && request.resource.data.n == 1 && request.resource.data.from == request.time;
+      allow update: if count() && (
+        (request.resource.data.from == resource.data.from && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 10)
+        || (request.resource.data.from == request.time && request.resource.data.n == 1 && resource.data.from < request.time - duration.value(1, 'd')));
     }
 
     // one review per learner per course: id is <uid>_<course>

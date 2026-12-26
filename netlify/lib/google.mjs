@@ -40,6 +40,31 @@ export async function connect(key) {
       try { await call(`${path(p)}?${q}`, 'PATCH', { fields: enc(o) }); return true; } catch (e) { if (mustExist && e.status === 404) return false; throw e; }
     },
     async drop(p) { await call(path(p), 'DELETE'); },
+    /* for backups: every document exactly as stored, and every account (never its password) */
+    async roots() {
+      const out = []; let t = '';
+      do { const r = await call(docs + ':listCollectionIds', 'POST', { pageSize: 100, ...(t && { pageToken: t }) }); out.push(...(r.collectionIds || [])); t = r.nextPageToken; } while (t);
+      return out;
+    },
+    async all(c) {
+      const out = {}; let t = '';
+      do { const r = await call(`${path(c)}?pageSize=300${t ? '&pageToken=' + encodeURIComponent(t) : ''}`); for (const d of r.documents || []) out[d.name.split('/').pop()] = d.fields || {}; t = r.nextPageToken; } while (t);
+      return out;
+    },
+    async people() {
+      const out = []; let t = '';
+      do {
+        const r = await call(`${accounts.replace(':lookup', ':batchGet')}?maxResults=500${t ? '&nextPageToken=' + encodeURIComponent(t) : ''}`);
+        for (const u of r.users || []) out.push(Object.fromEntries(['localId', 'email', 'emailVerified', 'displayName', 'photoUrl', 'disabled', 'createdAt', 'lastLoginAt', 'providerUserInfo'].filter(k => u[k] !== undefined).map(k => [k, u[k]])));
+        t = (r.users || []).length ? r.nextPageToken : '';
+      } while (t);
+      return out;
+    },
+    /* for restores: puts a document back as it was. Without `over`, one that is there already is left alone (false) */
+    async putBack(p, fields, over) {
+      try { await call(path(p) + (over ? '' : '?currentDocument.exists=false'), 'PATCH', { fields }); return true; } catch (e) { if (!over && (e.status === 409 || e.status === 400 || e.status === 412) && await this.get(p)) return false; throw e; }
+    },
+    async addPeople(users) { return (await call(accounts.replace(':lookup', ':batchCreate'), 'POST', { users, allowOverwrite: false })).error || []; },
     /* the real, confirmed email address of each account. What a learner's own document says is never trusted for this */
     async emails(uids) {
       const out = {}, all = [...new Set(uids)];

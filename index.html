@@ -39,6 +39,10 @@ window.TML_ANALYTICS={clarity:"zqtlv4gy39",ga4:"G-08GEP8DZPJ"};
     if(window.clarity)clarity("set","page",view.replace(/^v-/,""));
   };
   window.tmlEvent=function(name,params){if(window.gtag)gtag("event",name,params||{});if(window.clarity)clarity("event",name);};
+  /* a script broke for a visitor: counted in Google Analytics as js_error, at most 3 on a page */
+  var errs=0;function bad(m,f){if(errs>=3||!m||/^Script error/.test(m))return;errs++;tmlEvent("js_error",{message:String(m).slice(0,100),file:String(f||"").split("/").pop().slice(0,60),page:location.pathname});}
+  addEventListener("error",function(e){if(e.message)bad(e.message,e.filename);});
+  addEventListener("unhandledrejection",function(e){var r=e.reason;bad(r&&(r.message||r.code)||r,"promise");});
 })(window.TML_ANALYTICS);
 </script>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -6512,6 +6516,48 @@ Thanks,
 </div>
 </div></section>
 
+<!-- TERMS -->
+<section class="view" id="v-terms" hidden><div class="wrap">
+  <div class="intro">
+    <div><p class="kick">Terms</p><h1>Terms of use</h1></div>
+    <div><p>Short version: learn from anything here and use the templates in your own work. Don't resell it. Paid calls have simple rules on moving and refunds. Last changed on 26 December 2026.</p></div>
+  </div>
+  <div class="body priv">
+    <h2>Who runs this</h2>
+    <p>The Metric Lens is run by me, Mayank Tripathi, from India. By using the site, you agree to these terms. If you don't agree with something here, please don't use the site.</p>
+    <h2>Free courses, guides and templates</h2>
+    <ul>
+      <li>You can read everything and share links to it. You can copy the templates and change them for your own work, at your job too.</li>
+      <li>Please don't sell the lessons, guides or teardowns, or publish them as your own. Short quotes with a link back are fine.</li>
+      <li>I may change, move or remove a course or a page.</li>
+    </ul>
+    <h2>Your account</h2>
+    <ul>
+      <li>Use an email address that's yours, and keep your password to yourself.</li>
+      <li>If you're under 18, ask a parent or guardian before you make an account or book a call.</li>
+      <li>Don't send spam or abuse, try to break the site, or try to get into someone else's account. I can close an account that does.</li>
+      <li>You can delete your account any time on your <a href="#profile">profile page</a>.</li>
+    </ul>
+    <h2>What you send me</h2>
+    <p>Your project answers, questions and reviews stay yours. I read them to reply to you and to make the courses better. The <a href="#privacy">privacy page</a> says who can see them. Please don't send your company's confidential information.</p>
+    <h2>1:1 sessions</h2>
+    <ul>
+      <li>You book and pay on Topmate, so Topmate's own terms apply to the payment too. The price is the one you see when you book.</li>
+      <li>You can move a call once, up to 24 hours before it starts.</li>
+      <li>If I have to cancel, you get a full refund.</li>
+      <li>I share my honest view from my own work. I can't promise you an interview, a job or a salary.</li>
+    </ul>
+    <h2>Teardowns and numbers</h2>
+    <p>Teardowns are my own opinion, based on public information. The companies in them haven't paid for them or approved them. App names, logos and screenshots belong to their owners. I check numbers before I publish, but they can be wrong or out of date, so check the source before you use one for something important.</p>
+    <h2>If something goes wrong</h2>
+    <p>I try to keep the site working and correct, but I can't promise it always will be. As far as the law allows, I'm not responsible for losses that come from using the free parts of the site. For a paid call, the most I would owe you is what you paid for it. Nothing here takes away rights you have by law.</p>
+    <h2>Changes and law</h2>
+    <p>If I change these terms, the new version will be on this page with a new date. Indian law applies to them.</p>
+    <h2>Questions</h2>
+    <p>Message me on <a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a> and I'll answer.</p>
+</div>
+</div></section>
+
 <!-- NOT FOUND -->
 <section class="view" id="v-notfound" hidden><div class="wrap">
   <div class="intro">
@@ -6543,11 +6589,11 @@ Thanks,
       <div><a class="logo" href="#home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#072d59"/><text x="47" y="67" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="50" fill="#dbf2fc">ML</text><circle cx="82" cy="64" r="7" fill="#ff2e7e"/></svg>The Metric Lens<span class="pd">.</span></a><p class="me">Product teardowns, courses, guides and templates by Mayank Tripathi.</p></div>
       <div><h3>Read</h3><a href="#teardowns">Teardowns</a><a href="#find-the-leak">Find the leak</a><a href="#india-app-numbers">India app numbers</a><a href="#break-into-pm">Guides</a><a href="#toolkit-all">Toolkit</a></div>
       <div><h3>Learn</h3><a href="#courses">All courses</a><a href="#first-pm-job">Break into product management</a><a href="#guide-ai-pm">AI product management</a><a href="#tech-skills">Technical skills for non-tech people</a><a href="#sessions">1:1 sessions</a></div>
-      <div><h3>About</h3><a href="#about">About me</a><a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a><a href="https://themetriclens.substack.com">Substack</a><a href="#privacy">Privacy</a></div>
+      <div><h3>About</h3><a href="#about">About me</a><a href="https://www.linkedin.com/in/mayankt141">LinkedIn</a><a href="https://themetriclens.substack.com">Substack</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div>
     </div>
   </div>
   <div class="word" id="word" aria-hidden="true"></div>
-  <div class="hwrap legal"><span>© Mayank Tripathi</span><span><a href="#privacy">Privacy</a></span></div>
+  <div class="hwrap legal"><span>© Mayank Tripathi</span><span><a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></span></div>
 </section>
 <!-- /RD-FOOT -->
 

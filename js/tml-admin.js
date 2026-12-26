@@ -82,13 +82,13 @@ async function copy(t, ok) {
 const bars = (rows, max, unit = '') => `<ul class="ad-bars">${rows.map(r => `<li><span class="t">${r.t}</span><span class="b"><i style="width:${max ? Math.max(r.n / max * 100, r.n ? 1.5 : 0) : 0}%"></i></span><span class="n">${r.v != null ? r.v : r.n + unit}</span></li>`).join('')}</ul>`;
 
 export async function start(el, ctx) {
-  let U = [], S = [], N = {}, Q = [], R = [], P = [], notesOn = true, moreOn = true, mail = null, done = null, loadedAt = 0;
+  let U = [], S = [], N = {}, Q = [], R = [], P = [], notesOn = true, moreOn = true, mail = null, saved = 0, done = null, loadedAt = 0;
   const TABS = [['overview', 'Overview'], ['learners', 'Learners'], ['answers', 'Project answers'], ['questions', 'Questions'], ['reviews', 'Reviews']], HASH = Object.fromEntries(TABS.slice(1).map(t => ['#' + t[0], t[0]]));
   const ui = { tab: HASH[location.hash] || 'overview', range: 30, metric: 'signups', course: '', lf: { q: '', st: 'all', c: 'all', so: 'last', ids: null, why: '' }, more: 40, af: { f: 'wait', k: 'all', q: '' }, qf: 'wait' };
 
   async function load() {
-    const [u, s, n, x, mr] = await Promise.all([ctx.users(), ctx.subs(), ctx.notes().catch(() => null), ctx.extra().catch(() => null), ctx.getPublic('mail').catch(() => null)]);
-    moreOn = !!x; Q = x ? x.questions : []; R = x ? x.reviews : []; P = x ? x.certs : []; mail = mr ? parse(mr) : null;
+    const [u, s, n, x, mr, bk] = await Promise.all([ctx.users(), ctx.subs(), ctx.notes().catch(() => null), ctx.extra().catch(() => null), ctx.getPublic('mail').catch(() => null), ctx.getPublic('backup').catch(() => null)]);
+    moreOn = !!x; Q = x ? x.questions : []; R = x ? x.reviews : []; P = x ? x.certs : []; mail = mr ? parse(mr) : null; saved = bk ? ms(parse(bk).at) : 0;
     U = u.filter(x => x.id !== ctx.me.uid).map(learner); /* the admin's own account isn't a learner */ S = s; notesOn = !!n;
     const began = c => U.filter(l => l.cs.find(k => k.cid === c).started).length;
     if (!ui.course) ui.course = CIDS.slice().sort((a, b) => began(b) - began(a))[0]; N = {}; (n || []).forEach(x => { N[x.id] = x; });
@@ -156,7 +156,9 @@ export async function start(el, ctx) {
     if (nd.length && !autoMail()) it.push(['nudge', `<b>${many(nd.length, 'learner')}</b> due a nudge by email`, 'Nudge']);
     if (q.length) it.push(['quiet', `<b>${many(q.length, 'learner')}</b> started a course and went quiet for 3 days or more`, 'See who']);
     if (nw.length) it.push(['new', `<b>${many(nw.length, 'person', 'people')}</b> signed up more than 3 days ago and never opened a lesson`, 'See who']);
-    return `<h2>What needs you</h2>${it.length ? `<ul class="ad-todo">${it.map(x => `<li class="${x[3] ? 'late' : ''}"><span>${x[1]}</span><button type="button" class="btn ghost sm" data-todo="${x[0]}">${x[2]}</button></li>`).join('')}</ul>` : '<p class="ad-mute">Nothing right now. No answers waiting and no one has gone quiet.</p>'}`;
+    /* netlify/functions/backup.mjs notes each good backup in public/backup */
+    const old = saved && Date.now() - saved > 9 * DAY, bk = saved ? `<p class="${old ? 'ad-warn' : 'ad-mute'}">${old ? `The weekly backup has stopped. The last one is from ${esc(fmt(saved))}.` : `Learner data was last backed up on ${esc(fmt(saved))}.`}</p>` : '';
+    return `<h2>What needs you</h2>${it.length ? `<ul class="ad-todo">${it.map(x => `<li class="${x[3] ? 'late' : ''}"><span>${x[1]}</span><button type="button" class="btn ghost sm" data-todo="${x[0]}">${x[2]}</button></li>`).join('')}</ul>` : '<p class="ad-mute">Nothing right now. No answers waiting and no one has gone quiet.</p>'}${bk}`;
   }
   function overview() {
     const b = box('overview'), from = trackedFrom();

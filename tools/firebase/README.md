@@ -98,3 +98,15 @@ Source: `plus/`. gen.py writes `plus.css` and `plus.js` into index.html as their
 
 ## Passwords (2026-12-23)
 Sign-up asks for the password twice (`pw`, `pw2`); one Show/Hide switch opens both boxes, and log-in has it too. `node pwtest.js` checks it against a faked account service with the site on :8141.
+
+## What's new note (2026-12-23)
+- `NEWS` near the end of plus.js. To announce something, change the items and set `at` to when it goes live. Logged-in learners who joined before `at` see it once, never inside a lesson or the game, with a dot on the account button until they read it. It can be opened again from the account menu.
+- Read notes are kept in `tml-read.site` (synced), so closing it on one device closes it on the others.
+
+## Weekly backup (added 2026-12-26)
+- `netlify/functions/backup.mjs` (source in `plus/netlify/`) runs on Sundays at 3 am in India. It saves every collection and the account list, without passwords, to Netlify's private storage: Data & Storage > Blobs > `backups`. Copies older than 30 days are deleted; the privacy page says so too.
+- It uses `FIREBASE_KEY`. An empty database makes it fail instead of saving an empty copy. New top-level collections are picked up on their own; collections inside documents are not (there are none).
+- Each good run writes `public/backup`. The admin page shows the date and warns after 9 days.
+- Put data back: `tools/restore.mjs` in the repo. It only looks until you add `--write`, and it leaves newer data alone unless you add `--overwrite`.
+- `package.json` exists only for `@netlify/blobs`, which the backup needs.
+- Test: /mnt/project-files/testing/backup/bt.mjs, inside `firebase emulators:exec --only auth,firestore`.

@@ -1,0 +1,8 @@
+{
+  "name": "themetriclens",
+  "private": true,
+  "description": "Only for netlify/functions. The site itself needs no packages.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}

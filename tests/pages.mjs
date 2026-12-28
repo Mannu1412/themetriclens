@@ -1,5 +1,6 @@
 /* Opens every page in the sitemap, plus the ones kept out of it, at phone, tablet and laptop width.
-   Fails on: a script error, a page that isn't found, sideways scroll, no title or h1, a missing file, a broken link inside the site.
+   Fails on: a script error, a page that isn't found, sideways scroll, no title or h1, a missing file, a broken link inside the site,
+   and a class or id that starts with "ad-", because ad blockers hide those.
      node tests/pages.mjs                            the built site in dist/
      node tests/pages.mjs https://themetriclens.com  the live site (phone width only)
    Analytics and other outside services are blocked, so test visits are never counted. */
@@ -28,6 +29,8 @@ if (!live) {
   await new Promise(ok => server.once('listening', ok));
   base = 'http://127.0.0.1:' + server.address().port;
 }
+/* the admin page is drawn only after an admin logs in, so its script is read instead */
+if (/[\s"'`.#]ad-[a-z$]/.test(await (await fetch(base + '/js/tml-admin.js')).text().then(t => t.replace(/\/\*[\s\S]*?\*\//g, '')))) bad.push('js/tml-admin.js: ad blockers hide class names that start with ad-');
 const map = await (await fetch(base + '/sitemap.xml')).text();
 const paths = [...new Set([...map.matchAll(/<loc>https:\/\/themetriclens\.com([^<]*)<\/loc>/g)].map(m => m[1]).concat(EXTRA))];
 if (paths.length < 50) bad.push(`the sitemap lists only ${paths.length} pages`);
@@ -50,6 +53,7 @@ for (const [width, height] of SIZES) {
           return {
             wide: document.documentElement.scrollWidth - innerWidth, title: document.title, h1: !!document.querySelector('h1'), lost: !!(lost && lost.offsetParent),
             ids: [...document.querySelectorAll('[id]')].map(e => e.id),
+            ads: [...new Set([...document.querySelectorAll('[class*="ad-"],[id^="ad-"]')].flatMap(e => [e.id, ...e.classList]).filter(n => /^ad-/.test(n)))],
             links: [...document.querySelectorAll('a[href]')].filter(a => a.origin === location.origin)
               /* old addresses like /#blinkit are sent on to the right page by TML_GO */
               .map(a => { const to = a.hash && window.TML_GO && !document.getElementById(a.hash.slice(1)) && window.TML_GO(a.hash.slice(1)); return to ? to : a.pathname + a.hash; })
@@ -58,6 +62,7 @@ for (const [width, height] of SIZES) {
         if (s.wide > 0) say(`scrolls sideways by ${s.wide}px`);
         if (!s.title) say('no title');
         if (!s.h1) say('no h1');
+        if (s.ads.length) say(`ad blockers would hide ${s.ads.join(', ')}`);
         if (s.lost) say('shows "Page not found"');
         ids.set(p, new Set([...(ids.get(p) || []), ...s.ids]));
         for (const l of s.links) links.push([p, l]);

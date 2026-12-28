@@ -53,6 +53,7 @@ themetriclens.com must be in Firebase console > Authentication > Settings > Auth
 - tools/build_pages.py moves the big shared style/script blocks to content-hashed files in /assets/ (cached for a year by _headers) and copies tml-auth.js to /assets/tml-auth.<hash>.js, rewriting every '/js/tml-auth.js' reference. It also adds hover/touch prefetch for links to other pages.
 
 ## Admin page and learning activity (added 2026-12-22)
+- Class names here start with `lr-`, never `ad-`: ad blockers hide `.ad-card`, `.ad-tabs`, `.ad-grid` and more, which blanked half of this page on Mayank's laptop (2026-12-28). tests/pages.mjs checks this.
 - `tml-admin.js`: the whole "Learners and answers" page (Overview, Learners, Project answers). gen.py copies it to `js/tml-admin.js`; tml-auth.js imports it only for admins and passes Firestore calls in, so it has no imports of its own.
 - `users/{uid}.stats`: `days[YYYY-MM-DD]` {v: visits, l: lessons done, m: minutes}, `at[course_lesson]` when it was done, `min` and `miss` per lesson, `dev` device type, `src` first source (from `tml-src`, set by acct.js). Sent as increments; unsent counts wait in `tml-stats` on the device. Minutes count only while a lesson is on screen and the person touched the page in the last 2 minutes. The learner can write their own stats, so treat them as a guide, not proof.
 - `learnerNotes/{uid}`: private label, note, follow-up date and last email date. Needs the rules in `firestore.rules` published; until then the page works without notes.

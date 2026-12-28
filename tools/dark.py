@@ -90,8 +90,10 @@ def job_of(prop):
     return 'text' if prop in TEXT else 'line' if LINE.match(prop) else 'surface' if prop.startswith('background') else None
 
 
-def night_value(prop, val, room=False):
+def night_value(prop, val, room=False, lettering=False):
     job = job_of(prop)
+    if (prop == 'border' and re.match(r'solid\b', val)) or (lettering and job == 'surface'):
+        job = 'text'  # a tick or arrow drawn with borders (no width given), or a gradient that shows only through letters
     if prop == 'box-shadow':  # a white ring or a full-width white band
         return re.sub(r'#fff\b', '#0d2a4d', val)
     if job is None:
@@ -137,15 +139,20 @@ def split(text, sep):
 
 
 def twin(sel, body, room):
-    decl, on_pink = [], re.search(r'background(?:-color)?:[^;]*var\(--(?:hot|pink)\)', body)
+    decl, changed, on_pink = [], set(), re.search(r'background(?:-color)?:[^;]*var\(--(?:hot|pink)\)', body)
+    lettering = re.search(r'background-clip:\s*text', body)
     for d in split(re.sub(r'/\*.*?\*/', '', body, flags=re.S), ';'):
         if ':' not in d or d.strip().startswith('--') or (on_pink and d.strip().startswith('color:')):
             continue
         prop, val = d.split(':', 1)
         prop, val = prop.strip().lower(), val.strip()
-        new = night_value(prop, val, room)
-        if new != val:
+        new = night_value(prop, val, room, lettering)
+        # border: and background: also reset their parts, so the parts set after them (border-width, background-clip) are said again
+        part = prop != 'border-radius' and any(prop.replace('-webkit-', '').startswith(p + '-') for p in changed)
+        if new != val or part:
             decl.append('%s:%s' % (prop, new))
+        if new != val and prop in ('border', 'background'):
+            changed.add(prop)
     if not decl:
         return ''
     clean = re.sub(r'/\*.*?\*/', '', sel, flags=re.S).strip()

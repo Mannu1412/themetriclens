@@ -136,7 +136,7 @@
     const id = box.dataset.lab, m = M[id]; if (!m) return;
     const v = {}; m.s.forEach(s => { v[s[0]] = s[5]; });
     box.className = 'lab';
-    box.innerHTML = `<p class="lab-k">Try it yourself</p><h3>${m.q}</h3>
+    box.innerHTML = `<h3>${m.q}</h3>
       <div class="lab-out"><p class="lab-big"><b></b> <span></span></p><div class="lab-g" hidden><i></i><em></em></div><div class="lab-bars"></div></div>
       <div class="lab-in">${m.s.map(s => `<label><span>${s[1]}<b data-v="${s[0]}"></b></span><input type="range" data-k="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}"></label>`).join('')}</div>
       <div class="lab-pre" role="group" aria-label="Quick examples">${m.p.map((p, i) => `<button type="button" data-p="${i}">${p[0]}</button>`).join('')}</div>

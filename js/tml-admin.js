@@ -1,6 +1,7 @@
 /* The Metric Lens: "Learners and answers", the admin page (/review.html).
    Loaded by tml-auth.js only for admins. Firestore access comes in through ctx, so this file has no imports.
-   Source: first-pm-job-build/auth/tml-admin.js. gen.py copies it to js/tml-admin.js. */
+   Source: first-pm-job-build/auth/tml-admin.js. gen.py copies it to js/tml-admin.js.
+   Class names must never start with ad-: ad blockers hide .ad-card, .ad-tabs, .ad-grid and the like. */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const parse = s => { try { return JSON.parse(s || '{}') || {}; } catch (e) { return {}; } };
@@ -79,7 +80,7 @@ async function copy(t, ok) {
   catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; ($('dialog[open]') || document.body).append(a); a.select(); document.execCommand('copy'); a.parentNode.removeChild(a); }
   toast(ok);
 }
-const bars = (rows, max, unit = '') => `<ul class="ad-bars">${rows.map(r => `<li><span class="t">${r.t}</span><span class="b"><i style="width:${max ? Math.max(r.n / max * 100, r.n ? 1.5 : 0) : 0}%"></i></span><span class="n">${r.v != null ? r.v : r.n + unit}</span></li>`).join('')}</ul>`;
+const bars = (rows, max, unit = '') => `<ul class="lr-bars">${rows.map(r => `<li><span class="t">${r.t}</span><span class="b"><i style="width:${max ? Math.max(r.n / max * 100, r.n ? 1.5 : 0) : 0}%"></i></span><span class="n">${r.v != null ? r.v : r.n + unit}</span></li>`).join('')}</ul>`;
 
 export async function start(el, ctx) {
   let U = [], S = [], N = {}, Q = [], R = [], P = [], notesOn = true, moreOn = true, mail = null, saved = 0, done = null, loadedAt = 0;
@@ -98,20 +99,20 @@ export async function start(el, ctx) {
   el.innerHTML = '<p>Loading…</p>';
   try { await load(); } catch (x) { el.innerHTML = `<p>${esc(ctx.msg(x))}</p>`; return; }
 
-  el.innerHTML = `<div class="ad-top"><div class="ad-tabs" role="tablist" aria-label="Sections">${TABS.map(t => `<button type="button" role="tab" id="adt-${t[0]}" aria-controls="ad-${t[0]}" data-t="${t[0]}">${t[1]}${['answers', 'questions', 'reviews'].includes(t[0]) ? ` <b data-pend="${t[0]}" hidden></b>` : ''}</button>`).join('')}</div>
-    <button type="button" class="ad-link" data-refresh></button></div>
-    ${TABS.map(t => t[0]).map(t => `<section role="tabpanel" id="ad-${t}" aria-labelledby="adt-${t}" hidden></section>`).join('')}<dialog class="ad-dlg" aria-label="Learner"></dialog>`;
-  const box = t => $('#ad-' + t, el), dlg = $('dialog', el);
+  el.innerHTML = `<div class="lr-top"><div class="lr-tabs" role="tablist" aria-label="Sections">${TABS.map(t => `<button type="button" role="tab" id="lrt-${t[0]}" aria-controls="lr-${t[0]}" data-t="${t[0]}">${t[1]}${['answers', 'questions', 'reviews'].includes(t[0]) ? ` <b data-pend="${t[0]}" hidden></b>` : ''}</button>`).join('')}</div>
+    <button type="button" class="lr-link" data-refresh></button></div>
+    ${TABS.map(t => t[0]).map(t => `<section role="tabpanel" id="lr-${t}" aria-labelledby="lrt-${t}" hidden></section>`).join('')}<dialog class="lr-dlg" aria-label="Learner"></dialog>`;
+  const box = t => $('#lr-' + t, el), dlg = $('dialog', el);
   const tab = (t, push = true) => {
     ui.tab = t;
-    $$('.ad-tabs button', el).forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    $$('.lr-tabs button', el).forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     TABS.forEach(x => { box(x[0]).hidden = x[0] !== t; });
-    const at = $('#adt-' + t, el); if (at) at.parentNode.scrollLeft = at.offsetLeft - 40;
+    const at = $('#lrt-' + t, el); if (at) at.parentNode.scrollLeft = at.offsetLeft - 40;
     if (push) history.replaceState(null, '', location.pathname + (t === 'overview' ? '' : '#' + t));
     ({ overview, learners, answers, questions, reviews })[t]();
   };
-  $('.ad-tabs', el).addEventListener('click', e => { const b = e.target.closest('button'); if (b) tab(b.dataset.t); });
-  $('.ad-tabs', el).addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const b = $$('.ad-tabs button', el), i = (b.indexOf(document.activeElement) + d + b.length) % b.length; tab(b[i].dataset.t); b[i].focus(); });
+  $('.lr-tabs', el).addEventListener('click', e => { const b = e.target.closest('button'); if (b) tab(b.dataset.t); });
+  $('.lr-tabs', el).addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const b = $$('.lr-tabs button', el), i = (b.indexOf(document.activeElement) + d + b.length) % b.length; tab(b[i].dataset.t); b[i].focus(); });
   const stamp = () => {
     $('[data-refresh]', el).textContent = `Updated ${new Date(loadedAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}. Refresh`;
     Object.entries({ answers: waiting().length, questions: openQ().length, reviews: newR().length }).forEach(([k, w]) => { const b = $(`[data-pend="${k}"]`, el); b.hidden = !w; b.textContent = w; });
@@ -157,8 +158,8 @@ export async function start(el, ctx) {
     if (q.length) it.push(['quiet', `<b>${many(q.length, 'learner')}</b> started a course and went quiet for 3 days or more`, 'See who']);
     if (nw.length) it.push(['new', `<b>${many(nw.length, 'person', 'people')}</b> signed up more than 3 days ago and never opened a lesson`, 'See who']);
     /* netlify/functions/backup.mjs notes each good backup in public/backup */
-    const old = saved && Date.now() - saved > 9 * DAY, bk = saved ? `<p class="${old ? 'ad-warn' : 'ad-mute'}">${old ? `The weekly backup has stopped. The last one is from ${esc(fmt(saved))}.` : `Learner data was last backed up on ${esc(fmt(saved))}.`}</p>` : '';
-    return `<h2>What needs you</h2>${it.length ? `<ul class="ad-todo">${it.map(x => `<li class="${x[3] ? 'late' : ''}"><span>${x[1]}</span><button type="button" class="btn ghost sm" data-todo="${x[0]}">${x[2]}</button></li>`).join('')}</ul>` : '<p class="ad-mute">Nothing right now. No answers waiting and no one has gone quiet.</p>'}${bk}`;
+    const old = saved && Date.now() - saved > 9 * DAY, bk = saved ? `<p class="${old ? 'lr-warn' : 'lr-mute'}">${old ? `The weekly backup has stopped. The last one is from ${esc(fmt(saved))}.` : `Learner data was last backed up on ${esc(fmt(saved))}.`}</p>` : '';
+    return `<h2>What needs you</h2>${it.length ? `<ul class="lr-todo">${it.map(x => `<li class="${x[3] ? 'late' : ''}"><span>${x[1]}</span><button type="button" class="btn ghost sm" data-todo="${x[0]}">${x[2]}</button></li>`).join('')}</ul>` : '<p class="lr-mute">Nothing right now. No answers waiting and no one has gone quiet.</p>'}${bk}`;
   }
   function overview() {
     const b = box('overview'), from = trackedFrom();
@@ -170,18 +171,18 @@ export async function start(el, ctx) {
       return `<button type="button" class="ln-stat" data-metric="${m}" aria-pressed="${ui.metric === m}"><span>${M.t}</span><b>${f(v)}</b><small>${note}</small></button>`;
     };
     b.innerHTML = `${todo()}
-      <div class="ad-h"><h2>How it's going</h2><div class="ad-seg" role="group" aria-label="Period">${[[7, '7 days'], [30, '30 days'], [90, '90 days'], [0, 'All time']].map(r => `<button type="button" data-range="${r[0]}" aria-pressed="${ui.range === r[0]}">${r[1]}</button>`).join('')}</div></div>
+      <div class="lr-h"><h2>How it's going</h2><div class="lr-seg" role="group" aria-label="Period">${[[7, '7 days'], [30, '30 days'], [90, '90 days'], [0, 'All time']].map(r => `<button type="button" data-range="${r[0]}" aria-pressed="${ui.range === r[0]}">${r[1]}</button>`).join('')}</div></div>
       <div class="ln-stats">${Object.keys(METRIC).map(kpi).join('')}</div>
-      <div class="ad-card" data-chart></div>
-      <p class="ad-mute">${many(U.length, 'account')} in total. ${U.filter(l => l.cs.some(c => c.started)).length} started a course and ${U.filter(l => l.fin.length).length} finished one.</p>
-      <div class="ad-h"><h2>Inside a course</h2><select data-course aria-label="Course">${CIDS.map(c => `<option value="${c}" ${c === ui.course ? 'selected' : ''}>${esc(CAT[c].title)}</option>`).join('')}</select></div>
+      <div class="lr-card" data-chart></div>
+      <p class="lr-mute">${many(U.length, 'account')} in total. ${U.filter(l => l.cs.some(c => c.started)).length} started a course and ${U.filter(l => l.fin.length).length} finished one.</p>
+      <div class="lr-h"><h2>Inside a course</h2><select data-course aria-label="Course">${CIDS.map(c => `<option value="${c}" ${c === ui.course ? 'selected' : ''}>${esc(CAT[c].title)}</option>`).join('')}</select></div>
       <div data-inside></div>
-      <h2>Who they are</h2><div class="ad-grid" data-who></div>`;
+      <h2>Who they are</h2><div class="lr-grid" data-who></div>`;
     chart($('[data-chart]', b), a, span); inside($('[data-inside]', b)); who($('[data-who]', b));
   }
   function chart(b, a, span) {
     const M = METRIC[ui.metric], from = trackedFrom(), f = M.f || String, weekly = span > 45;
-    if (!M.all && !from) { b.innerHTML = `<h3>${M.t}</h3><p class="ad-mute">There's nothing to show yet. This is counted from the first visit after the update, so older activity isn't in it.</p>`; return; }
+    if (!M.all && !from) { b.innerHTML = `<h3>${M.t}</h3><p class="lr-mute">There's nothing to show yet. This is counted from the first visit after the update, so older activity isn't in it.</p>`; return; }
     const pts = [];
     for (let i = 0; i < span; i += weekly ? 7 : 1) { const s = new Date(a); s.setDate(s.getDate() + i); const e = new Date(s); e.setDate(e.getDate() + (weekly ? 7 : 1)); pts.push({ s: s.getTime(), e: Math.min(e.getTime(), Date.now() + 1), v: sum(ui.metric, s.getTime(), e.getTime()) }); }
     const top = Math.max(...pts.map(p => p.v), 1), step = [1, 2, 5, 10, 20, 30, 60, 120, 300, 600, 1200, 3000, 6000].find(s => top / s <= 4) || Math.ceil(top / 4), max = Math.ceil(top / step) * step;
@@ -190,7 +191,7 @@ export async function start(el, ctx) {
     b.innerHTML = `<h3>${M.t} ${weekly ? 'per week' : 'per day'}</h3><div class="ch" role="img" aria-label="${esc(M.t)}: ${esc(f(pts.reduce((t, p) => t + p.v, 0)))} in this period, the most in one ${weekly ? 'week' : 'day'} is ${esc(f(top))}. The numbers are in the table below.">
       <div class="ch-y">${Array.from({ length: Math.round(max / step) + 1 }, (_, i) => `<span style="bottom:${i * step / max * 100}%">${f(i * step)}</span>`).join('')}</div>
       <div class="ch-p">${Array.from({ length: Math.round(max / step) }, (_, i) => `<i class="g" style="bottom:${(i + 1) * step / max * 100}%"></i>`).join('')}${pts.map((p, i) => `<div class="c" data-tip="${esc(lab(p))}: ${esc(f(p.v))}"><i style="height:${p.v / max * 100}%"></i>${i % every ? '' : `<span>${short(p.s)}</span>`}</div>`).join('')}<div class="ch-t" hidden></div></div></div>
-      <details class="ad-tab"><summary>Show as a table</summary><table><thead><tr><th>${weekly ? 'Week' : 'Day'}</th><th>${M.t}</th></tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td>${lab(p)}</td><td>${f(p.v)}</td></tr>`).join('')}</tbody></table></details>`;
+      <details class="lr-tab"><summary>Show as a table</summary><table><thead><tr><th>${weekly ? 'Week' : 'Day'}</th><th>${M.t}</th></tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td>${lab(p)}</td><td>${f(p.v)}</td></tr>`).join('')}</tbody></table></details>`;
     const tip = $('.ch-t', b), pl = $('.ch-p', b);
     const show = c => { if (!c) { tip.hidden = true; return; } tip.textContent = c.dataset.tip; tip.hidden = false; const w = pl.clientWidth, x = c.offsetLeft + c.offsetWidth / 2, t = tip.offsetWidth / 2; tip.style.left = Math.max(t, Math.min(w - t, x)) + 'px'; $$('.c', pl).forEach(x => x.classList.toggle('on', x === c)); };
     pl.addEventListener('pointermove', e => show(e.target.closest('.c'))); pl.addEventListener('pointerdown', e => show(e.target.closest('.c')));
@@ -198,7 +199,7 @@ export async function start(el, ctx) {
   }
   function inside(b) {
     const cid = ui.course, C = CAT[cid], on = U.map(l => ({ l, c: l.cs.find(c => c.cid === cid) })).filter(x => x.c.started);
-    if (!on.length) { b.innerHTML = '<p class="ad-mute">No one has started this course yet.</p>'; return; }
+    if (!on.length) { b.innerHTML = '<p class="lr-mute">No one has started this course yet.</p>'; return; }
     const at = f => on.filter(x => x.c.n / x.c.total >= f && x.c.n).length, pc = n => `${n} <small>${Math.round(n / on.length * 100)}%</small>`;
     const steps = [['Started', on.length], ['Did one lesson', at(0)], ['A quarter', at(.25)], ['Half', at(.5)], ['Three quarters', at(.75)], ['Finished', on.filter(x => x.c.finished).length]];
     const mods = [...new Set(C.ids.map(i => i.split('.')[0]))].map(m => ({ m, n: on.filter(x => C.ids.some(i => i.startsWith(m + '.') && x.c.done[i])).length }));
@@ -208,15 +209,15 @@ export async function start(el, ctx) {
     const link = n => `<a href="${lessonUrl(cid, n)}" target="_blank" rel="noopener">${esc(lessonName(cid, n))}</a>`;
     const hard = per('miss'), long = per('min').filter(x => x.avg >= 1);
     ui.stops = stop;
-    b.innerHTML = `<div class="ad-grid two">
-      <div class="ad-card"><h3>How far they get</h3>${bars(steps.map(s => ({ t: s[0], n: s[1], v: pc(s[1]) })), on.length)}</div>
-      <div class="ad-card"><h3>Did at least one lesson, by module</h3>${bars(mods.map(m => ({ t: 'Module ' + m.m, n: m.n })), on.length)}</div>
-      <div class="ad-card"><h3>Where people stop</h3><p class="ad-mute">The next lesson for people who have been away for 3 days or more.</p>${stops.length ? `<ul class="ad-rows">${stops.map(s => `<li><span>${link(s[0])}</span><button type="button" class="ad-link" data-stop="${s[0]}">${many(s[1].length, 'person', 'people')}</button></li>`).join('')}</ul>` : '<p>No one has stopped in this course.</p>'}</div>
-      <div class="ad-card"><h3>${cid === 'tsk' ? 'Hardest and longest lessons' : 'Longest lessons'}</h3>${cid === 'tsk' ? `<p class="ad-mute">Wrong tries per person.</p>${hard.length ? `<ul class="ad-rows">${hard.map(h => `<li><span>${link(h.n)}</span><b>${h.avg.toFixed(1)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}` : ''}<p class="ad-mute">Average time spent per person.</p>${long.length ? `<ul class="ad-rows">${long.map(h => `<li><span>${link(h.n)}</span><b>${mins(h.avg)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}</div></div>`;
+    b.innerHTML = `<div class="lr-grid two">
+      <div class="lr-card"><h3>How far they get</h3>${bars(steps.map(s => ({ t: s[0], n: s[1], v: pc(s[1]) })), on.length)}</div>
+      <div class="lr-card"><h3>Did at least one lesson, by module</h3>${bars(mods.map(m => ({ t: 'Module ' + m.m, n: m.n })), on.length)}</div>
+      <div class="lr-card"><h3>Where people stop</h3><p class="lr-mute">The next lesson for people who have been away for 3 days or more.</p>${stops.length ? `<ul class="lr-rows">${stops.map(s => `<li><span>${link(s[0])}</span><button type="button" class="lr-link" data-stop="${s[0]}">${many(s[1].length, 'person', 'people')}</button></li>`).join('')}</ul>` : '<p>No one has stopped in this course.</p>'}</div>
+      <div class="lr-card"><h3>${cid === 'tsk' ? 'Hardest and longest lessons' : 'Longest lessons'}</h3>${cid === 'tsk' ? `<p class="lr-mute">Wrong tries per person.</p>${hard.length ? `<ul class="lr-rows">${hard.map(h => `<li><span>${link(h.n)}</span><b>${h.avg.toFixed(1)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}` : ''}<p class="lr-mute">Average time spent per person.</p>${long.length ? `<ul class="lr-rows">${long.map(h => `<li><span>${link(h.n)}</span><b>${mins(h.avg)} <small>${many(h.who, 'person', 'people')}</small></b></li>`).join('')}</ul>` : '<p>Nothing counted yet.</p>'}</div></div>`;
   }
   function who(b) {
     const count = f => { const o = {}; U.forEach(l => { const k = f(l); if (k) o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, z) => z[1] - a[1]).slice(0, 8).map(x => ({ t: esc(x[0]), n: x[1] })); };
-    const card = (h, rows, empty) => `<div class="ad-card"><h3>${h}</h3>${rows.length ? bars(rows, Math.max(...rows.map(r => r.n))) : `<p class="ad-mute">${empty}</p>`}</div>`;
+    const card = (h, rows, empty) => `<div class="lr-card"><h3>${h}</h3>${rows.length ? bars(rows, Math.max(...rows.map(r => r.n))) : `<p class="lr-mute">${empty}</p>`}</div>`;
     b.innerHTML = card('Where they first came from', count(l => l.src), 'Counted from each person\'s next visit.') + card('What they learn on most', count(l => l.dev[0] && l.dev[0][0].toUpperCase() + l.dev[0].slice(1)), 'Counted from each person\'s next visit.') + card('Path picked in Technical skills', count(l => l.path), 'No one has picked a path yet.');
   }
   box('overview').addEventListener('click', e => {
@@ -248,7 +249,7 @@ export async function start(el, ctx) {
   };
   function learners() {
     const b = box('learners'), f = ui.lf, c = s => U.filter(l => l.status === s).length;
-    b.innerHTML = `<div class="ad-seg wrap" role="group" aria-label="Show">${[['all', 'Everyone', U.length], ['on', 'Learning', c('on')], ['quiet', 'Gone quiet', c('quiet')], ['new', 'Not started', c('new')], ['done', 'Finished', c('done')]].map(s => `<button type="button" data-st="${s[0]}" aria-pressed="${f.st === s[0]}">${s[1]} <b>${s[2]}</b></button>`).join('')}</div>
+    b.innerHTML = `<div class="lr-seg wrap" role="group" aria-label="Show">${[['all', 'Everyone', U.length], ['on', 'Learning', c('on')], ['quiet', 'Gone quiet', c('quiet')], ['new', 'Not started', c('new')], ['done', 'Finished', c('done')]].map(s => `<button type="button" data-st="${s[0]}" aria-pressed="${f.st === s[0]}">${s[1]} <b>${s[2]}</b></button>`).join('')}</div>
       <div class="ln-tools"><input type="search" placeholder="Search name, email or label" aria-label="Search learners" value="${esc(f.q)}">
         <select aria-label="Course" data-c><option value="all">All courses</option>${CIDS.map(x => `<option value="${x}" ${f.c === x ? 'selected' : ''}>${esc(CAT[x].title)}</option>`).join('')}</select>
         <select aria-label="Sort" data-so>${[['last', 'Last here first'], ['new', 'Newest sign-ups first'], ['done', 'Most lessons done'], ['time', 'Most time spent']].map(o => `<option value="${o[0]}" ${f.so === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
@@ -259,8 +260,8 @@ export async function start(el, ctx) {
   }
   function list() {
     const b = box('learners'), s = shown(), f = ui.lf;
-    $('.ln-count', b).innerHTML = (f.ids ? `<b>${esc(f.why)}</b> (${s.length}) <button type="button" class="ad-link" data-clear>Show everyone</button>` : s.length === U.length ? `Everyone (${s.length})` : `${s.length} of ${U.length}`);
-    $('.ln-list', b).innerHTML = s.slice(0, ui.more).map(row).join('') || '<li class="ad-mute">No one matches.</li>';
+    $('.ln-count', b).innerHTML = (f.ids ? `<b>${esc(f.why)}</b> (${s.length}) <button type="button" class="lr-link" data-clear>Show everyone</button>` : s.length === U.length ? `Everyone (${s.length})` : `${s.length} of ${U.length}`);
+    $('.ln-list', b).innerHTML = s.slice(0, ui.more).map(row).join('') || '<li class="lr-mute">No one matches.</li>';
     $('[data-more]', b).hidden = s.length <= ui.more;
   }
   box('learners').addEventListener('input', e => { const t = e.target; if (t.type === 'search') ui.lf.q = t.value; else if (t.matches('[data-c]')) ui.lf.c = t.value; else if (t.matches('[data-so]')) ui.lf.so = t.value; ui.more = 40; list(); });
@@ -307,20 +308,20 @@ export async function start(el, ctx) {
     const n = N[id] || {}, T = mailTexts(l), def = pick && T[pick] ? pick : l.status === 'new' ? 'start' : T.stuck ? 'stuck' : T.done ? 'done' : 'blank', subs = S.filter(s => s.uid === id);
     const week = Array.from({ length: 28 }, (_, i) => { const t = back(27 - i), d = l.days[key(t)]; return { t, l: num(d && d.l), m: num(d && d.m), on: !!d }; });
     const fact = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
-    dlg.innerHTML = `<div class="ad-in">${run ? `<div class="ad-run"><span><b>Nudge ${run.i + 1} of ${run.ids.length}</b>${num(n.nudges) ? ' (their second and last)' : ''}</span><button type="button" class="btn ghost sm" data-next>${run.i + 1 < run.ids.length ? 'Skip' : 'Finish'}</button></div>` : ''}<header><div><h2 tabindex="-1">${esc(l.name)}</h2><p>${esc(l.email)}</p></div><button type="button" class="ad-x" data-x aria-label="Close">×</button></header>
-      <dl class="ad-facts">${fact('Status', STATUS[l.status])}${fact('Joined', l.guess ? 'Around ' + esc(fmt(l.joined)) : esc(fmt(l.joined)))}${fact('Emails', l.noMail ? 'Turned reminders off' : '')}${fact('Last here', esc(ago(l.last)))}${fact('Came from', esc(l.src))}${fact('Learns on', esc(l.dev.join(', ')))}${fact('Path', esc(l.path))}${fact('Days active', l.nDays)}${fact('Time learning', l.minutes ? mins(l.minutes) : '')}</dl>
-      <div class="ad-quick"><button type="button" class="btn sm" data-jump="mail">Email them</button><button type="button" class="btn ghost sm" data-jump="note">Write a note</button></div>
-      <h3>Last 4 weeks</h3>${l.nDays ? `<div class="ad-days">${week.map(d => `<i class="${d.l ? 'l' : d.on ? 'v' : ''}" title="${esc(short(d.t))}: ${d.on ? `${many(d.l, 'lesson')} done, ${mins(d.m)}` : 'not here'}"></i>`).join('')}</div><p class="ad-mute">Dark: finished a lesson. Light: was here. Empty: not here.</p>` : '<p class="ad-mute">Counted from their next visit.</p>'}
+    dlg.innerHTML = `<div class="lr-in">${run ? `<div class="lr-run"><span><b>Nudge ${run.i + 1} of ${run.ids.length}</b>${num(n.nudges) ? ' (their second and last)' : ''}</span><button type="button" class="btn ghost sm" data-next>${run.i + 1 < run.ids.length ? 'Skip' : 'Finish'}</button></div>` : ''}<header><div><h2 tabindex="-1">${esc(l.name)}</h2><p>${esc(l.email)}</p></div><button type="button" class="lr-x" data-x aria-label="Close">×</button></header>
+      <dl class="lr-facts">${fact('Status', STATUS[l.status])}${fact('Joined', l.guess ? 'Around ' + esc(fmt(l.joined)) : esc(fmt(l.joined)))}${fact('Emails', l.noMail ? 'Turned reminders off' : '')}${fact('Last here', esc(ago(l.last)))}${fact('Came from', esc(l.src))}${fact('Learns on', esc(l.dev.join(', ')))}${fact('Path', esc(l.path))}${fact('Days active', l.nDays)}${fact('Time learning', l.minutes ? mins(l.minutes) : '')}</dl>
+      <div class="lr-quick"><button type="button" class="btn sm" data-jump="mail">Email them</button><button type="button" class="btn ghost sm" data-jump="note">Write a note</button></div>
+      <h3>Last 4 weeks</h3>${l.nDays ? `<div class="lr-days">${week.map(d => `<i class="${d.l ? 'l' : d.on ? 'v' : ''}" title="${esc(short(d.t))}: ${d.on ? `${many(d.l, 'lesson')} done, ${mins(d.m)}` : 'not here'}"></i>`).join('')}</div><p class="lr-mute">Dark: finished a lesson. Light: was here. Empty: not here.</p>` : '<p class="lr-mute">Counted from their next visit.</p>'}
       <h3>Courses</h3>${l.cs.filter(c => c.started).map(c => {
         const mods = [...new Set(c.need.map(i => i.split('.')[0]))];
-        return `<details class="ad-co"><summary><b>${esc(c.title)}</b><span>${c.finished ? `✓ Finished${c.end ? ' ' + esc(fmt(c.end)) : ''}` : `${c.n} of ${c.total}`}</span></summary>${c.next ? `<p>Next: <a href="${lessonUrl(c.cid, c.next)}" target="_blank" rel="noopener">${esc(lessonName(c.cid, c.next))}</a></p>` : ''}${mods.map(m => `<div class="ad-mod"><b>Module ${m}</b><ul>${c.need.filter(i => i.startsWith(m + '.')).map(i => `<li class="${c.done[i] ? 'ok' : ''}">${c.done[i] ? '✓' : '○'} ${esc(lessonName(c.cid, i))}${l.at[c.cid + '_' + i] ? ` <small>${esc(short(ms(l.at[c.cid + '_' + i])))}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</details>`;
-      }).join('') || '<p class="ad-mute">Hasn\'t started a course yet.</p>'}
-      ${P.filter(x => x.uid === id).map(x => `<h3>Completion page</h3><p class="ad-rowp"><a href="/done/?p=${esc(x.id)}" target="_blank" rel="noopener">${esc(CAT[x.c] ? CAT[x.c].title : x.c)}</a> <button type="button" class="ad-link" data-drop="${esc(x.id)}">Take it down</button></p>`).join('')}
-      ${Q.some(q => q.uid === id) ? `<h3>Questions</h3><ul class="ad-rows">${Q.filter(q => q.uid === id).map(q => `<li><span>${esc(q.q)}</span><button type="button" class="ad-link" data-q>${q.status === 'answered' ? 'Answered' : 'Waiting for you'}</button></li>`).join('')}</ul>` : ''}
-      ${subs.length ? `<h3>Project answers</h3><ul class="ad-rows">${subs.map(s => `<li><span>${esc(s.lesson)} ${esc(s.title || '')}</span><button type="button" class="ad-link" data-sub="${esc(s.id)}">${s.status === 'reviewed' ? 'Feedback sent' : s.status === 'again' ? 'Asked for another try' : 'Waiting for you'}</button></li>`).join('')}</ul>` : ''}
-      <h3 data-at="note">Private notes</h3>${notesOn ? `<form class="ad-form" data-notes><label>Label<select name="label"><option value="">None</option>${LABELS.map(x => `<option ${n.label === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>Follow up on<input type="date" name="follow" value="${esc(n.follow || '')}"></label><label class="w">Note<textarea name="note" rows="3" maxlength="4000" placeholder="Only you can see this">${esc(n.note || '')}</textarea></label><div class="rv-act w"><button class="btn sm">Save</button><span class="rv-st">${n.mailed ? 'You last emailed them ' + esc(ago(ms(n.mailed))) : ''}</span></div></form>`
-        : `<p class="ad-warn">Notes, labels and follow-up dates need one change in Firebase first: publish the new rules. <a href="https://console.firebase.google.com/project/${esc(ctx.project)}/firestore/rules" target="_blank" rel="noopener">Open the rules page</a></p>`}
-      <h3 data-at="mail">Email them</h3>${!l.email ? '<p class="ad-mute">There\'s no email on this account.</p>' : `${n.label === 'Do not email' ? '<p class="ad-warn">You marked this learner "Do not email".</p>' : ''}${l.noMail ? '<p class="ad-warn">This learner turned reminder emails off. Write only if it\'s about something they asked.</p>' : ''}<form class="ad-form" data-mail><label class="w">What it's about<select name="k">${Object.entries(T).map(([k, t]) => `<option value="${k}" ${k === def ? 'selected' : ''}>${t[0]}</option>`).join('')}</select></label><label class="w">Subject<input name="s" type="text" maxlength="150"></label><label class="w">Message<textarea name="b" rows="9"></textarea></label><div class="rv-act w"><button class="btn sm">Open in my email app</button><button type="button" class="btn ghost sm" data-cp>Copy the message</button></div></form><p class="ad-mute">Nothing is sent from here. Your email app opens with the message filled in, and you press send.</p>`}</div>`;
+        return `<details class="lr-co"><summary><b>${esc(c.title)}</b><span>${c.finished ? `✓ Finished${c.end ? ' ' + esc(fmt(c.end)) : ''}` : `${c.n} of ${c.total}`}</span></summary>${c.next ? `<p>Next: <a href="${lessonUrl(c.cid, c.next)}" target="_blank" rel="noopener">${esc(lessonName(c.cid, c.next))}</a></p>` : ''}${mods.map(m => `<div class="lr-mod"><b>Module ${m}</b><ul>${c.need.filter(i => i.startsWith(m + '.')).map(i => `<li class="${c.done[i] ? 'ok' : ''}">${c.done[i] ? '✓' : '○'} ${esc(lessonName(c.cid, i))}${l.at[c.cid + '_' + i] ? ` <small>${esc(short(ms(l.at[c.cid + '_' + i])))}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</details>`;
+      }).join('') || '<p class="lr-mute">Hasn\'t started a course yet.</p>'}
+      ${P.filter(x => x.uid === id).map(x => `<h3>Completion page</h3><p class="lr-rowp"><a href="/done/?p=${esc(x.id)}" target="_blank" rel="noopener">${esc(CAT[x.c] ? CAT[x.c].title : x.c)}</a> <button type="button" class="lr-link" data-drop="${esc(x.id)}">Take it down</button></p>`).join('')}
+      ${Q.some(q => q.uid === id) ? `<h3>Questions</h3><ul class="lr-rows">${Q.filter(q => q.uid === id).map(q => `<li><span>${esc(q.q)}</span><button type="button" class="lr-link" data-q>${q.status === 'answered' ? 'Answered' : 'Waiting for you'}</button></li>`).join('')}</ul>` : ''}
+      ${subs.length ? `<h3>Project answers</h3><ul class="lr-rows">${subs.map(s => `<li><span>${esc(s.lesson)} ${esc(s.title || '')}</span><button type="button" class="lr-link" data-sub="${esc(s.id)}">${s.status === 'reviewed' ? 'Feedback sent' : s.status === 'again' ? 'Asked for another try' : 'Waiting for you'}</button></li>`).join('')}</ul>` : ''}
+      <h3 data-at="note">Private notes</h3>${notesOn ? `<form class="lr-form" data-notes><label>Label<select name="label"><option value="">None</option>${LABELS.map(x => `<option ${n.label === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>Follow up on<input type="date" name="follow" value="${esc(n.follow || '')}"></label><label class="w">Note<textarea name="note" rows="3" maxlength="4000" placeholder="Only you can see this">${esc(n.note || '')}</textarea></label><div class="rv-act w"><button class="btn sm">Save</button><span class="rv-st">${n.mailed ? 'You last emailed them ' + esc(ago(ms(n.mailed))) : ''}</span></div></form>`
+        : `<p class="lr-warn">Notes, labels and follow-up dates need one change in Firebase first: publish the new rules. <a href="https://console.firebase.google.com/project/${esc(ctx.project)}/firestore/rules" target="_blank" rel="noopener">Open the rules page</a></p>`}
+      <h3 data-at="mail">Email them</h3>${!l.email ? '<p class="lr-mute">There\'s no email on this account.</p>' : `${n.label === 'Do not email' ? '<p class="lr-warn">You marked this learner "Do not email".</p>' : ''}${l.noMail ? '<p class="lr-warn">This learner turned reminder emails off. Write only if it\'s about something they asked.</p>' : ''}<form class="lr-form" data-mail><label class="w">What it's about<select name="k">${Object.entries(T).map(([k, t]) => `<option value="${k}" ${k === def ? 'selected' : ''}>${t[0]}</option>`).join('')}</select></label><label class="w">Subject<input name="s" type="text" maxlength="150"></label><label class="w">Message<textarea name="b" rows="9"></textarea></label><div class="rv-act w"><button class="btn sm">Open in my email app</button><button type="button" class="btn ghost sm" data-cp>Copy the message</button></div></form><p class="lr-mute">Nothing is sent from here. Your email app opens with the message filled in, and you press send.</p>`}</div>`;
     const mf = $('[data-mail]', dlg), fill = k => { mf.elements.s.value = T[k][1]; mf.elements.b.value = T[k][2]; };
     if (mf) {
       fill(def); mf.elements.k.addEventListener('change', () => fill(mf.elements.k.value));
@@ -369,13 +370,13 @@ export async function start(el, ctx) {
   function subCard(r) {
     const age = Math.floor((Date.now() - ms(r.submittedAt)) / DAY), w = isWait(r), link = /^https:\/\/\S+$/.test(r.link || '') ? r.link : '', d = draft(r.id), long = (r.answer || '').length > 1200;
     const st = r.status === 'again' ? 'Asked for another try' : w ? (age >= 1 ? `Waiting ${many(age, 'day')}` : 'Came in today') : 'Feedback sent';
-    return `<article class="rv-card ${w ? (age > 3 ? 'late' : '') : 'done'}" data-id="${esc(r.id)}"><header><button type="button" class="ad-link nm" data-who>${esc(r.name || r.email || '(no name)')}</button><em>${esc(r.lesson)} ${esc(r.title || '')}</em><span class="rv-age">${st}</span><time>Sent ${esc(fmt(ms(r.submittedAt)))}</time></header>
-      ${w && r.feedbackAt ? `<p class="ad-warn">This is a new version. You gave feedback on ${esc(fmt(ms(r.feedbackAt)))}, and it's in the box below.</p>` : ''}
+    return `<article class="rv-card ${w ? (age > 3 ? 'late' : '') : 'done'}" data-id="${esc(r.id)}"><header><button type="button" class="lr-link nm" data-who>${esc(r.name || r.email || '(no name)')}</button><em>${esc(r.lesson)} ${esc(r.title || '')}</em><span class="rv-age">${st}</span><time>Sent ${esc(fmt(ms(r.submittedAt)))}</time></header>
+      ${w && r.feedbackAt ? `<p class="lr-warn">This is a new version. You gave feedback on ${esc(fmt(ms(r.feedbackAt)))}, and it's in the box below.</p>` : ''}
       ${link ? `<p class="rv-link"><a href="${esc(link)}" target="_blank" rel="noopener nofollow">${esc(link)}</a></p>` : ''}
-      ${r.answer ? `<div class="rv-ans ${long ? 'cut' : ''}">${esc(r.answer).replace(/\n/g, '<br>')}</div>${long ? '<button type="button" class="ad-link" data-all>Show the whole answer</button>' : ''}` : ''}
-      <p class="rv-links"><a href="${lessonUrl('fpj', String(r.lesson || '0.6'))}" target="_blank" rel="noopener">See what the project asks for</a><button type="button" class="ad-link" data-cpa>Copy the answer</button></p>
+      ${r.answer ? `<div class="rv-ans ${long ? 'cut' : ''}">${esc(r.answer).replace(/\n/g, '<br>')}</div>${long ? '<button type="button" class="lr-link" data-all>Show the whole answer</button>' : ''}` : ''}
+      <p class="rv-links"><a href="${lessonUrl('fpj', String(r.lesson || '0.6'))}" target="_blank" rel="noopener">See what the project asks for</a><button type="button" class="lr-link" data-cpa>Copy the answer</button></p>
       <label>Your feedback<textarea rows="7">${esc(d != null ? d : r.feedback || '')}</textarea></label>
-      <div class="rv-act"><button class="btn sm" type="button" data-go="reviewed">${r.status === 'reviewed' ? 'Update feedback' : 'Send feedback'}</button><button class="btn ghost sm" type="button" data-go="again">Ask for another try</button><button type="button" class="ad-link" data-tpl>Add my outline</button>${w ? '' : '<button type="button" class="ad-link" data-tell>Email them about it</button>'}<span class="rv-st" aria-live="polite">${d != null ? 'Draft kept on this device' : ''}</span></div></article>`;
+      <div class="rv-act"><button class="btn sm" type="button" data-go="reviewed">${r.status === 'reviewed' ? 'Update feedback' : 'Send feedback'}</button><button class="btn ghost sm" type="button" data-go="again">Ask for another try</button><button type="button" class="lr-link" data-tpl>Add my outline</button>${w ? '' : '<button type="button" class="lr-link" data-tell>Email them about it</button>'}<span class="rv-st" aria-live="polite">${d != null ? 'Draft kept on this device' : ''}</span></div></article>`;
   }
   function subsShown() {
     const f = ui.af, q = f.q.trim().toLowerCase();
@@ -387,12 +388,12 @@ export async function start(el, ctx) {
     const b = box('answers'), f = ui.af, c = s => S.filter(r => s === 'wait' ? isWait(r) : r.status === s).length;
     const t = S.filter(r => !isWait(r) && ms(r.feedbackAt) > ms(r.submittedAt)).map(r => (ms(r.feedbackAt) - ms(r.submittedAt)) / DAY), avg = t.length ? t.reduce((x, y) => x + y, 0) / t.length : 0;
     const ks = [...new Map(S.map(r => [r.k, `${r.lesson || ''} ${r.title || ''}`])).entries()].sort((x, y) => String(x[0]).localeCompare(String(y[0]), 'en', { numeric: true }));
-    b.innerHTML = `<div class="ad-seg wrap" role="group" aria-label="Show">${[['wait', 'Waiting', c('wait')], ['again', 'Another try', c('again')], ['reviewed', 'Feedback sent', c('reviewed')], ['all', 'All', S.length]].map(s => `<button type="button" data-f="${s[0]}" aria-pressed="${f.f === s[0] && !f.only}">${s[1]} <b>${s[2]}</b></button>`).join('')}</div>
+    b.innerHTML = `<div class="lr-seg wrap" role="group" aria-label="Show">${[['wait', 'Waiting', c('wait')], ['again', 'Another try', c('again')], ['reviewed', 'Feedback sent', c('reviewed')], ['all', 'All', S.length]].map(s => `<button type="button" data-f="${s[0]}" aria-pressed="${f.f === s[0] && !f.only}">${s[1]} <b>${s[2]}</b></button>`).join('')}</div>
       <div class="ln-tools"><input type="search" placeholder="Search name, email or answer" aria-label="Search answers" value="${esc(f.q)}"><select aria-label="Project" data-k><option value="all">All projects</option>${ks.map(k => `<option value="${esc(k[0])}" ${f.k === k[0] ? 'selected' : ''}>${esc(k[1])}</option>`).join('')}</select></div>
-      <p class="ad-mute">${t.length ? `You usually reply in ${avg < 1 ? 'less than a day' : many(Math.round(avg * 10) / 10, 'day')}. ` : ''}The site promises 2 to 3 working days. The oldest waiting answer comes first.</p><div class="rv-list"></div>`;
+      <p class="lr-mute">${t.length ? `You usually reply in ${avg < 1 ? 'less than a day' : many(Math.round(avg * 10) / 10, 'day')}. ` : ''}The site promises 2 to 3 working days. The oldest waiting answer comes first.</p><div class="rv-list"></div>`;
     subList();
   }
-  function subList() { const s = subsShown(); $('.rv-list', box('answers')).innerHTML = s.map(subCard).join('') || `<p class="ad-mute">${ui.af.f === 'wait' && !ui.af.q ? 'Nothing is waiting for feedback.' : 'Nothing matches.'}</p>`; }
+  function subList() { const s = subsShown(); $('.rv-list', box('answers')).innerHTML = s.map(subCard).join('') || `<p class="lr-mute">${ui.af.f === 'wait' && !ui.af.q ? 'Nothing is waiting for feedback.' : 'Nothing matches.'}</p>`; }
   box('answers').addEventListener('input', e => {
     const t = e.target, c = t.closest('.rv-card');
     if (c) { try { localStorage.setItem(DR + c.dataset.id, t.value); } catch (x) {} $('.rv-st', c).textContent = 'Draft kept on this device'; return; }
@@ -425,7 +426,7 @@ export async function start(el, ctx) {
   });
 
   /* ================= questions ================= */
-  const off = () => `<p class="ad-warn">This needs one change in Firebase first: publish the new rules. <a href="https://console.firebase.google.com/project/${esc(ctx.project)}/firestore/rules" target="_blank" rel="noopener">Open the rules page</a></p>`;
+  const off = () => `<p class="lr-warn">This needs one change in Firebase first: publish the new rules. <a href="https://console.firebase.google.com/project/${esc(ctx.project)}/firestore/rules" target="_blank" rel="noopener">Open the rules page</a></p>`;
   const cidOf = q => String(q.l).split('_');
   /* what the site shows to everyone. Rebuilt from the questions and reviews, so nothing that was deleted or changed stays up */
   const pubQa = c => { const o = {}; Q.filter(q => q.pub && q.status === 'answered' && cidOf(q)[0] === c).sort((a, b) => ms(a.answeredAt) - ms(b.answeredAt)).forEach(q => { const n = cidOf(q)[1]; (o[n] = o[n] || []).push({ q: q.pq || q.q, a: q.answer }); }); return o; };
@@ -442,19 +443,19 @@ export async function start(el, ctx) {
   const QD = 'tml-adm-q-';
   function qCard(q) {
     const [c, n] = cidOf(q), w = q.status !== 'answered', d = localStorage.getItem(QD + q.id), age = Math.floor((Date.now() - ms(q.askedAt)) / DAY);
-    return `<article class="rv-card ${w ? (age > 3 ? 'late' : '') : 'done'}" data-id="${esc(q.id)}"><header><button type="button" class="ad-link nm" data-who>${esc(q.name || q.email || '(no name)')}</button><em><a href="${lessonUrl(c, n)}" target="_blank" rel="noopener">${esc(n)} ${esc(q.t || '')}</a></em><span class="rv-age">${w ? (age >= 1 ? `Waiting ${many(age, 'day')}` : 'Came in today') : q.pub ? 'Shown under the lesson' : 'Answered'}</span><time>Asked ${esc(fmt(ms(q.askedAt)))}</time></header>
+    return `<article class="rv-card ${w ? (age > 3 ? 'late' : '') : 'done'}" data-id="${esc(q.id)}"><header><button type="button" class="lr-link nm" data-who>${esc(q.name || q.email || '(no name)')}</button><em><a href="${lessonUrl(c, n)}" target="_blank" rel="noopener">${esc(n)} ${esc(q.t || '')}</a></em><span class="rv-age">${w ? (age >= 1 ? `Waiting ${many(age, 'day')}` : 'Came in today') : q.pub ? 'Shown under the lesson' : 'Answered'}</span><time>Asked ${esc(fmt(ms(q.askedAt)))}</time></header>
       <div class="rv-ans">${esc(q.q).replace(/\n/g, '<br>')}</div>
       <label>Your answer<textarea rows="5" data-a maxlength="8000">${esc(d != null ? d : q.answer || '')}</textarea></label>
-      <label class="ad-chk"><input type="checkbox" data-pub ${q.pub ? 'checked' : ''}><span>Show this question and answer under the lesson, without their name</span></label>
+      <label class="lr-chk"><input type="checkbox" data-pub ${q.pub ? 'checked' : ''}><span>Show this question and answer under the lesson, without their name</span></label>
       <label data-pqw ${q.pub ? '' : 'hidden'}>The question, as everyone will see it<textarea rows="2" data-pq maxlength="500">${esc(q.pq || q.q)}</textarea></label>
-      <div class="rv-act"><button class="btn sm" type="button" data-send>${w ? 'Send answer' : 'Update answer'}</button><button type="button" class="ad-link" data-del>Delete the question</button><span class="rv-st" aria-live="polite">${d != null ? 'Draft kept on this device' : ''}</span></div></article>`;
+      <div class="rv-act"><button class="btn sm" type="button" data-send>${w ? 'Send answer' : 'Update answer'}</button><button type="button" class="lr-link" data-del>Delete the question</button><span class="rv-st" aria-live="polite">${d != null ? 'Draft kept on this device' : ''}</span></div></article>`;
   }
   function questions() {
     const b = box('questions'); if (!moreOn) { b.innerHTML = off(); return; }
-    b.innerHTML = `<div class="ad-seg wrap" role="group" aria-label="Show">${[['wait', 'Waiting', openQ().length], ['done', 'Answered', Q.length - openQ().length], ['all', 'All', Q.length]].map(s => `<button type="button" data-qf="${s[0]}" aria-pressed="${ui.qf === s[0]}">${s[1]} <b>${s[2]}</b></button>`).join('')}</div>
-      <p class="ad-mute">Learners ask from the bottom of a lesson. Your answer shows there and on their profile page.</p><div class="rv-list"></div>`;
+    b.innerHTML = `<div class="lr-seg wrap" role="group" aria-label="Show">${[['wait', 'Waiting', openQ().length], ['done', 'Answered', Q.length - openQ().length], ['all', 'All', Q.length]].map(s => `<button type="button" data-qf="${s[0]}" aria-pressed="${ui.qf === s[0]}">${s[1]} <b>${s[2]}</b></button>`).join('')}</div>
+      <p class="lr-mute">Learners ask from the bottom of a lesson. Your answer shows there and on their profile page.</p><div class="rv-list"></div>`;
     const l = ui.qf === 'wait' ? openQ() : Q.filter(q => ui.qf === 'all' || q.status === 'answered').sort((x, y) => ms(y.askedAt) - ms(x.askedAt));
-    $('.rv-list', b).innerHTML = l.map(qCard).join('') || `<p class="ad-mute">${ui.qf === 'wait' ? 'No questions are waiting.' : 'Nothing here yet.'}</p>`;
+    $('.rv-list', b).innerHTML = l.map(qCard).join('') || `<p class="lr-mute">${ui.qf === 'wait' ? 'No questions are waiting.' : 'Nothing here yet.'}</p>`;
   }
   box('questions').addEventListener('input', e => { const c = e.target.closest('.rv-card'); if (!c || !('a' in e.target.dataset)) return; try { localStorage.setItem(QD + c.dataset.id, e.target.value); } catch (x) {} $('.rv-st', c).textContent = 'Draft kept on this device'; });
   box('questions').addEventListener('change', e => { if ('pub' in e.target.dataset) $('[data-pqw]', e.target.closest('.rv-card')).hidden = !e.target.checked; });
@@ -482,13 +483,13 @@ export async function start(el, ctx) {
   function reviews() {
     const b = box('reviews'); if (!moreOn) { b.innerHTML = off(); return; }
     const isNew = new Set(newR()), l = R.slice().sort((x, y) => isNew.has(y) - isNew.has(x) || ms(y.at) - ms(x.at));
-    b.innerHTML = `<p class="ad-mute">Learners leave these when they finish a course. A review shows on the course page only if they said yes and you choose it.</p><div class="rv-list">${l.map(r => {
+    b.innerHTML = `<p class="lr-mute">Learners leave these when they finish a course. A review shows on the course page only if they said yes and you choose it.</p><div class="rv-list">${l.map(r => {
       const on = r.ok && r.shown && ms(r.at) <= r.shown;
-      return `<article class="rv-card ${isNew.has(r) ? '' : 'done'}" data-id="${esc(r.id)}"><header><button type="button" class="ad-link nm" data-who>${esc(r.name || '(no name)')}</button><em>${esc(CAT[r.c] ? CAT[r.c].title : r.c)}</em><span class="rv-age">${on ? 'On the course page' : isNew.has(r) ? (r.shown ? 'Changed since you showed it' : 'New') : ''}</span><time>${esc(fmt(ms(r.at)))}</time></header>
-      <p class="ad-stars" role="img" aria-label="${num(r.stars)} out of 5">${'★'.repeat(num(r.stars))}<i>${'★'.repeat(5 - num(r.stars))}</i></p>
+      return `<article class="rv-card ${isNew.has(r) ? '' : 'done'}" data-id="${esc(r.id)}"><header><button type="button" class="lr-link nm" data-who>${esc(r.name || '(no name)')}</button><em>${esc(CAT[r.c] ? CAT[r.c].title : r.c)}</em><span class="rv-age">${on ? 'On the course page' : isNew.has(r) ? (r.shown ? 'Changed since you showed it' : 'New') : ''}</span><time>${esc(fmt(ms(r.at)))}</time></header>
+      <p class="lr-stars" role="img" aria-label="${num(r.stars)} out of 5">${'★'.repeat(num(r.stars))}<i>${'★'.repeat(5 - num(r.stars))}</i></p>
       ${r.good ? `<p><b>What helped:</b> ${esc(r.good)}</p>` : ''}${r.bad ? `<p><b>Confusing or missing:</b> ${esc(r.bad)} <small>(only you see this)</small></p>` : ''}
-      <div class="rv-act">${!r.ok ? '<span class="ad-mute">They didn\'t say you can show it.</span>' : !r.good ? '<span class="ad-mute">There are no words to show.</span>' : `<button type="button" class="btn ${on ? 'ghost ' : ''}sm" data-show="${on ? 0 : 1}">${on ? 'Take it off the course page' : 'Show it on the course page'}</button>`}${isNew.has(r) ? '<button type="button" class="ad-link" data-show="0">Mark as read</button>' : ''}<span class="rv-st" aria-live="polite"></span></div></article>`;
-    }).join('') || '<p class="ad-mute">No reviews yet.</p>'}</div>`;
+      <div class="rv-act">${!r.ok ? '<span class="lr-mute">They didn\'t say you can show it.</span>' : !r.good ? '<span class="lr-mute">There are no words to show.</span>' : `<button type="button" class="btn ${on ? 'ghost ' : ''}sm" data-show="${on ? 0 : 1}">${on ? 'Take it off the course page' : 'Show it on the course page'}</button>`}${isNew.has(r) ? '<button type="button" class="lr-link" data-show="0">Mark as read</button>' : ''}<span class="rv-st" aria-live="polite"></span></div></article>`;
+    }).join('') || '<p class="lr-mute">No reviews yet.</p>'}</div>`;
   }
   box('reviews').addEventListener('click', async e => {
     const t = e.target.closest('button'), c = t && t.closest('.rv-card'), r = c && R.find(x => x.id === c.dataset.id); if (!r) return;

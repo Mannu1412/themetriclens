@@ -7065,10 +7065,14 @@ function fit(){
     const sT=Math.max(.42,Math.min(.9,bandT/(H*.8))),sB=Math.max(.42,Math.min(.9,bandB/(H*.8)));
     const sideW=Math.min(E.l-left,right-E.r)-GAP,sideH=(E.b-E.t);
     const sS=Math.max(.42,Math.min(.9,sideW/(cw*.75)));
-    const cols=sideW>cw*sS*.55?Math.max(1,Math.min(3,Math.floor(sideW/(cw*sS*1.05)))):0;
+    // each side column is as wide as its card or its label pill, whichever is wider, and the
+    // columns sit evenly between the words and the screen edge so nothing crowds the headline
+    const colW=Math.max(cw*sS*1.1,200),AIR=48;
+    const cols=sideW>cw*sS*.55?Math.max(1,Math.min(3,Math.floor((sideW+GAP-AIR)/(colW+AIR)))):0;
     const sideRows=cols?Math.max(1,Math.floor(sideH/(ch*sS*.75))):0;
     let nSide=Math.min(cols*sideRows*2,Math.round(n*.42));nSide-=nSide%2;
-    const nRows=n-nSide,nT=Math.ceil(nRows/2),nB=nRows-nT;
+    // no more cards in a row than fit side by side; spare ones wait off the screen edge
+    const nRows=Math.min(n-nSide,2*Math.floor((vw+cw*.4)/cw)),nT=Math.ceil(nRows/2),nB=nRows-nT;
     const sl=[];
     const row=(k,m)=>{const w=vw+cw*.4;return {x:-w/2+(k+.5)*w/m}};
     for(let k=0;k<nT;k++)sl.push({...row(k,nT),reg:'t',sc:sT});
@@ -7076,13 +7080,18 @@ function fit(){
     const per=nSide/2;
     for(let side of [-1,1])for(let k=0;k<per;k++){const col=k%cols,r=Math.floor(k/cols),rowsUsed=Math.ceil(per/cols);
       sl.push({reg:side<0?'l':'r',col,y:E.t+(r+.5)*sideH/rowsUsed+(col?ch*sS*.18:0),sc:sS})}
+    for(let k=sl.length;k<n;k++)sl.push({reg:'off',x:(k%2?-1:1)*(vw/2+cw*1.5),y:(E.t+E.b)/2,sc:sS});
+    // in a side column the upper card goes in front, so the card below never covers its label
+    for(let a=nRows;a<nRows+nSide;a++)for(let b=a+1;b<nRows+nSide;b++)
+      if(sl[a].reg===sl[b].reg&&sl[a].col===sl[b].col&&order[a]<order[b])[order[a],order[b]]=[order[b],order[a]];
     F.sc=[];
     for(let k=0;k<n;k++){const it=items[order[k]],S=sl[k];const sc=Math.min(it.s,S.sc),rot=S.reg==='l'||S.reg==='r'?it.rot*.6:it.rot,e=ext(rot,sc);let x,y,ax;
       if(S.reg==='t'){x=S.x;y=E.t-GAP-e.y-8;ax='x'}
       else if(S.reg==='b'){x=S.x;y=E.b+GAP+e.y+8;ax='x'}
-      else{const sg=S.reg==='l'?-1:1,inner=(sg<0?-E.l:E.r)+GAP+e.x+8,outer=vw/2-e.x*.35;x=sg*(cols>1?inner+(outer-inner)*S.col/(cols-1):inner+(outer>inner?(outer-inner)*.35:0));y=S.y;ax='y'}
+      else if(S.reg==='off'){x=S.x;y=S.y;ax='y'}
+      else{const sg=S.reg==='l'?-1:1,words=sg<0?-E.l:E.r,room=vw/2-words,air=(room-cols*colW)/(cols+1);x=sg*(words+air+colW/2+S.col*(colW+air));y=S.y;ax='y'}
       // nudge outwards until it is clear of the words
-      let g2=0;while(hits(x,y,rot,sc,PR)&&g2++<60){if(S.reg==='t')y-=6;else if(S.reg==='b')y+=6;else x+=(S.reg==='l'?-6:6)}
+      let g2=0;while(S.reg!=='off'&&hits(x,y,rot,sc,PR)&&g2++<60){if(S.reg==='t')y-=6;else if(S.reg==='b')y+=6;else x+=(S.reg==='l'?-6:6)}
       F.sc[order[k]]={x,y,rot,s:sc,ax};}
   }
   // deep dives wheel: worst case over every title, then the flattest/smallest wheel that clears it

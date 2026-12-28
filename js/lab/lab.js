@@ -25,6 +25,17 @@
       },
       n: 'My rough model, from the per-order numbers in the filing. Delivery and packing stay at ₹61 and marketing at ₹14, whatever you change.'
     },
+    meesho: {
+      q: 'What would get Meesho to ₹0 an order?',
+      s: [['s', 'Cash orders that get delivered', 70, 95, .5, 76, v => pc(v)], ['c', 'Orders paid in cash', 30, 90, 1, 66, v => pc(v)], ['r', 'What a saved parcel is worth', 30, 80, 1, 45, rs]],
+      p: [['About today', { s: 76, c: 66 }], ['Save one failed parcel in four', { s: 82, c: 66 }], ['Half of buyers pay online', { s: 76, c: 50 }], ['Both', { s: 82, c: 50 }]],
+      calc: v => {
+        const fail = (s, c) => .8546 * (c / 100 * (1 - s / 100) + (1 - c / 100) * .0361), saved = (fail(76, 66) - fail(v.s, v.c)) * v.r, t = -1.59 + saved;
+        return { big: rs1(Math.abs(t) < .08 ? 0 : t), lab: 'per order', ok: t > -.08, bars: [['Marketplace loss today', -1.59, 'bad', rs1(-1.59)], [saved < 0 ? 'More failed parcels' : 'Parcels saved', saved, saved < 0 ? 'bad' : 'good', rs1(saved)]],
+          line: `${n0(fail(v.s, v.c) * 1000)} of every 1,000 orders come back undelivered. ${Math.abs(t) < .08 ? 'That\'s break-even.' : t > 0 ? 'That\'s a profit, before any new ads or fees.' : `Still ${rs1(-t)} short on each order.`}` };
+      },
+      n: 'My rough model. It starts from the Jul–Sep 2026 loss and the filing\'s Apr–Sep 2025 delivery rates, with success rounded to 76%. A saved parcel is counted at what one shipment costs. Everything else stays the same.'
+    },
     blinkit: {
       q: 'What would your cart really cost?',
       s: [['c', 'Items in your cart', 20, 600, 1, 73, rs]],

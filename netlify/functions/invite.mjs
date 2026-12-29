@@ -1,6 +1,7 @@
 /* The invite-only course (/invite.html). This repo is public, so nothing of the course is in it: the lessons and the list of
    people who may open them are in the database, in invites/*, which the database rules close to every browser.
    This function is the only way in. It checks the login on the server and answers only to a confirmed email on the list, or an admin.
+     GET  ?part=card   the card on Courses and in the profile, or {card: null} for everyone who isn't invited
      GET  ?part=home   the course page: modules, lesson names, this person's progress
      GET  ?part=m3     one module          GET ?part=bank  practice questions and flashcards
      POST {state}      save this person's progress          DELETE  forget it
@@ -50,11 +51,17 @@ export async function handle(req) {
 
   const [admin, access, mails] = await Promise.all([db.get('admins/' + uid), read('access', { emails: [] }), db.emails([uid])]);
   const mail = (mails[uid] || '').toLowerCase();
+  const inside = !!admin || !!mail && access.emails.includes(mail), part = new URL(req.url).searchParams.get('part') || 'home';
+  if (req.method === 'GET' && part === 'card') {
+    const [c, p] = inside ? await Promise.all([read('course', null), db.get('inviteProgress/' + uid)]) : [];
+    if (!c && !admin) return say({ card: null });
+    const ids = c ? c.modules.flatMap(m => m.lessons.map(l => l.id)) : [], done = (p && parse(p.j, {}).done) || {};
+    return say({ card: { title: c ? c.title : 'Invite-only course', dek: c ? c.dek || '' : 'There are no lessons here yet.', total: ids.length, done: ids.filter(i => done[i]).length, ...(admin && { admin: true }) } });
+  }
   /* the same answer for everyone who isn't on the list, so it gives nothing away */
-  if (!admin && !(mail && access.emails.includes(mail))) return say({ error: mail ? 'closed' : 'confirm' }, 403);
+  if (!inside) return say({ error: mail ? 'closed' : 'confirm' }, 403);
 
   if (req.method === 'GET') {
-    const part = new URL(req.url).searchParams.get('part') || 'home';
     if (part === 'home') {
       const [course, p] = await Promise.all([read('course', null), db.get('inviteProgress/' + uid)]);
       return say({ course, state: p ? parse(p.j, {}) : {}, ...(admin && { admin: true, emails: access.emails }) });

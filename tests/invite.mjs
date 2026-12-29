@@ -23,6 +23,7 @@ ok('bad address refused',(await ask(T,'','PUT',{emails:['nope']})).o.error==='em
 r=await ask(T,'','PUT',{emails:[' GUEST@example.com ','late@example.com','guest@example.com']});ok('list saved, tidied',r.o.emails?.join()==='guest@example.com,late@example.com',JSON.stringify(r.o));
 /* who gets in */
 r=await ask(G);ok('invited person gets in',r.s===200&&r.o.course.modules.length===3&&!r.o.admin&&!r.o.emails,JSON.stringify(r.o));
+{const c=async(w,q='?part=card')=>(await ask(w,q)).o,g=await c(G);ok('invited person sees the course card',g.card?.title==='Made up'&&g.card.total===3&&g.card.done===0&&!g.card.admin,JSON.stringify(g));const o=await ask(O,'?part=card');ok('nobody else does',o.s===200&&JSON.stringify(o.o)==='{"card":null}',JSON.stringify(o.o));ok('nor without a login',(await ask('','?part=card')).s===401);ok('admin sees it',(await c(T)).card?.admin===true)}
 ok('the course page holds no lesson text',!/SECRET/.test(JSON.stringify(r.o)));ok('never cached, never indexed',/no-store/.test(r.h.get('cache-control'))&&r.h.get('x-robots-tag')==='noindex');
 ok('lessons',(await ask(G,'?part=m0')).o.lessons?.[0].steps[0].t==='SECRET');ok('questions',(await ask(G,'?part=bank')).o.bank?.length===1);
 for(const p of ['access','../admins/'+boss.localId,'m99','course','m1/../access'])ok('other parts closed: '+p,(await ask(G,'?part='+encodeURIComponent(p))).s>=400);

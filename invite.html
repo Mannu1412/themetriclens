@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Invite-only course · The Metric Lens</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:400 700;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url(/fonts/bricolage.woff2) format("woff2");font-weight:300 800;font-display:swap}</style>
+<link rel="stylesheet" href="/js/tsk/tsk.css">
+<style>
+:root{--ink:#072d59;--bg:#dbf2fc;--line:#c9dbe6;--mute:#4d6780;--pink:#ff2e7e;--red:#e0156a;--paper:#f4fbfe;--ok:#2f7a4d;--no:#b4123e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,"Inter Fallback",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 20px 90px}
+h1,h2,h3{letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+h1{font-size:36px;line-height:1.15;margin:0 0 10px}
+h2{font-size:24px;line-height:1.25;margin:36px 0 12px}
+h3{font-size:18px;line-height:1.35;margin:0 0 8px}
+p{margin:0 0 14px}
+a{color:inherit;text-decoration-color:var(--pink);text-underline-offset:4px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;min-height:48px;padding:10px 24px;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5}
+.lnk{border:0;background:none;padding:10px 0;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;margin:0 0 24px;font-size:15px}
+.top a{padding:10px 0}
+.lead{color:var(--mute);font-size:18px;margin:0 0 22px}
+.mute{color:var(--mute);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:0 0 16px}
+.card>:last-child{margin-bottom:0}
+.bar{height:8px;border-radius:99px;background:#fff;overflow:hidden;margin:0 0 22px}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+.dom{margin:38px 0 12px}.dom small{display:block;color:var(--mute);font-size:15px;font-weight:500;letter-spacing:0}
+.card.mod{padding:0;margin:0 0 10px}
+.mod summary{display:flex;gap:14px;align-items:center;padding:16px 20px;cursor:pointer;list-style:none;border-radius:18px}.mod summary::-webkit-details-marker{display:none}
+.mod summary span{flex:1;min-width:0}.mod summary b{display:block;font-size:18px;line-height:1.3;font-weight:600}.mod summary small{display:block;color:var(--mute);font-size:15px;line-height:1.45;margin-top:3px}
+.mod summary::after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin:-4px 4px 0 0}.mod[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.mod>ol,.mod>p{margin-inline:20px}.mod>p{margin-block:0 14px}.mod>.more{margin-top:10px}.mod>.more a{display:inline-block;padding:10px 0;font-weight:600;color:var(--ink)}
+.row.main{margin:0 0 28px}
+.mod ol{list-style:none;margin-block:0;padding:0}
+.mod li{border-top:1px solid var(--line)}
+.mod li a{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 0;text-decoration:none}
+.mod li a:hover span{text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:4px}
+.mod li a span{flex:1;min-width:0}
+.mod li a small{color:var(--mute);font-size:14px;flex:none}
+.tick{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;line-height:1;color:#fff}
+.tick.on{background:var(--ok);border-color:var(--ok)}
+ul.b{margin:0 0 16px;padding-left:22px}ul.b li{margin:0 0 7px}
+.goal{border-left:4px solid var(--pink);padding:2px 0 2px 16px;margin:0 0 24px;font-size:18px}
+.tab{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--mute);font-size:14px;font-weight:600}
+.opts{display:grid;gap:10px;margin:0 0 12px}
+.opt{display:flex;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;min-height:50px;width:100%}
+.opt:not(:disabled):hover,.opt[aria-pressed=true]{border-color:var(--ink)}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.yes{border-color:var(--ok);background:#e6f6ec}.opt.no{border-color:var(--no);background:#fdecf1}
+.opt em{font-style:normal;font-weight:600;font-size:14px;margin-left:auto;flex:none}
+.why{background:var(--paper);border-radius:12px;padding:12px 16px;margin:0 0 6px}
+.why p{margin:0 0 8px}.why p:last-child{margin:0}
+.flip{display:grid;place-items:center;text-align:center;width:100%;min-height:260px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;font-size:20px;line-height:1.5;margin:0 0 16px}
+.flip b{font-size:28px;line-height:1.25;letter-spacing:-.02em;font-weight:600}
+.flip small{display:block;color:var(--mute);font-size:15px;margin-top:14px}
+textarea,input[type=email],input[type=text],input[type=password]{width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:11px 14px;font-size:16px;min-height:48px}
+.adm{margin-top:44px}.adm label{display:block;font-weight:600;margin:0 0 6px}.adm .say{min-height:24px;margin:8px 0 0}
+.adm input[type=file]{max-width:100%;min-height:44px}
+/* a lesson: the blocks themselves are in js/tsk/tsk.css */
+body:has(.les){background:#fff}
+#app.les{min-height:0}
+.les .goal{color:var(--ink);max-width:none}.les .lead{color:var(--mute);font-size:17px;margin-bottom:18px}.tsk-room.les h1{font-size:clamp(25px,5vw,34px);margin:0 0 6px;outline:0}
+.ltop{position:sticky;top:0;z-index:20;background:#fff;display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:4px 0}.ltop .lnk{font-size:24px;text-decoration:none;min-width:44px;line-height:1;color:var(--ink)!important}
+.ltop ol{flex:1;display:flex;gap:5px;list-style:none;margin:0;padding:0}.ltop li{flex:1}
+.tsk-room .ltop button{display:block;width:100%;height:44px;padding:0;border:0;background:none}.ltop button::before{content:"";display:block;height:8px;border-radius:9px;background:var(--bg)}.ltop button.was::before{background:var(--ink)}.ltop button.now::before{background:var(--pink)}.ltop button:disabled{cursor:default}
+.les p.goal{margin-bottom:30px}.tab td:last-child{white-space:nowrap}.les .tk-flow{overflow-wrap:anywhere}.les .tk-flow table{overflow-wrap:normal}
+.tsk-room .ltitle{font:700 21px/1.3 var(--disp);margin:0 0 8px}
+.steps{list-style:none;margin:6px 0 14px;padding:0;counter-reset:f}
+.steps li{position:relative;counter-increment:f;padding:3px 0 14px 46px;min-height:44px}
+.steps li::before{content:counter(f);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:600}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:15px;top:36px;bottom:4px;width:2px;background:var(--line)}
+.les .tk-next{display:grid;gap:14px;justify-items:start}.les .tip{border-top:1px solid #2c5c93;padding-top:12px}.les .bye{margin:0 0 8px;display:grid;gap:8px}
+.tsk-room .tk-go.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.tsk-room a.tk-go{text-align:center}
+.tsk-room .tk-picks button,.tsk-room .tk-sortb button{overflow-wrap:anywhere}
+.qtop{display:flex;justify-content:space-between;gap:16px;font-weight:600;font-variant-numeric:tabular-nums;margin:0 0 8px}
+.qh{font-size:23px;line-height:1.35;letter-spacing:-.01em;margin:0 0 20px;outline:0;text-wrap:pretty}
+.sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.sizes .btn{flex-direction:column;border-radius:18px;padding:14px}.sizes small{font-size:14px;font-weight:500}
+.flip span>small:first-child{margin:0 0 12px}
+h1:focus{outline:0}
+.big{font-size:52px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:0 0 6px}
+.aip-toast{position:fixed;left:50%;bottom:20px;z-index:20;transform:translate(-50%,120%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;width:max-content;max-width:90vw;font-size:15px;pointer-events:none}
+.aip-toast.show{transform:none;translate:-50% 0;opacity:1}
+@media (max-width:560px){main{padding:10px 16px 70px}h1{font-size:29px}h2{font-size:22px}.card{padding:18px 16px}th,td{padding:10px 12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* sign-in modal (same as the course) */
+.fpj-modal{position:fixed;inset:0;z-index:1000;background:rgba(7,45,89,.45);display:grid;place-items:center;padding:16px}
+.fpj-modal[hidden]{display:none}
+.fpj-mbox{position:relative;width:100%;max-width:430px;background:#fff;border-radius:20px;padding:28px 26px 22px}
+.fpj-mbox h2{margin:0 0 6px}
+.fpj-mx{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;background:none;font-size:26px;cursor:pointer}
+.fpj-mtabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:999px;padding:4px;margin:0 0 16px}
+.fpj-mtabs button{border:0;background:none;border-radius:999px;padding:9px;font-weight:600;cursor:pointer}
+.fpj-mtabs button.on{background:#fff}
+.fpj-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:600;cursor:pointer}
+.fpj-mor{text-align:center;color:var(--mute);font-size:13px}
+.fpj-mform{display:grid;gap:12px}
+.fpj-mform label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.fpj-mform label[hidden],.fpj-mforgot[hidden]{display:none}
+.fpj-mform input{font:16px Inter,"Inter Fallback",system-ui,sans-serif;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px}
+.fpj-pwf{display:grid;gap:6px}.fpj-pwf[hidden]{display:none}.fpj-pw{position:relative;display:block}.fpj-mform .fpj-pw input{padding-right:74px}
+.fpj-eye{position:absolute;right:2px;top:0;bottom:0;min-width:64px;border:0;background:none;color:var(--ink);font:600 14px Inter,"Inter Fallback",system-ui,sans-serif;text-decoration:underline;cursor:pointer;border-radius:10px}
+.fpj-pw input::-ms-reveal{display:none}
+.fpj-merr{color:#b4123e;font-size:14px;margin:0}
+.fpj-mforgot{background:none;border:0;text-decoration:underline;cursor:pointer}
+.fpj-msub,.fpj-mfine{color:var(--mute);font-size:14px}
+@media (max-width:900px){.lr-tabs{max-width:100%;min-width:0}.lr-top{flex-wrap:nowrap;flex-direction:column-reverse;align-items:stretch}.lr-top>.lr-link{align-self:flex-end}}
+</style>
+<script>window.TML_FB={"apiKey":"AIzaSyDzqr8SmRGiwx9s3IcdHxIvrKhP9H44iQA","authDomain":"themetriclens.com","projectId":"themetriclens-2b20d","storageBucket":"themetriclens-2b20d.firebasestorage.app","messagingSenderId":"378588347320","appId":"1:378588347320:web:c9fea1e33b7a7fa3912d4d"};</script>
+</head>
+<body>
+<main>
+<div class="top"><a href="/">The Metric Lens</a><button class="lnk" data-fpj-auth="out" id="out" hidden>Log out</button></div>
+<div id="app"><h1>Invite-only course</h1><p class="lead">Checking your login…</p></div>
+</main>
+<!-- The course itself is not in this page or this repo. netlify/functions/invite.mjs sends it after checking who is logged in. -->
+<script src="/js/tsk/film.js" defer></script>
+<script src="/js/invite.js" defer></script>
+<script type="module">
+import('/js/tml-auth.js').catch(() => window.inviteOffline());
+</script>
+</body>
+</html>

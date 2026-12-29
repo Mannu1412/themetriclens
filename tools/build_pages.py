@@ -34,7 +34,7 @@ SITE = 'https://themetriclens.com'
 NAME = 'The Metric Lens'
 AUTHOR = 'Mayank Tripathi'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STATIC = ['shots', 'fonts', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html', 'signin-return.html',
+STATIC = ['shots', 'fonts', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html', 'invite.html', 'signin-return.html',
           'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
 # Link-preview cards, made by /mnt/project-files/share-image/make.py (1200x630).
 # Give a changed card a new file name: chat apps cache previews by image URL.
@@ -294,7 +294,7 @@ def write_pages(out, built):
             page = page.replace("'/%s'" % n, "'%s'" % url)
         fixed.append((path, page))
     built = fixed
-    for n in ('review.html', '404.html', 'signin-return.html'):
+    for n in ('review.html', 'invite.html', '404.html', 'signin-return.html'):
         p = os.path.join(out, n)
         if os.path.exists(p):
             t = files(open(p, encoding='utf-8').read())
@@ -309,11 +309,12 @@ def write_pages(out, built):
         os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
         with open(os.path.join(out, auth_url.lstrip('/')), 'w', encoding='utf-8') as f:
             f.write(body)
-        rv = os.path.join(out, 'review.html')
-        if os.path.exists(rv):
-            t = open(rv, encoding='utf-8').read().replace("'/js/tml-auth.js'", "'%s'" % auth_url)
-            with open(rv, 'w', encoding='utf-8') as f:
-                f.write(t)
+        for n in ('review.html', 'invite.html'):
+            rv = os.path.join(out, n)
+            if os.path.exists(rv):
+                t = open(rv, encoding='utf-8').read().replace("'/js/tml-auth.js'", "'%s'" % auth_url)
+                with open(rv, 'w', encoding='utf-8') as f:
+                    f.write(t)
     if auth_url:
         built = [(path, page.replace("'/js/tml-auth.js'", "'%s'" % auth_url).replace('"/js/tml-auth.js"', '"%s"' % auth_url))
                  for path, page in built]

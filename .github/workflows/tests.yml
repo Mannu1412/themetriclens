@@ -34,5 +34,5 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
       - run: npm install --no-save firebase-tools@14.27.0
-      - run: cp ../../tools/firebase/firestore.rules . && npx firebase emulators:exec --only auth,firestore --project demo-tml "node ../rules.mjs && node ../mail.mjs && node ../backup.mjs"
+      - run: cp ../../tools/firebase/firestore.rules . && npx firebase emulators:exec --only auth,firestore --project demo-tml "node ../rules.mjs && node ../mail.mjs && node ../backup.mjs && node ../invite.mjs"
         working-directory: tests/emulators

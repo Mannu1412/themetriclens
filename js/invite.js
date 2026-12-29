@@ -181,19 +181,32 @@
     do: (e, b, k) => { const bx = $$('input', e); bx.forEach(x => x.onchange = () => put('txt', k, bx.filter(y => y.checked).map(y => y.dataset.i).join())); }
   };
 
+  /* back on a step answered in this visit: put the right answers in again, so it looks the way it was left */
+  const hit = (e, b) => b.o.forEach((o, i) => { if (o.ok) $(`[data-i="${i}"]`, e).click(); }), check = e => $('[data-check]', e).click();
+  const REDO = { pick: hit, spot: hit, multi: (e, b) => { hit(e, b); check(e); }, sort: (e, b) => b.a.forEach(a => $(`[data-b="${a[1]}"]`, e).click()), write: e => check(e) };
+  /* each step is its own place in the browser's history ({step, y: how far down}), so Back returns to the step, and the spot, someone was on.
+     A step that was finished once shows everything and asks for nothing again */
+  let here; const passed = new Set(), keep = o => history.replaceState({ ...history.state, ...o }, '');
+  const reach = (L, n) => Math.min(n, L.steps.length - 1, done(L.id) ? 1e3 : get('at', L.id) || 0);
+  document.addEventListener('click', () => { if (here && $('.ltop')) keep({ step: here.n, y: scrollY }); }, true);
+  addEventListener('popstate', () => { const h = history.state; if (here && $('.ltop') && h && h.step != null && location.hash === '#' + here.a[0].id) step(...here.a, reach(here.a[0], h.step), false, h.y); });
   async function lesson(id) {
     const l = all(), at = l.findIndex(x => x.id === id), m = l[at] && l[at].m;
     if (!m) { location.replace('#'); return; }
     if (!mods[m]) { show('<p class="lead">Opening…</p>'); mods[m] = await call('GET', '?part=' + m); }
     if (location.hash.slice(1) !== id) return;
     const L = mods[m].lessons.find(y => y.id === id); if (!L) { location.replace('#'); return; }
-    step(L, m, l, at, Math.min(get('at', id) || 0, L.steps.length - 1), true);
+    const h = history.state || {}; step(L, m, l, at, reach(L, h.step ?? (get('at', id) || 0)), true, h.y);
   }
-  function step(L, m, l, at, n, first) {
+  function step(L, m, l, at, n, first, y) {
+    here = { a: [L, m, l, at], n }; keep({ step: n });
+    const old = done(L.id) || n < (get('at', L.id) || 0), prev = l[at - 1], to = i => { if (i !== n) history.pushState({ step: i }, ''); step(L, m, l, at, i); };
+    const bk = n ? '<button type="button" class="tk-prev" data-prev>Back</button>' : prev ? `<a class="tk-prev" href="#${prev.id}" data-end>Back to ${prev.n || prev.t}</a>` : '';
+    const foots = h => { foot.innerHTML = h; const b = $('[data-prev]', foot); if (b) b.onclick = () => to(n - 1); };
     const s = L.steps[n], max = done(L.id) ? L.steps.length : Math.max(n, get('at', L.id) || 0), end = n === L.steps.length - 1;
     show(`<div class="ltop"><a class="lnk" href="#" aria-label="Back to the course">←</a><ol>${L.steps.map((x, i) => `<li><button type="button" data-s="${i}" class="${i === n ? 'now' : i < max ? 'was' : ''}" ${i > max ? 'disabled' : ''} aria-label="Step ${i + 1}: ${esc(plain(x.t))}"${i === n ? ' aria-current="step"' : ''}></button></li>`).join('')}</ol></div>
       ${n ? '' : `<p class="mute">${mods[m].t}</p><p class="ltitle">${L.n} ${L.t}</p><p class="goal">${L.goal}</p>`}<h1>${s.t}</h1>${s.p ? `<p class="lead">${s.p}</p>` : ''}<div class="tk-flow"></div><div class="tk-next tk-row"></div>`, L.t, 'tsk-room les');
-    $$('[data-s]').forEach(x => x.onclick = () => step(L, m, l, at, +x.dataset.s));
+    $$('[data-s]').forEach(x => x.onclick = () => to(+x.dataset.s));
     const flow = $('.tk-flow'), foot = $('.tk-next'); let i = 0, last = '';
     const run = () => {
       while (i < s.b.length) {
@@ -205,18 +218,18 @@
         }
         last = ''; if (!B[b.k]) continue;
         const e = document.createElement('div'); e.className = GATE.has(b.k) || b.k === 'film' ? 'tk-b' : ''; e.innerHTML = B[b.k](b, k); flow.append(e);
-        if (U[b.k]) U[b.k](e, b, k, run);
-        if (GATE.has(b.k)) { foot.innerHTML = '<p class="tk-left">Finish this one to go on.</p>'; return; }
+        const free = old || passed.has(k); if (U[b.k]) U[b.k](e, b, k, free ? () => {} : () => { passed.add(k); run(); }); if (passed.has(k) && REDO[b.k]) REDO[b.k](e, b);
+        if (GATE.has(b.k) && !free) { foots(`<p class="tk-left">Finish this one to go on.</p>${bk}`); return; }
       }
-      if (!end) { foot.innerHTML = '<button type="button" class="tk-go">Continue</button>'; $('.tk-go').onclick = () => { if (!done(L.id)) put('at', L.id, Math.max(n + 1, get('at', L.id) || 0)); step(L, m, l, at, n + 1); }; return; }
+      if (!end) { foots(`<div class="tk-row">${bk}<button type="button" class="tk-go">Continue</button></div>`); $('.tk-go').onclick = () => { if (!done(L.id)) put('at', L.id, Math.max(n + 1, get('at', L.id) || 0)); to(n + 1); }; return; }
       if (!done(L.id)) { put('done', L.id, 1); if (state.at) delete state.at[L.id]; }
       const next = l[at + 1], M = course.modules.find(x => x.id === m), lastOf = !next || next.m !== m;
       const P = plan(), dn = P && P.today && P.today.items.some(x => x.id === L.id) && !P.late.some(x => x.lesson) && P.today.items.every(x => !x.lesson || x.ok);
-      foot.innerHTML = `<div class="tk-card"><h3>${L.card[0]}</h3><p>${L.card[1]}</p><p class="tip"><b>For the exam:</b> ${L.card[2]}</p></div>
+      foots(`<div class="tk-card"><h3>${L.card[0]}</h3><p>${L.card[1]}</p><p class="tip"><b>For the exam:</b> ${L.card[2]}</p></div>
         <div class="bye"><div class="tk-who">${FACE.K}<span>${esc(((course.who || {}).K || [''])[0])}</span></div><div class="tk-msg">${L.next}</div></div>
-        ${dn ? '<p><b>Those were today\'s lessons.</b></p><a class="tk-go" href="#">Back to today\'s plan</a>' : ''}${lastOf && M.quiz && !dn ? `<a class="tk-go" href="#quiz-${m}">Quick test on this module</a>` : ''}${next ? `<a class="tk-go${dn || lastOf && M.quiz ? ' alt' : ''}" href="#${next.id}">Next: ${next.t}</a>` : '<a class="tk-go" href="#test">Take a practice test</a>'}`;
+        ${dn ? '<p><b>Those were today\'s lessons.</b></p><a class="tk-go" href="#">Back to today\'s plan</a>' : ''}${lastOf && M.quiz && !dn ? `<a class="tk-go" href="#quiz-${m}">Quick test on this module</a>` : ''}${next ? `<a class="tk-go${dn || lastOf && M.quiz ? ' alt' : ''}" href="#${next.id}">Next: ${next.t}</a>` : '<a class="tk-go" href="#test">Take a practice test</a>'}${bk}`);
     };
-    run(); if (!first || n) top(); else scrollTo(0, 0);
+    run(); if (!first || n) top(); scrollTo(0, y || 0);
   }
 
   /* ---------- flashcards: a card you know comes back after 1, 3, 7, 16 and 35 days ---------- */
@@ -279,15 +292,19 @@
     const q = test.q[test.at]; clearInterval(clock);
     if (!q) { result(); return; }
     show(`<div class="qtop"><span>${test.at + 1} of ${test.q.length}</span>${test.learn ? `<span>${test.title}</span>` : `<span role="timer" aria-label="Time left">${mmss(left())}</span>`}</div><div class="bar"><i style="width:${100 * test.at / test.q.length}%"></i></div><h1 class="qh">${q.q}</h1>
-      <div class="opts">${q.ord.map(i => `<button class="opt" data-ans="${i}" ${test.learn ? '' : 'aria-pressed="false"'}><span>${q.o[i]}</span></button>`).join('')}</div><div class="why" role="status" hidden></div><button class="btn" data-go ${test.learn ? 'hidden' : 'disabled'}>Next</button>`, test.learn ? test.title : 'Practice test');
+      <div class="opts">${q.ord.map(i => `<button class="opt" data-ans="${i}" ${test.learn ? '' : 'aria-pressed="false"'}><span>${q.o[i]}</span></button>`).join('')}</div><div class="why" role="status" hidden></div><button class="btn" data-go ${test.learn ? 'hidden' : 'disabled'}>Next</button>${test.learn && test.at ? ' <button class="btn ghost" data-was>Back</button>' : ''}`, test.learn ? test.title : 'Practice test');
+    if (test.learn && test.a[test.at] != null) reveal(q, test.a[test.at]);
     top();
     if (!test.learn) clock = setInterval(() => { const c = $('[role=timer]'); if (!test || !c) { clearInterval(clock); return; } c.textContent = mmss(left()); if (!left()) { clearInterval(clock); test.late = test.q.length - test.at; test.q.length = test.at; tmlAuth.toast('Time is up.'); result(); } }, 1000);
   }
   function answer(b) {
     const q = test.q[test.at], a = +b.dataset.ans;
     if (!test.learn) { $$('[data-ans]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('[data-go]').disabled = false; return; }
-    test.a[test.at] = a; mark(q, a); paint($$('.opt'), q, a); const w = $('.why'); w.hidden = false; w.innerHTML = `<p><b>${a === q.a ? '✓ Right' : '✗ Not quite'}</b></p><p>${q.w}</p>`; const g = $('[data-go]'); g.hidden = false; g.focus({ preventScroll: true });
+    test.a[test.at] = a; mark(q, a); reveal(q, a); $('[data-go]').focus({ preventScroll: true });
   }
+  const reveal = (q, a) => {
+    paint($$('.opt'), q, a); const w = $('.why'); w.hidden = false; w.innerHTML = `<p><b>${a === q.a ? '✓ Right' : '✗ Not quite'}</b></p><p>${q.w}</p>`; const g = $('[data-go]'); g.hidden = false;
+  };
   const paint = (bs, q, a) => bs.forEach(x => { x.disabled = true; const i = +x.dataset.ans; if (i === q.a) { x.classList.add('yes'); x.insertAdjacentHTML('beforeend', '<em>Right</em>'); } else if (i === a) { x.classList.add('no'); x.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
   function result() {
     const T = test, n = T.q.length + (T.late || 0), r = T.q.filter((q, i) => q.a === T.a[i]).length, by = {}, pc = n ? Math.round(100 * r / n) : 0; test = null; clearInterval(clock); log(T.learn ? T.from.slice(1) : 'test-' + n);
@@ -325,7 +342,8 @@
   /* ---------- clicks and pages ---------- */
   app.addEventListener('click', e => {
     /* a link to the page we're on (More practice, after a test) changes no address, so open it here */
-    const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { e.preventDefault(); go(); return; }
+    const a = e.target.closest('a[href^="#"]'); if (a && 'end' in a.dataset && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); history.pushState({ step: 1e3 }, '', a.hash); go(); return; }
+    if (a && a.hash === location.hash) { e.preventDefault(); go(); return; }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('flip' in d) { turned = !turned; card(); $(turned ? '[data-know]' : '[data-flip]').focus({ preventScroll: true }); }
     else if ('know' in d) know(+d.know);
@@ -334,6 +352,7 @@
     else if ('print' in d) { $$('details').forEach(x => { x.open = true; }); print(); }
     else if (d.size) start(pick(+d.size), { end: Date.now() + d.size * PACE * 1000 });
     else if ('ans' in d) answer(b);
+    else if ('was' in d) { test.at--; ask(); }
     else if ('go' in d) { if (!test.learn) test.a[test.at] = +$('[data-ans][aria-pressed=true]').dataset.ans; test.at++; ask(); }
   });
   addEventListener('beforeunload', e => { if (test && !test.learn && test.at) e.preventDefault(); });
@@ -354,7 +373,7 @@
   addEventListener('tml-auth-change', async e => {
     const u = e.detail; out.hidden = !u;
     /* nothing of one person's stays for the next one on the same device */
-    who = u; course = null; state = {}; mods = {}; bank = null; admin = false; emails = []; test = null; dirty = false; token = ''; clearTimeout(saveT);
+    who = u; course = null; state = {}; mods = {}; bank = null; admin = false; emails = []; test = null; dirty = false; token = ''; here = null; passed.clear(); clearTimeout(saveT);
     if (!u) { note('This page is by invitation', 'Log in with the email you were invited with.', '<div class="row"><button class="btn" data-fpj-auth="in">Log in</button><button class="btn ghost" data-fpj-auth="up">Create an account</button></div>'); return; }
     try { await load(); } catch (x) { if (who === u) problem(x); }
   });

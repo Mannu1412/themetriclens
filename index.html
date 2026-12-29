@@ -7811,12 +7811,18 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     mods.forEach((m,i)=>{
       const n=document.createElement('div');n.className='aip-lnav';
       const lab=m=>m.classList.contains('fpj-ov')?'Module overview':m.dataset.n+' '+esc(m.dataset.short);
-      const prev=i>0?'<a class="aip-pn" href="#'+mods[i-1].id+'"><span>← Back</span><b>'+lab(mods[i-1])+'</b></a>':'<span></span>';
+      /* from a module's first screen, Back goes to the last lesson of the module before */
+      const links=i?[]:[...v.querySelectorAll('.aip-sidel ol a')],was=links[links.findIndex(a=>a.getAttribute('href').endsWith('#'+m.id))-1];
+      const prev=was?'<a class="aip-pn" href="'+was.getAttribute('href')+'"><span>← Back</span><b>'+esc(was.textContent.trim())+'</b></a>':i>0?'<a class="aip-pn" href="#'+mods[i-1].id+'"><span>← Back</span><b>'+lab(mods[i-1])+'</b></a>':'<span></span>';
       const next=i<mods.length-1?'<a class="aip-pn nx" href="#'+mods[i+1].id+'"><span>'+(i===0&&m.classList.contains('fpj-ov')?'Start the first lesson →':'Next lesson →')+'</span><b>'+lab(mods[i+1])+'</b></a>':'<span></span>';
       n.innerHTML=prev+next;m.append(n);
     });
     v._fpj={mods,st,pnav,first:[...main.children].filter(e=>e.compareDocumentPosition(st)&Node.DOCUMENT_POSITION_FOLLOWING),last:[...main.children].filter(e=>!e.classList.contains('aip-mod')&&e!==st&&(mods[mods.length-1].compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING))};
   });
+  /* on the last lesson, "Next module" sits beside its Back. The link to the start of the module before is left out: it was easy to take for Back */
+  views.forEach(v=>{const f=v._fpj,nx=f&&f.pnav&&f.pnav.querySelector('.nx');if(!nx)return;f.mods[f.mods.length-1].querySelector('.aip-lnav').lastElementChild.replaceWith(nx);f.pnav.remove()});
+  /* remember how far down someone was when they leave a lesson, so the browser's Back returns to that spot */
+  document.addEventListener('click',e=>{if(e.target.closest('a')&&views.some(v=>!v.hidden))history.replaceState({...history.state,y:scrollY},'')},true);
   /* the first lesson opens without an account: html.fpj-try shows it in place of the sign-up card */
   const FREE=/^#(fpj|aip)0-1$/;
   document.querySelectorAll('.fpj-free #fpj0-1 .aip-lnav,.fpj-free #aip0-1 .aip-lnav').forEach(n=>{const d=document.createElement('div');d.className='fpj-tryc';d.innerHTML='<b>That was the first lesson.</b><p>The rest are free too. Sign up to open them and keep your place.</p><p><button type="button" class="btn" data-fpj-auth="up">Sign up free</button> <button type="button" class="btn ghost" data-fpj-auth="in">Log in</button></p>';n.before(d)});
@@ -7839,10 +7845,11 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     const ov=mods[0].classList.contains('fpj-ov')?1:0,isOv=cur.classList.contains('fpj-ov');
     st.querySelector('.aip-stepinfo').textContent=isOv?'Module overview · '+(mods.length-ov)+' lessons':'Lesson '+(i+1-ov)+' of '+(mods.length-ov)+' · about '+cur.dataset.min+' min to read, plus the exercise';
     v.querySelectorAll('.aip-sidel ol a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id));const setLast=v.dataset.course==='aip'?window.tmlAipLast:window.tmlFpjLast;if(setLast&&!isOv)setLast(cur.dataset.n);
+    if(scroll==='back'&&history.state?.y!=null){scrollTo(0,history.state.y);return}
     if(scroll&&!st.offsetParent&&h){scrollTo(0,0);return}
     if(scroll&&mods.some(m=>m.id===h)){const y=st.getBoundingClientRect().top+scrollY-80;scrollTo(0,Math.max(0,y));}
   };
-  addEventListener('hashchange',()=>show(true));show(true);
+  addEventListener('hashchange',()=>show('back'));show(true);
   addEventListener('tml-auth-change',()=>show(false));
   /* the answer form only works once the sign-in module has loaded; until then don't let it submit as a plain form */
   document.addEventListener('submit',e=>{if(!window.tmlAuth&&e.target.closest('.fpj-submit'))e.preventDefault()},true);

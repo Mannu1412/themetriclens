@@ -15,7 +15,7 @@ const mk=async(email,confirmed=true)=>{const u=await(await fetch(`${A}/v1/accoun
 const boss=await mk('boss@example.com'),guest=await mk('Guest@Example.com'),out=await mk('out@example.com'),fake=await mk('late@example.com',false);
 await fetch(F+'/admins/'+boss.localId,{method:'PATCH',headers:H,body:JSON.stringify({fields:{a:{integerValue:'1'}}})});
 const T=token(boss.localId),G=token(guest.localId),O=token(out.localId);
-const course={title:'Made up',dek:'d',weights:{1:100},domains:{1:'One'},modules:[0,1,2].map(i=>({id:'m'+i,t:'M'+i,dek:'d',lessons:[{id:`l${i}-1`,t:'L',min:3,steps:[{t:'SECRET',b:[]}]}]})),bank:[{q:'SECRETQ',o:['a','b','c','d'],a:0,d:1,m:'m1'}],cards:[['SECRETC','x','m1']]};
+const course={title:'Made up',dek:'d',weights:{1:100},domains:{1:'One'},modules:[0,1,2].map(i=>({id:'m'+i,t:'M'+i,dek:'d',lessons:[{id:`l${i}-1`,t:'L',min:3,steps:[{t:'SECRET',b:[]}]}]})),bank:[{q:'SECRETQ',o:['a','b','c','d'],a:0,d:1,m:'m1'}],cards:[['SECRETC','x','m1']],plan:{weeks:[{t:'PLANWEEK',days:[{i:['l0-1']}]}]}};
 let r=await ask(T);ok('admin, nothing uploaded yet',r.s===200&&r.o.course===null&&r.o.admin,JSON.stringify(r.o));
 ok('not a course file',(await ask(T,'','PUT',{course:{title:'x'}})).o.error==='course');
 ok('admin puts a course online',(await ask(T,'','PUT',{course})).s===200);
@@ -37,7 +37,7 @@ ok('database write closed',(await fetch(F+'/invites/access',{method:'PATCH',head
 /* only admins change things */
 ok('invited person can\'t change the list',(await ask(G,'','PUT',{emails:['x@y.zz']})).o.error==='admin');ok('or the course',(await ask(G,'','PUT',{course})).o.error==='admin');ok('stranger can\'t either',(await ask(O,'','PUT',{emails:['out@example.com']})).s===403);ok('stranger can\'t save progress',(await ask(O,'','POST',{state:{a:1}})).s===403);
 /* progress */
-ok('progress saved',(await ask(G,'','POST',{state:{done:{'l0-1':1}}})).s===200);ok('and comes back',(await ask(G)).o.state.done?.['l0-1']===1);ok('only their own',!(await ask(T)).o.state.done);ok('huge progress refused',(await ask(G,'','POST',{state:{a:'x'.repeat(2e5)}})).s===400);
+ok('the plan comes with the course',(await ask(G)).o.course?.plan?.weeks[0].t==='PLANWEEK');ok('a stranger gets no plan',!JSON.stringify((await ask(O)).o).includes('PLANWEEK'));ok('progress saved',(await ask(G,'','POST',{state:{done:{'l0-1':1}}})).s===200);ok('and comes back',(await ask(G)).o.state.done?.['l0-1']===1);ok('only their own',!(await ask(T)).o.state.done);ok('huge progress refused',(await ask(G,'','POST',{state:{a:'x'.repeat(2e5)}})).s===400);
 ok('shorter course file',(await ask(T,'','PUT',{course:{...course,modules:course.modules.slice(0,2)}})).s===200&&(await ask(G,'?part=m2')).s===404);ok('progress stays with new lessons',(await ask(G)).o.state.done?.['l0-1']===1);
 /* closing it */
 await ask(T,'','PUT',{emails:[]});await no('taken off the list',G,403,'closed');ok('admin still in',(await ask(T)).s===200);

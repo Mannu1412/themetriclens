@@ -43,6 +43,13 @@ button{cursor:pointer}
 .mod summary span{flex:1;min-width:0}.mod summary b{display:block;font-size:18px;line-height:1.3;font-weight:600}.mod summary small{display:block;color:var(--mute);font-size:15px;line-height:1.45;margin-top:3px}
 .mod summary::after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin:-4px 4px 0 0}.mod[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 .mod>ol,.mod>p{margin-inline:20px}.mod>p{margin-block:0 14px}.mod>.more{margin-top:10px}.mod>.more a{display:inline-block;padding:10px 0;font-weight:600;color:var(--ink)}
+.plan h2{margin:0 0 10px}.plan .mute:first-child{margin:0 0 4px}
+ol.todo{list-style:none;margin:0 0 12px;padding:0}.todo li{border-top:1px solid var(--line)}.todo li a,.todo .off{display:flex;gap:12px;align-items:center;min-height:50px;padding:7px 0;text-decoration:none}.todo span{flex:1;min-width:0}.todo small{color:var(--mute);font-size:14px;flex:none}
+.todo li a:hover span{text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:4px}
+.more a{font-weight:600;display:inline-block;padding:8px 0}.late{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.late a{font-weight:600}
+#start label{display:block;font-weight:600;margin:0 0 6px}#start input{border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:48px;padding:8px 14px;font-size:16px}#start .mute{margin:8px 0 0}
+.wk section{margin:0 20px;padding:14px 0 6px;border-top:1px solid var(--line)}.wk h3{margin:0 0 6px}.wk h3 small{font-size:14px;font-weight:600;color:var(--red);margin-left:6px}.wk .todo{margin:0 0 8px}.wk .todo li{border:0}.wk .todo li a,.wk .todo .off{min-height:44px;padding:4px 0}
+@media print{body{background:#fff;font-size:12px}#app{max-width:none;columns:2;column-gap:28px}#app h1,#app .lead{column-span:all}#app .lead{font-size:14px}.wk summary svg{display:none}.wk h3{font-size:13px;margin:0}.wk .todo{margin:0}.wk .todo small{font-size:11px}.wk small{font-size:11px!important}.wk .todo .tick{width:14px;height:14px;font-size:9px}.top,.back,.lnk,#start,.btn,.wk+h2,.wk+h2~p{display:none!important}.wk{break-inside:auto;border:0}.wk section{break-inside:avoid;margin:0}.wk .todo li a,.wk .todo .off{min-height:0;padding:2px 0}}
 .row.main{margin:0 0 28px}
 .mod ol{list-style:none;margin-block:0;padding:0}
 .mod li{border-top:1px solid var(--line)}

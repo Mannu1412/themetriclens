@@ -1,13 +1,14 @@
 /* The player of the invite-only course (/invite.html). This repo is public, so no lesson is in it: they come from /api/invite
    after a login check, stay in memory, and are never saved on the device. The lessons use the same blocks as the technical
    skills course, so js/tsk/tsk.css (looks) and js/tsk/film.js (cartoons) are shared with it.
-   state (saved in the account): done {lesson:1}  at {lesson: step}  txt {box: text}  seen/bad {question: times}  box {card: [level, day due]}  tests [] */
+   state (saved in the account): done {lesson:1}  at {lesson: step}  txt {box: text}  seen/bad {question: times}  box {card: [level, day due]}  tests []
+   plan '2027-01-04' (first day)  log [[day, what]] practice finished, for the ticks in the plan */
 (() => {
   const app = document.getElementById('app'), out = document.getElementById('out');
   const $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
-  const day = () => Math.floor(Date.now() / 864e5), key = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+  const day = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; }, key = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const FACE = {
     M: '<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="#ff2e7e"/><path d="M8 34c1-8 5-11 11-11s10 3 11 11a19 19 0 0 1-22 0z" fill="#072d59"/><circle cx="19" cy="5" r="4" fill="#20160f"/><path d="M10 19c-1-9 4-13 9-13s10 4 9 13l-2 5H12z" fill="#20160f"/><ellipse cx="19" cy="17.5" rx="6.3" ry="7.6" fill="#c98a5b"/><path d="M12.5 15c1-5 5-6 6.5-6s5.5 1 6.5 6c-3-1-5-2-6.5-4-1.5 2-3.5 3-6.5 4z" fill="#20160f"/><circle cx="19" cy="12.8" r="1" fill="#e0156a"/><path d="M16.5 20.5q2.5 2 5 0" stroke="#5c2f18" fill="none"/></svg>',
@@ -35,16 +36,66 @@
   window.inviteOffline = () => note('This didn\'t load', 'Check your internet and try again.', '<button class="btn" onclick="location.reload()">Try again</button>');
 
   const all = () => course.modules.flatMap(m => m.lessons.map(l => ({ ...l, m: m.id }))), done = id => !!get('done', id);
+  const log = what => { state.log = [...(state.log || []), [day(), what]].slice(-500); save(); };
   const back = '<p class="back"><a class="lnk" href="#">Back to the course</a></p>';
+
+  /* ---------- the plan: the course file says what belongs to each day, the learner picks the first day ---------- */
+  const iso = n => new Date(n * 864e5).toISOString().slice(0, 10), num = s => Date.parse(s) / 864e5;
+  const date = (n, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(n * 864e5).toLocaleDateString('en-IN', { ...o, timeZone: 'UTC' });
+  const NAME = { cards: 'Flashcards', mix: 'Mixed questions on what you know so far', mistakes: 'Your mistakes', free: 'Free, or catch up' };
+  const MIN = { cards: 10, mix: 20, mistakes: 10, free: 0 };
+  function plan() {
+    if (!course.plan || !state.plan) return null;
+    const first = num(state.plan), all_ = Object.fromEntries(all().map(l => [l.id, l])), used = {}, logs = state.log || [];
+    const days = course.plan.weeks.flatMap((w, wi) => w.days.map((d, di) => {
+      const n = first + wi * 7 + di;
+      return { n, w: wi, note: d.n, items: d.i.map(id => {
+        const l = all_[id], size = id.startsWith('test-') && +id.slice(5), m = id.startsWith('quiz-') && course.modules.find(x => x.id === id.slice(5));
+        let ok = false;
+        if (l) ok = done(id); else if (id === 'cards') ok = logs.some(x => x[0] === n && x[1] === id);
+        else if (id !== 'free') { used[id] = (used[id] || 0) + 1; ok = logs.filter(x => x[1] === id).length >= used[id]; }
+        return { id, ok, lesson: !!l, must: id !== 'cards' && id !== 'free', min: l ? l.min : size ? Math.round(size * PACE / 60) : m ? 10 : MIN[id],
+          t: l ? l.t : size ? `Practice test, ${size} questions` : m ? `Quick test: ${m.t}` : NAME[id], href: size ? 'test' : id === 'free' ? '' : id };
+      }) };
+    }));
+    const t = day(), late = days.filter(d => d.n < t).flatMap(d => d.items).filter(x => x.must && !x.ok);
+    return { days, late, today: days.find(d => d.n === t), start: first, end: first + days.length, t };
+  }
+  const items = d => `<ol class="todo">${d.items.map(x => x.href ? `<li><a href="#${x.href}"><i class="tick${x.ok ? ' on' : ''}">${x.ok ? '✓' : ''}</i><span>${x.t}</span><small>${x.min} min</small></a></li>` : `<li class="off"><span>${x.t}</span></li>`).join('')}</ol>${d.note ? `<p class="mute">${d.note}</p>` : ''}`;
+  const nextUp = P => { const d = P.today, open = d && d.items.find(x => x.href && !x.ok); return P.late[0] || open; };
+  function planCard() {
+    if (!course.plan) return '';
+    const W = course.plan.weeks.length, P = plan(), t = day();
+    if (!P) return `<div class="card plan"><h2>Finish it in ${W} weeks</h2><p>A few short lessons a day for five days, practice on the sixth, and the seventh is free.</p>${startForm(t + (8 - new Date(t * 864e5).getUTCDay()) % 7, 'Make my plan')}</div>`;
+    const more = '<p class="more"><a href="#plan">See the whole plan</a></p>', d = P.today;
+    if (t < P.start) return `<div class="card plan"><h2>You start on ${date(P.start)}</h2><p>This is your first day. You can begin earlier if you like.</p>${items(P.days[0])}${more}</div>`;
+    const n = P.late.length, late = n ? `<p class="late">${n === 1 ? 'One thing is' : n + ' things are'} left from earlier days. <a href="#${P.late[0].href}">Start with ${P.late[0].t}</a></p>${n > 6 ? '<p><button class="btn ghost" data-shift>Move my plan by a week</button></p>' : ''}` : '';
+    if (!d) return `<div class="card plan"><h2>${n ? 'Nearly there' : 'You finished the plan'}</h2>${late || '<p>Keep up the flashcards until the day itself.</p>'}${more}</div>`;
+    const min = d.items.filter(x => !x.ok).reduce((s, x) => s + x.min, 0);
+    return `<div class="card plan"><p class="mute">Week ${d.w + 1} of ${W}: ${course.plan.weeks[d.w].t}</p><h2>${date(d.n)}</h2>${late}${items(d)}${min ? `<p class="mute">About ${min} minutes${n ? ' for today' : ''}</p>` : d.items[0].href ? '<p><b>Done for today.</b></p>' : ''}${more}</div>`;
+  }
+  const startForm = (n, label) => `<form id="start"><label for="first">First day</label><div class="row"><input type="date" id="first" value="${iso(n)}" required><button class="btn">${label}</button></div><p class="mute">With a Monday, the free day is a Sunday.</p></form>`;
+  function planPage() {
+    if (!course.plan) { location.replace('#'); return; }
+    const P = plan(), W = course.plan.weeks, now = P && Math.min(Math.max(Math.floor((P.t - P.start) / 7), 0), W.length - 1);
+    if (!P) { show(`<h1>Your plan</h1>${planCard()}${back}`, 'Your plan'); return; }
+    const s = { weekday: 'short', day: 'numeric', month: 'short' }, sh = { day: 'numeric', month: 'short' };
+    show(`<h1>Your ${W.length}-week plan</h1><p class="lead">${date(P.start, { day: 'numeric', month: 'long' })} to ${date(P.end - 1, { day: 'numeric', month: 'long', year: 'numeric' })}. If your tests go well, book the exam for ${date(P.end)} or soon after.</p>
+      ${W.map((w, i) => { const D = P.days.slice(i * 7, i * 7 + 7), must = D.flatMap(d => d.items).filter(x => x.must), k = must.filter(x => x.ok).length, all = k === must.length;
+        return `<details class="card mod wk"${i === now ? ' open' : ''}><summary><i class="tick${all ? ' on' : ''}">${all ? '✓' : ''}</i><span><b>Week ${i + 1}: ${w.t}</b><small>${date(D[0].n, sh)} to ${date(D[6].n, sh)}. ${w.goal}</small></span></summary>${D.map(d => `<section${d.n === P.t ? ' class="now"' : ''}><h3>${date(d.n, s)}${d.n === P.t ? ' <small>Today</small>' : ''}</h3>${items(d)}</section>`).join('')}</details>`; }).join('')}
+      <h2>Need more time?</h2><p>Move everything by a week, or choose another first day. What you've finished stays ticked.</p><p><button class="btn ghost" data-shift>Move my plan by a week</button></p>${startForm(P.start, 'Change the first day')}
+      <p><button class="lnk" data-print>Print the plan</button></p>${back}`, 'Your plan');
+  }
+  const shift = () => { state.plan = iso(num(state.plan) + 7); save(); tmlAuth.toast('Your plan moved by a week.'); go(); };
 
   /* ---------- course page ---------- */
   function home() {
     if (!course) { show(`<h1>Invite-only course</h1><p class="lead">There are no lessons here yet.</p>${admin ? tools() : ''}`); return; }
-    const l = all(), n = l.filter(x => done(x.id)).length, next = l.find(x => !done(x.id)), open = next ? next.m : '';
+    const l = all(), n = l.filter(x => done(x.id)).length, P = plan(), up = P && nextUp(P), next = l.find(x => !done(x.id)), open = next ? next.m : '';
     const part = d => d && course.domains ? `${esc(course.domains[d])}` : '';
     show(`<h1>${esc(course.title)}</h1><p class="lead">${esc(course.dek)}</p>
       <div class="bar" role="progressbar" aria-label="Lessons finished" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100 * n / (l.length || 1))}"><i style="width:${100 * n / (l.length || 1)}%"></i></div>
-      <div class="row main">${next ? `<a class="btn" href="#${next.id}">${n || get('at', next.id) ? 'Continue' : 'Start'}</a>` : '<a class="btn" href="#test">Take a practice test</a>'}
+      ${planCard()}<div class="row main">${next || up ? `<a class="btn" href="#${up ? up.href : next.id}">${n || get('at', (next || {}).id) ? 'Continue' : 'Start'}</a>` : '<a class="btn" href="#test">Take a practice test</a>'}
       <a class="btn ghost" href="#cards">Flashcards</a>${next ? '<a class="btn ghost" href="#test">Practice tests</a>' : ''}</div>
       ${course.modules.map((m, i) => { const k = m.lessons.filter(x => done(x.id)).length, first = m.d && (!i || course.modules[i - 1].d !== m.d);
         return `${first ? `<h2 class="dom">${part(m.d)}${course.weights && course.weights[m.d] ? ` <small>${course.weights[m.d]}% of the exam</small>` : ''}</h2>` : i && !m.d && course.modules[i - 1].d ? '<h2 class="dom">The last stretch</h2>' : ''}
@@ -160,9 +211,10 @@
       if (!end) { foot.innerHTML = '<button type="button" class="tk-go">Continue</button>'; $('.tk-go').onclick = () => { if (!done(L.id)) put('at', L.id, Math.max(n + 1, get('at', L.id) || 0)); step(L, m, l, at, n + 1); }; return; }
       if (!done(L.id)) { put('done', L.id, 1); if (state.at) delete state.at[L.id]; }
       const next = l[at + 1], M = course.modules.find(x => x.id === m), lastOf = !next || next.m !== m;
+      const P = plan(), dn = P && P.today && P.today.items.some(x => x.id === L.id) && !P.late.some(x => x.lesson) && P.today.items.every(x => !x.lesson || x.ok);
       foot.innerHTML = `<div class="tk-card"><h3>${L.card[0]}</h3><p>${L.card[1]}</p><p class="tip"><b>For the exam:</b> ${L.card[2]}</p></div>
         <div class="bye"><div class="tk-who">${FACE.K}<span>${esc(((course.who || {}).K || [''])[0])}</span></div><div class="tk-msg">${L.next}</div></div>
-        ${lastOf && M.quiz ? `<a class="tk-go" href="#quiz-${m}">Quick test on this module</a>` : ''}${next ? `<a class="tk-go${lastOf && M.quiz ? ' alt' : ''}" href="#${next.id}">Next: ${next.t}</a>` : '<a class="tk-go" href="#test">Take a practice test</a>'}`;
+        ${dn ? '<p><b>Those were today\'s lessons.</b></p><a class="tk-go" href="#">Back to today\'s plan</a>' : ''}${lastOf && M.quiz && !dn ? `<a class="tk-go" href="#quiz-${m}">Quick test on this module</a>` : ''}${next ? `<a class="tk-go${dn || lastOf && M.quiz ? ' alt' : ''}" href="#${next.id}">Next: ${next.t}</a>` : '<a class="tk-go" href="#test">Take a practice test</a>'}`;
     };
     run(); if (!first || n) top(); else scrollTo(0, 0);
   }
@@ -175,7 +227,7 @@
     await getBank(); if (location.hash !== '#cards') return;
     const mine = new Set(course.modules.filter(m => m.lessons.some(x => done(x.id))).map(m => m.id)), t = day();
     const due = bank.cards.filter(c => get('box', c.id) && get('box', c.id)[1] <= t), fresh = bank.cards.filter(c => !get('box', c.id) && mine.has(c.m));
-    deck = [...shuffle(due).slice(0, 20), ...shuffle(fresh)].slice(0, 20); total = deck.length; turned = false; card();
+    deck = [...shuffle(due).slice(0, 20), ...shuffle(fresh)].slice(0, 20); total = deck.length; turned = false; if (!total) log('cards'); card();
   }
   function card() {
     if (!deck.length) {
@@ -190,7 +242,7 @@
     const c = deck.shift(), lv = (get('box', c.id) || [0])[0];
     if (yes) put('box', c.id, [Math.min(lv + 1, GAPS.length), day() + (c.no ? 1 : GAPS[Math.min(lv, GAPS.length - 1)])]);
     else { c.no = 1; put('box', c.id, [0, day()]); deck.splice(Math.min(4, deck.length), 0, c); }
-    turned = false; card(); ($('[data-flip]') || $('.btn')).focus({ preventScroll: true });
+    turned = false; if (!deck.length) log('cards'); card(); ($('[data-flip]') || $('.btn')).focus({ preventScroll: true });
   }
 
   /* ---------- questions: a quick test on one module, your mistakes, or a test like the real one ---------- */
@@ -214,7 +266,13 @@
   const start = (q, o = {}) => { test = { q: q.map(x => ({ ...x, ord: shuffle(x.o.map((_, i) => i)) })), a: [], at: 0, ...o }; ask(); };
   const learn = (q, title, from) => start(q, { learn: 1, title, from });
   async function quiz(m) { await getBank(); if (!location.hash.startsWith('#quiz-')) return; const M = course.modules.find(x => x.id === m), q = bank.bank.filter(x => x.m === m); if (!M || !q.length) { location.replace('#'); return; } learn(shuffle(q).sort((a, b) => (get('seen', a.id) || 0) - (get('seen', b.id) || 0)).slice(0, 12), M.t, location.hash); }
-  async function mistakes() { await getBank(); if (location.hash !== '#mistakes') return; const q = bank.bank.filter(x => get('bad', x.id)); if (!q.length) { location.replace('#test'); return; } learn(shuffle(q).slice(0, 20), 'Your mistakes', location.hash); }
+  async function mistakes() { await getBank(); if (location.hash !== '#mistakes') return; const q = bank.bank.filter(x => get('bad', x.id)); if (!q.length) { log('mistakes'); tmlAuth.toast('You have no mistakes to practise. Well done.'); location.replace('#test'); return; } learn(shuffle(q).slice(0, 20), 'Your mistakes', location.hash); }
+  async function mix() {
+    await getBank(); if (location.hash !== '#mix') return;
+    const mine = new Set(course.modules.filter(m => m.lessons.every(x => done(x.id))).map(m => m.id)), q = bank.bank.filter(x => mine.has(x.m));
+    if (!q.length) { tmlAuth.toast('Finish a module first. Then these questions open.'); location.replace('#'); return; }
+    const n = x => (get('seen', x.id) || 0) - (get('bad', x.id) ? 5 : 0); learn(shuffle(shuffle(q).sort((a, b) => n(a) - n(b)).slice(0, 25)), 'Mixed questions', location.hash);
+  }
   const mark = (q, a) => { put('seen', q.id, (get('seen', q.id) || 0) + 1); if (a === q.a) { if (state.bad) delete state.bad[q.id]; } else put('bad', q.id, 1); };
   const left = () => Math.max(0, Math.round((test.end - Date.now()) / 1000)), mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   function ask() {
@@ -232,16 +290,16 @@
   }
   const paint = (bs, q, a) => bs.forEach(x => { x.disabled = true; const i = +x.dataset.ans; if (i === q.a) { x.classList.add('yes'); x.insertAdjacentHTML('beforeend', '<em>Right</em>'); } else if (i === a) { x.classList.add('no'); x.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
   function result() {
-    const T = test, n = T.q.length + (T.late || 0), r = T.q.filter((q, i) => q.a === T.a[i]).length, by = {}, pc = n ? Math.round(100 * r / n) : 0; test = null; clearInterval(clock);
+    const T = test, n = T.q.length + (T.late || 0), r = T.q.filter((q, i) => q.a === T.a[i]).length, by = {}, pc = n ? Math.round(100 * r / n) : 0; test = null; clearInterval(clock); log(T.learn ? T.from.slice(1) : 'test-' + n);
     if (!T.learn) { T.q.forEach((q, i) => mark(q, T.a[i])); state.tests = [...(state.tests || []), { r, n, t: Date.now() }].slice(-30); save(); }
     T.q.forEach((q, i) => { const d = by[q.d] = by[q.d] || [0, 0]; d[1]++; if (q.a === T.a[i]) d[0]++; });
     const wrong = T.q.map((q, i) => [q, T.a[i]]).filter(([q, a]) => q.a !== a), weak = Object.entries(by).filter(([, x]) => x[1] > 3).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
-    const next = T.learn && T.from.startsWith('#quiz-') ? all()[all().findIndex(x => x.m === T.from.slice(6)) + course.modules.find(x => x.id === T.from.slice(6)).lessons.length] : null;
+    const P = plan(), next = !P && T.learn && T.from.startsWith('#quiz-') ? all()[all().findIndex(x => x.m === T.from.slice(6)) + course.modules.find(x => x.id === T.from.slice(6)).lessons.length] : null;
     show(`<h1>${T.learn ? T.title : 'Practice test'}</h1><p class="big">${r} of ${n}</p>
       ${T.learn ? '' : `<p>${pc >= 85 ? 'That\'s 85% or more. Do it twice in a row and you\'re ready to book.' : pc >= 70 ? 'Good, and not safe yet. Aim for 85%.' : 'Not there yet, and that\'s what practice is for. Go back to the lessons behind your mistakes first.'}${T.late ? ` Time ran out with ${T.late} left.` : ''}</p>
       <p class="mute">The real exam uses a scaled score, so this percentage can't tell you if you'd pass.</p>
       <div class="tab" tabindex="0" role="region" aria-label="Results by part"><table><thead><tr><th scope="col">Part of the exam</th><th scope="col">Right</th></tr></thead><tbody>${Object.entries(by).map(([d, [a, b]]) => `<tr><td>${esc((course.domains || {})[d] || d)}</td><td>${a} of ${b}</td></tr>`).join('')}</tbody></table></div>${weak && weak[1][0] < weak[1][1] ? `<p><b>Start with ${esc(course.domains[weak[0]])}.</b> It's your weakest part this time.</p>` : ''}`}
-      <div class="row">${next ? `<a class="btn" href="#${next.id}">Next: ${next.t}</a>` : `<a class="btn" href="#test">${T.learn ? 'Practice tests' : 'More practice'}</a>`}<a class="btn ghost" href="#">Back to the course</a></div>
+      <div class="row">${next ? `<a class="btn" href="#${next.id}">Next: ${next.t}</a>` : P ? '<a class="btn" href="#">Back to today\'s plan</a>' : `<a class="btn" href="#test">${T.learn ? 'Practice tests' : 'More practice'}</a>`}${P ? '' : '<a class="btn ghost" href="#">Back to the course</a>'}</div>
       ${wrong.length && !T.learn ? `<h2>Learn from these</h2>${wrong.map(([q, a]) => { const M = course.modules.find(x => x.id === q.m); return `<div class="card"><h3>${q.q}</h3><p>You picked: ${q.o[a]}</p><p><b>Right answer: ${q.o[q.a]}</b></p><p>${q.w}</p>${M ? `<p class="mute">From: ${M.t}</p>` : ''}</div>`; }).join('')}` : ''}`, T.learn ? T.title : 'Practice test');
     top();
   }
@@ -251,6 +309,7 @@
     <div class="card"><form id="load"><label for="file">Lessons</label><input type="file" id="file" accept=".json,application/json"><p class="mute">Choosing a new course file replaces the lessons. Progress stays.</p><button class="btn">Put these lessons online</button><p class="say" role="status"></p></form></div></section>`;
   app.addEventListener('submit', async e => {
     e.preventDefault();
+    if (e.target.id === 'start') { state.plan = $('#first').value; save(); go(); return; }
     const f = e.target, say = t => { f.querySelector('.say').textContent = t; }, b = f.querySelector('button'); b.disabled = true; say('Saving…');
     try {
       if (f.id === 'who') { emails = (await call('PUT', '', { emails: f.querySelector('textarea').value.split(/[\s,;]+/).filter(Boolean) })).emails; f.querySelector('textarea').value = emails.join('\n'); say(emails.length ? 'Saved.' : 'Saved. Nobody but you can open it now.'); }
@@ -271,6 +330,8 @@
     if ('flip' in d) { turned = !turned; card(); $(turned ? '[data-know]' : '[data-flip]').focus({ preventScroll: true }); }
     else if ('know' in d) know(+d.know);
     else if ('again' in d) go();
+    else if ('shift' in d) shift();
+    else if ('print' in d) { $$('details').forEach(x => { x.open = true; }); print(); }
     else if (d.size) start(pick(+d.size), { end: Date.now() + d.size * PACE * 1000 });
     else if ('ans' in d) answer(b);
     else if ('go' in d) { if (!test.learn) test.a[test.at] = +$('[data-ans][aria-pressed=true]').dataset.ans; test.at++; ask(); }
@@ -285,7 +346,7 @@
   function go() {
     if (!who) return;
     const h = location.hash.slice(1); test = null; clearInterval(clock); scrollTo(0, 0);
-    const p = !course || !h ? home() : h === 'cards' ? cards() : h === 'test' ? startTest() : h === 'mistakes' ? mistakes() : h.startsWith('quiz-') ? quiz(h.slice(5)) : lesson(h);
+    const p = !course || !h ? home() : h === 'plan' ? planPage() : h === 'mix' ? mix() : h === 'cards' ? cards() : h === 'test' ? startTest() : h === 'mistakes' ? mistakes() : h.startsWith('quiz-') ? quiz(h.slice(5)) : lesson(h);
     if (p) p.catch(problem);
   }
   async function load() { const r = await call('GET', '?part=home'); course = r.course; state = r.state || {}; admin = !!r.admin; emails = r.emails || []; go(); }

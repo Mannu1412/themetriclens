@@ -122,3 +122,15 @@ Sign-up asks for the password twice (`pw`, `pw2`); one Show/Hide switch opens bo
 - `tests/` in the repo: `pages.mjs` (every page in a browser), `rules.mjs`, `mail.mjs`, `backup.mjs` (Firebase emulators). `.github/workflows/tests.yml` runs them on every pull request and push to main.
 - `.github/workflows/watch.yml` checks the live site, the email job and the weekly backup every half hour. It opens only a few pages, because Netlify answers 403 when a browser on GitHub opens all of them. When something is wrong it opens a GitHub issue assigned to the owner, which GitHub emails, and closes it when things work again.
 - A script error in a visitor's browser is counted in Google Analytics as `js_error`.
+
+## The invite-only course (/invite.html)
+
+- **What it is:** a course page that only invited people can open. It isn't in the menu, the sitemap or search.
+- **This repo is public, so no lesson, name or email belongs in it.** The lessons and the guest list are in the database, in `invites/*`, which the rules close to every browser. Only `netlify/functions/invite.mjs` reads them, with the same `FIREBASE_KEY` as the emails and the backup.
+- **Who gets in:** the function checks the login token on the server, asks Firebase for that account's confirmed email, and compares it with the guest list. Admins always get in. Everyone else gets the same "by invitation" answer.
+- **To use it:** open /invite.html as an admin. At the bottom, type the emails (one on each line) and choose the course file. A new file replaces the lessons and progress stays. Take an email off the list and the course closes for that person.
+- **Course file:** JSON with `title`, `dek`, `weights`, `domains`, `modules` (ids `m0`, `m1`, ...), `bank` (questions) and `cards`. Lessons use the blocks of the technical skills course, so `js/tsk/tsk.css` and `js/tsk/film.js` are shared: after a change there, look at this page too.
+- **The plan:** if the course file has a `plan` (weeks with seven days each, and what to do on each day), the page asks for a first day, shows today's work with ticks, what's left from earlier days, and the whole plan at `#plan`. Practice counts when it's finished; missed flashcards never count as late.
+- **Progress** is in `inviteProgress/{uid}`, one document per person, written by the function only. Deleting an account deletes it. The weekly backup copies both collections.
+- **Tests:** `tests/invite.mjs` tries to get in without an invitation, with fake and expired logins, and straight from the database.
+- `invite.html`, `js/invite.js`, `netlify/functions/invite.mjs` and `tests/invite.mjs` are written in the repo by hand; the generators don't touch them.

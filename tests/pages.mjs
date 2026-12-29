@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const live = process.argv[2], AT_ONCE = 4;
 const SIZES = live ? [[390, 844]] : [[390, 844], [820, 1180], [1440, 900]];
-const EXTRA = ['/privacy/', '/terms/', '/profile/', '/practise/', '/done/', '/review.html'];
+const EXTRA = ['/privacy/', '/terms/', '/profile/', '/practise/', '/done/', '/review.html', '/invite.html'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
 const bad = [];
 let base = (live || '').replace(/\/$/, ''), server;

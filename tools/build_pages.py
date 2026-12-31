@@ -102,7 +102,7 @@ DESCS = {
 # "updated" only when the article really changed. lessons = course lessons that teach what the teardown uses; their names
 # are read from the courses. A teardown without an entry still builds, with no date, no lessons, and a warning.
 TEARDOWNS = {
-    'meesho': {'title': 'Meesho cash on delivery: why one in four orders fails', 'published': '2026-12-28', 'lessons': ['fpj5-5', 'fpj2-5', 'fpj5-3']},
+    'meesho': {'title': 'Meesho cash on delivery: why one in four orders fails', 'published': '2026-12-31', 'lessons': ['fpj5-5', 'fpj2-5', 'fpj5-3']},
     'zepto': {'title': 'How Zepto makes money, and why it loses ₹59 an order', 'published': '2026-12-20', 'lessons': ['fpj2-5', 'fpj2-4', 'fpj5-4']},
     'zomato-fees': {'title': 'Zomato vs Swiggy charges: platform fee, packaging and GST', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj7-2', 'fpj2-5', 'fpj2-3']},
     'blinkit': {'title': 'How Blinkit makes money: search ads and small-cart fees', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj2-5', 'fpj1-5', 'fpj2-3']},
@@ -116,7 +116,7 @@ TEARDOWNS = {
     'wrapped': {'title': 'Spotify Wrapped 2026: why everyone shares it', 'published': '2026-12-08', 'lessons': ['fpj7-3', 'fpj5-1', 'fpj5-5']},
 }
 # other pages whose sitemap entry carries a date
-PAGE_DATES = {'india-app-numbers': '2026-12-28'}
+PAGE_DATES = {'india-app-numbers': '2026-12-31'}
 NOT_ARTICLES = {'home', 'about', 'sessions', 'find-the-leak', 'india-app-numbers', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'terms', 'notfound', 'profile', 'practise', 'done'}
 # pages that make sense only for one person: kept out of Google and the sitemap
 NOINDEX = {'privacy', 'terms', 'profile', 'practise', 'done'}

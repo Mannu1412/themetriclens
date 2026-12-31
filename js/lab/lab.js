@@ -26,15 +26,15 @@
       n: 'My rough model, from the per-order numbers in the filing. Delivery and packing stay at ₹61 and marketing at ₹14, whatever you change.'
     },
     meesho: {
-      q: 'What would get Meesho to ₹0 an order?',
-      s: [['s', 'Cash orders that get delivered', 70, 95, .5, 76, v => pc(v)], ['c', 'Orders paid in cash', 30, 90, 1, 66, v => pc(v)], ['r', 'What a saved parcel is worth', 30, 80, 1, 45, rs]],
-      p: [['About today', { s: 76, c: 66 }], ['Save one failed parcel in four', { s: 82, c: 66 }], ['Half of buyers pay online', { s: 76, c: 50 }], ['Both', { s: 82, c: 50 }]],
+      q: 'UPI or the question: which gets Meesho closer to ₹0?',
+      s: [['s', 'Cash orders handed over', 70, 95, .5, 76, v => pc(v)], ['c', 'Orders paid in cash', 30, 90, 1, 66, v => pc(v)], ['r', 'What a saved parcel is worth', 30, 80, 1, 45, rs]],
+      p: [['About today', { s: 76, c: 66 }], ['Half of buyers pay online', { s: 76, c: 50 }], ['Ask the question, my guess', { s: 79, c: 66 }], ['Both', { s: 79, c: 50 }], ['Break-even', { s: 82.5, c: 66 }]],
       calc: v => {
-        const fail = (s, c) => .8546 * (c / 100 * (1 - s / 100) + (1 - c / 100) * .0361), saved = (fail(76, 66) - fail(v.s, v.c)) * v.r, t = -1.59 + saved;
-        return { big: rs1(Math.abs(t) < .08 ? 0 : t), lab: 'per order', ok: t > -.08, bars: [['Marketplace loss today', -1.59, 'bad', rs1(-1.59)], [saved < 0 ? 'More failed parcels' : 'Parcels saved', saved, saved < 0 ? 'bad' : 'good', rs1(saved)]],
-          line: `${n0(fail(v.s, v.c) * 1000)} of every 1,000 orders come back undelivered. ${Math.abs(t) < .08 ? 'That\'s break-even.' : t > 0 ? 'That\'s a profit, before any new ads or fees.' : `Still ${rs1(-t)} short on each order.`}` };
+        const ask = .8546 * v.c / 100 * (v.s - 76) / 100, upi = .8546 * (66 - v.c) / 100 * .056, t = -1.59 + (ask + upi) * v.r, back = .1459 - ask - upi;
+        return { big: rs1(Math.abs(t) < .08 ? 0 : t), lab: 'per order', ok: t > -.08, bars: [['Marketplace loss today', -1.59, 'bad', rs1(-1.59)], ['From buyers switching to online', upi * v.r, upi < 0 ? 'bad' : 'good', rs1(upi * v.r)], ['From more cash orders handed over', ask * v.r, ask < 0 ? 'bad' : 'good', rs1(ask * v.r)]],
+          line: `${n0(back * 1000)} of every 1,000 orders come back undelivered. ${Math.abs(t) < .08 ? 'That\'s break-even.' : t > 0 ? 'That\'s a profit, before any new ads or fees.' : `Still ${rs1(-t)} short on each order.`}` };
       },
-      n: 'My rough model. It starts from the Jul–Sep 2026 loss and the filing\'s Apr–Sep 2025 delivery rates, with success rounded to 76%. A saved parcel is counted at what one shipment costs. Everything else stays the same.'
+      n: 'My rough model. It uses the Jul–Sep 2026 loss, the filing\'s Apr–Sep 2025 delivery rates, and about 66% cash, from a broker\'s figure for early 2026. A buyer who switches is 5.6 points more likely to take the parcel, as in the 2016 study. Everything else stays the same.'
     },
     blinkit: {
       q: 'What would your cart really cost?',
@@ -147,7 +147,7 @@
     const id = box.dataset.lab, m = M[id]; if (!m) return;
     const v = {}; m.s.forEach(s => { v[s[0]] = s[5]; });
     box.className = 'lab';
-    box.innerHTML = `<p class="lab-k">Try it yourself</p><h3>${m.q}</h3>
+    box.innerHTML = `<h3>${m.q}</h3>
       <div class="lab-out"><p class="lab-big"><b></b> <span></span></p><div class="lab-g" hidden><i></i><em></em></div><div class="lab-bars"></div></div>
       <div class="lab-in">${m.s.map(s => `<label><span>${s[1]}<b data-v="${s[0]}"></b></span><input type="range" data-k="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}"></label>`).join('')}</div>
       <div class="lab-pre" role="group" aria-label="Quick examples">${m.p.map((p, i) => `<button type="button" data-p="${i}">${p[0]}</button>`).join('')}</div>
@@ -160,7 +160,7 @@
       const g = $('.lab-g', box); g.hidden = !r.gauge;
       if (r.gauge) { const [a, b, x, t, l] = r.gauge, at = y => Math.max(0, Math.min(100, (y - a) / (b - a) * 100)); g.firstChild.style.width = at(x) + '%'; const e = g.lastChild; e.hidden = t == null; e.textContent = l; e.className = t != null && at(t) > 60 ? 'r' : ''; if (t != null) e.style.left = at(t) + '%'; }
       const mx = Math.max(1, ...(r.bars || []).map(x => Math.abs(x[1])));
-      $('.lab-bars', box).innerHTML = (r.bars || []).map(x => `<div class="${x[2]}"><span>${x[0]}</span><b>${id === 'wrapped' ? Math.round(x[1]) + 'M' : (x[1] > 0 && r.bars.some(y => y[1] < 0) ? '+' : '') + (id === 'instamart' ? rs1 : rs)(x[1])}</b><i style="width:${Math.abs(x[1]) / mx * 100}%"></i></div>`).join('');
+      $('.lab-bars', box).innerHTML = (r.bars || []).map(x => `<div class="${x[2]}"><span>${x[0]}</span><b>${id === 'wrapped' ? Math.round(x[1]) + 'M' : (x[1] > 0 && r.bars.some(y => y[1] < 0) ? '+' : '') + (id === 'instamart' || id === 'meesho' ? rs1 : rs)(x[1])}</b><i style="width:${Math.abs(x[1]) / mx * 100}%"></i></div>`).join('');
       /* the sentence is read out once the slider rests, not at every step */
       line.dataset.t = r.line; clearTimeout(say); if (!line.textContent) line.textContent = r.line; else say = setTimeout(() => { line.textContent = r.line; }, 140);
       $$('[data-p]', box).forEach(b => b.setAttribute('aria-pressed', String(Object.entries(m.p[+b.dataset.p][1]).every(([k, x]) => v[k] === x))));

@@ -595,6 +595,8 @@ async function deleteAccount() {
     /* questions, reviews and completion pages (older database rules don't know these, so a refusal is fine) */
     await Promise.all(['questions', 'reviews', 'certs'].map(c => own(c).then(l => Promise.all(l.map(x => deleteDoc(doc(db, c, x.id))))).catch(() => {})));
     await deleteDoc(doc(db, 'reviewed', user.uid)).catch(() => {});
+    /* progress in the invite-only course is kept by the server */
+    await fetch('/api/invite', { method: 'DELETE', headers: { authorization: 'Bearer ' + await user.getIdToken() } }).catch(() => {});
     await deleteDoc(doc(db, 'users', user.uid)).catch(() => {});
     leaving = true;
     await deleteUser(user);
@@ -636,7 +638,9 @@ async function reviewPage(u) {
 }
 
 /* ---------- start ---------- */
-window.tmlAuth = { open: openModal, logOut, user: null, admin: false, api, toast };
+/* token: proof of who is logged in, for our own server (netlify/functions/invite.mjs checks it) */
+const token = async () => auth.currentUser ? auth.currentUser.getIdToken() : '';
+window.tmlAuth = { open: openModal, logOut, user: null, admin: false, api, toast, token };
 $$('.fpj-submit').forEach(wireSubmit);
 const info = u => u && { name: u.displayName || (u.email || '').split('@')[0], email: u.email || '', verified: !!u.emailVerified || isGoogle(u), since: u.metadata && u.metadata.creationTime };
 function announce(u) {

@@ -34,7 +34,7 @@ SITE = 'https://themetriclens.com'
 NAME = 'The Metric Lens'
 AUTHOR = 'Mayank Tripathi'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STATIC = ['shots', 'fonts', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html', 'signin-return.html',
+STATIC = ['shots', 'fonts', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', '_headers', '404.html', 'js', 'review.html', 'invite.html', 'signin-return.html',
           'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
 # Link-preview cards, made by /mnt/project-files/share-image/make.py (1200x630).
 # Give a changed card a new file name: chat apps cache previews by image URL.
@@ -93,7 +93,7 @@ DESCS = {
     'find-the-leak': 'A two-minute game for product people. Five real app screens, and one spot on each that costs you or the company. Can you find all five?',
     'india-app-numbers': 'What Zepto, Blinkit, Instamart, Zomato, Meesho, PhonePe, CRED and Zerodha make on one order, payment or user, with periods and sources.',
     'wrapped': 'How Spotify Wrapped 2026 pushes one number, shares per user, the three places it leaks, and the one fix I would ship.',
-    'meesho': "Meesho's IPO filing shows 24% of cash orders never get delivered. What that costs, and a question to ask buyers the night before.",
+    'meesho': "Meesho's IPO filing shows 24% of cash orders never get delivered. Why moving buyers to UPI fixes only part of it, and what to ask them instead.",
     'zepto': "Zepto's IPO filing shows a ₹59.40 loss on every order. Where the money goes, and why more orders alone can't fix it.",
     'zomato-fees': 'One ₹125 burger from the same McDonald\'s on Zomato and Swiggy. The platform fee is almost the same. The gap is in the other lines.',
 }
@@ -102,7 +102,7 @@ DESCS = {
 # "updated" only when the article really changed. lessons = course lessons that teach what the teardown uses; their names
 # are read from the courses. A teardown without an entry still builds, with no date, no lessons, and a warning.
 TEARDOWNS = {
-    'meesho': {'title': 'Meesho cash on delivery: why one in four orders goes back', 'published': '2026-12-28', 'lessons': ['fpj5-3', 'fpj2-5', 'fpj5-5']},
+    'meesho': {'title': 'Meesho cash on delivery: why one in four orders fails', 'published': '2026-12-28', 'lessons': ['fpj5-5', 'fpj2-5', 'fpj5-3']},
     'zepto': {'title': 'How Zepto makes money, and why it loses ₹59 an order', 'published': '2026-12-20', 'lessons': ['fpj2-5', 'fpj2-4', 'fpj5-4']},
     'zomato-fees': {'title': 'Zomato vs Swiggy charges: platform fee, packaging and GST', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj7-2', 'fpj2-5', 'fpj2-3']},
     'blinkit': {'title': 'How Blinkit makes money: search ads and small-cart fees', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj2-5', 'fpj1-5', 'fpj2-3']},
@@ -296,7 +296,7 @@ def write_pages(out, built):
             page = page.replace("'/%s'" % n, "'%s'" % url)
         fixed.append((path, page))
     built = fixed
-    for n in ('review.html', '404.html', 'signin-return.html'):
+    for n in ('review.html', 'invite.html', '404.html', 'signin-return.html'):
         p = os.path.join(out, n)
         if os.path.exists(p):
             t = files(open(p, encoding='utf-8').read())
@@ -311,11 +311,12 @@ def write_pages(out, built):
         os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
         with open(os.path.join(out, auth_url.lstrip('/')), 'w', encoding='utf-8') as f:
             f.write(body)
-        rv = os.path.join(out, 'review.html')
-        if os.path.exists(rv):
-            t = open(rv, encoding='utf-8').read().replace("'/js/tml-auth.js'", "'%s'" % auth_url)
-            with open(rv, 'w', encoding='utf-8') as f:
-                f.write(t)
+        for n in ('review.html', 'invite.html'):
+            rv = os.path.join(out, n)
+            if os.path.exists(rv):
+                t = open(rv, encoding='utf-8').read().replace("'/js/tml-auth.js'", "'%s'" % auth_url)
+                with open(rv, 'w', encoding='utf-8') as f:
+                    f.write(t)
     if auth_url:
         built = [(path, page.replace("'/js/tml-auth.js'", "'%s'" % auth_url).replace('"/js/tml-auth.js"', '"%s"' % auth_url))
                  for path, page in built]
@@ -562,7 +563,7 @@ def teardown_extras(r, chunk, h1t, names):
     box += '</div></div>\n    '
     les = ''
     if t.get('lessons'):
-        les = '<aside class="les"><p class="lab-k">Practise this</p><h3>The lessons behind this teardown</h3><div class="les-l">%s</div></aside>\n    ' % ''.join(
+        les = '<aside class="les"><h3>The lessons behind this teardown</h3><div class="les-l">%s</div></aside>\n    ' % ''.join(
             '<a href="#%s"><small>%s · Lesson\u00a0%s</small><b>%s</b></a>' % (i, html.escape(names[i][0]), names[i][1], html.escape(names[i][2])) for i in t['lessons'])
     for mark, add in (('<div class="share">', les), ('<p class="srcs"', box)):
         if add:

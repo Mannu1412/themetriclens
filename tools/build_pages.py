@@ -83,7 +83,7 @@ DESCS = {
     'guide-takehome': 'A 3-day plan for a PM take-home, a 10-slide skeleton you can copy, where to find evidence fast, and final checks.',
     'guide-technical': 'Five SQL queries, APIs in plain words, event tracking and A/B test maths, with a 4-week plan for PMs to learn it all.',
     'blinkit': 'Same items and almost the same prices as Instamart. Blinkit earns by selling the first search slot to brands, and on small-cart fees.',
-    'chatgpt': 'By my maths, ads bring in about ₹23 a month per user in India against ₹64 to serve one. One ₹399 subscriber is worth 17 of them.',
+    'chatgpt': 'Ads bring in about ₹23 a month per user in India against ₹64 to serve one. One ₹399 subscriber is worth 17 of them.',
     'cred': 'CRED pays people with good credit to pay card bills on time, then offers them a loan on the same sheet. The numbers behind it.',
     'instamart': "Blinkit sells the top of search to brands. Instamart gives it to its own brand, No!ce. The maths says that can't close the gap alone.",
     'kite': "Delivery trades are free, and the one nudge I hit tried to talk me out of buying. Where Zerodha's money comes from now.",
@@ -91,8 +91,9 @@ DESCS = {
     'notion': 'Free Notion AI lets me use more than ten models and never says how much I have left. The next plan with AI costs ₹2,700 a month.',
     'phonepe': "45% of India's UPI payments go through PhonePe, and they barely pay. One ₹1 lakh loan earns what about 20,000 payments do.",
     'find-the-leak': 'A two-minute game for product people. Five real app screens, and one spot on each that costs you or the company. Can you find all five?',
-    'india-app-numbers': 'What Zepto, Blinkit, Instamart, Zomato, PhonePe, CRED and Zerodha make on one order, payment or user, with periods and sources.',
+    'india-app-numbers': 'What Zepto, Blinkit, Instamart, Zomato, Meesho, PhonePe, CRED and Zerodha make on one order, payment or user, with periods and sources.',
     'wrapped': 'How Spotify Wrapped 2026 pushes one number, shares per user, the three places it leaks, and the one fix I would ship.',
+    'meesho': "Meesho's IPO filing shows 24% of cash orders never get delivered. Why moving buyers to UPI fixes only part of it, and what to ask them instead.",
     'zepto': "Zepto's IPO filing shows a ₹59.40 loss on every order. Where the money goes, and why more orders alone can't fix it.",
     'zomato-fees': 'One ₹125 burger from the same McDonald\'s on Zomato and Swiggy. The platform fee is almost the same. The gap is in the other lines.',
 }
@@ -101,6 +102,7 @@ DESCS = {
 # "updated" only when the article really changed. lessons = course lessons that teach what the teardown uses; their names
 # are read from the courses. A teardown without an entry still builds, with no date, no lessons, and a warning.
 TEARDOWNS = {
+    'meesho': {'title': 'Meesho cash on delivery: why one in four orders fails', 'published': '2026-12-31', 'lessons': ['fpj5-5', 'fpj2-5', 'fpj5-3']},
     'zepto': {'title': 'How Zepto makes money, and why it loses ₹59 an order', 'published': '2026-12-20', 'lessons': ['fpj2-5', 'fpj2-4', 'fpj5-4']},
     'zomato-fees': {'title': 'Zomato vs Swiggy charges: platform fee, packaging and GST', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj7-2', 'fpj2-5', 'fpj2-3']},
     'blinkit': {'title': 'How Blinkit makes money: search ads and small-cart fees', 'published': '2026-12-08', 'updated': '2026-12-20', 'lessons': ['fpj2-5', 'fpj1-5', 'fpj2-3']},
@@ -114,7 +116,7 @@ TEARDOWNS = {
     'wrapped': {'title': 'Spotify Wrapped 2026: why everyone shares it', 'published': '2026-12-08', 'lessons': ['fpj7-3', 'fpj5-1', 'fpj5-5']},
 }
 # other pages whose sitemap entry carries a date
-PAGE_DATES = {'india-app-numbers': '2026-12-20'}
+PAGE_DATES = {'india-app-numbers': '2026-12-31'}
 NOT_ARTICLES = {'home', 'about', 'sessions', 'find-the-leak', 'india-app-numbers', 'break-into-pm', 'toolkit-all', 'courses', 'privacy', 'terms', 'notfound', 'profile', 'practise', 'done'}
 # pages that make sense only for one person: kept out of Google and the sitemap
 NOINDEX = {'privacy', 'terms', 'profile', 'practise', 'done'}

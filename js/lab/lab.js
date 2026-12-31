@@ -23,18 +23,18 @@
         return { big: rs(r), lab: 'per order', ok: r >= -.5, bars: [['Goods and fees', g, 'good'], ['Brand ads', v.a, 'good'], ['Delivery and packing', -61.24, 'bad'], ['Store costs', -fx, 'bad'], ['Marketing and other', -14.21, 'bad']],
           line: Math.abs(r) < .5 ? 'Break-even. Look at how far you had to push.' : r > 0 ? 'You did it. Now look at how far you had to push.' : `Still losing ${rs(-r)} on every order.` };
       },
-      n: 'My rough model, from the per-order numbers in the filing. Delivery and packing stay at ₹61 and marketing at ₹14, whatever you change.'
+      n: 'A rough model, from the per-order numbers in the filing. Delivery and packing stay at ₹61 and marketing at ₹14, whatever you change.'
     },
     meesho: {
       q: 'UPI or the question: which gets Meesho closer to ₹0?',
       s: [['s', 'Cash orders handed over', 70, 95, .5, 76, v => pc(v)], ['c', 'Orders paid in cash', 30, 90, 1, 66, v => pc(v)], ['r', 'What a saved parcel is worth', 30, 80, 1, 45, rs]],
-      p: [['About today', { s: 76, c: 66 }], ['Half of buyers pay online', { s: 76, c: 50 }], ['Ask the question, my guess', { s: 79, c: 66 }], ['Both', { s: 79, c: 50 }], ['Break-even', { s: 82.5, c: 66 }]],
+      p: [['About today', { s: 76, c: 66 }], ['Half of buyers pay online', { s: 76, c: 50 }], ['Ask the question', { s: 79, c: 66 }], ['Both', { s: 79, c: 50 }], ['Break-even', { s: 82.5, c: 66 }]],
       calc: v => {
         const ask = .8546 * v.c / 100 * (v.s - 76) / 100, upi = .8546 * (66 - v.c) / 100 * .056, t = -1.59 + (ask + upi) * v.r, back = .1459 - ask - upi;
         return { big: rs1(Math.abs(t) < .08 ? 0 : t), lab: 'per order', ok: t > -.08, bars: [['Marketplace loss today', -1.59, 'bad', rs1(-1.59)], ['From buyers switching to online', upi * v.r, upi < 0 ? 'bad' : 'good', rs1(upi * v.r)], ['From more cash orders handed over', ask * v.r, ask < 0 ? 'bad' : 'good', rs1(ask * v.r)]],
           line: `${n0(back * 1000)} of every 1,000 orders come back undelivered. ${Math.abs(t) < .08 ? 'That\'s break-even.' : t > 0 ? 'That\'s a profit, before any new ads or fees.' : `Still ${rs1(-t)} short on each order.`}` };
       },
-      n: 'My rough model. It uses the Jul–Sep 2026 loss, the filing\'s Apr–Sep 2025 delivery rates, and about 66% cash, from a broker\'s figure for early 2026. A buyer who switches is 5.6 points more likely to take the parcel, as in the 2016 study. Everything else stays the same.'
+      n: 'A rough model. It uses the Jul–Sep 2026 loss, the filing\'s Apr–Sep 2025 delivery rates, and about 66% cash, from a broker\'s figure for early 2026. A buyer who switches is 5.6 points more likely to take the parcel, as in the 2016 study. Everything else stays the same.'
     },
     blinkit: {
       q: 'What would your cart really cost?',
@@ -50,7 +50,7 @@
     instamart: {
       q: 'How much of the ₹37 gap can its own brands close?',
       s: [['n', 'Orders with a No!ce item', 0, 60, .5, 12.5, v => pc(v)], ['w', 'Orders with a Switch item', 0, 80, 1, 20, v => pc(v)], ['m', 'Extra margin on own brands', 0, 30, 1, 10, v => v + ' points']],
-      p: [['Today, my guess', { n: 12.5, w: 20, m: 10 }], ['Twice as popular', { n: 25, w: 40, m: 10 }], ['Twice as popular, twice the margin', { n: 25, w: 40, m: 20 }]],
+      p: [['Today', { n: 12.5, w: 20, m: 10 }], ['Twice as popular', { n: 25, w: 40, m: 10 }], ['Twice as popular, twice the margin', { n: 25, w: 40, m: 20 }]],
       calc: v => {
         const a = v.n / 100 * v.m, b = v.w / 100 * v.m, t = 5.7 + a + b;
         return { big: rs1(t), lab: 'of the ₹37 gap closed, per order', ok: t >= 37, gauge: [-7, 30, -7 + t, 30, 'Break-even: ₹30'], bars: [['Owning the stock', 5.7, 'good'], ['No!ce', a, 'good'], ['Switch', b, 'good']],
@@ -67,7 +67,7 @@
         return { big: rs(a + b), lab: 'of revenue a year', ok: b > 0, bars: [['Your payments', a, ''], ['Your loan', b, 'good']],
           line: b ? `The loan earns what ${n0(b / .3)} payments would. At your pace that's ${n0(Math.max(1, b / .3 / v.p / 12))} years of paying.` : `${n0(v.p * 12)} payments in a year, for ${rs(a)}. This is why the home screen leads with a loan.` };
       },
-      n: 'My estimates from PhonePe\'s Apr–Sep 2026 numbers: about 30 paise a payment, and about 6% of each loan it sources.'
+      n: 'Estimates from PhonePe\'s Apr–Sep 2026 numbers: about 30 paise a payment, and about 6% of each loan it sources.'
     },
     chatgpt: {
       q: 'How many people have to pay?',
@@ -78,7 +78,7 @@
         return { big: rs(r), lab: 'a month, from every 100 users', ok: r >= 0, bars: [['Subscriptions', s, 'good'], ['Ads', a, 'good'], ['Cost to serve', -6400, 'bad']],
           line: r >= 0 ? 'That covers the cost. Now see how much of it came from ads.' : 'Not there yet. One more subscriber moves this more than ₹3 more of ads from everyone else.' };
       },
-      n: 'My maths, at about ₹64 a month to serve each user, and with no ads on Go, as in the fix below. About 5 in 100 users paid worldwide in 2025. Real payers ask more, so they cost more.'
+      n: 'At about ₹64 a month to serve each user, and with no ads on Go, as in the fix below. About 5 in 100 users paid worldwide in 2025. Real payers ask more, so they cost more.'
     },
     cred: {
       q: 'What does paying only the minimum cost?',
@@ -139,7 +139,7 @@
         const t = v.u * v.s;
         return { big: Math.round(t) + 'M', lab: 'shares on day one', ok: t >= 630, bars: [['2025', 500, ''], ['Yours', t, 'good']], line: Math.abs(v.s - 2.8) < .01 ? 'Now drag one slider at a time. Which one gets you to 700M with a change you could really ship?' : `To get there at 2.8 shares each, Spotify would need ${Math.round(t / 2.8)}M engaged users.` };
       },
-      n: 'My maths. 2.8 is rounded, so 2026 lands at 630M here and not the 635M Spotify reported. The 3.2 is a what-if, not a forecast.'
+      n: '2.8 is rounded, so 2026 lands at 630M here and not the 635M Spotify reported. The 3.2 is a what-if, not a forecast.'
     }
   };
 

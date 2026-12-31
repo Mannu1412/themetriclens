@@ -83,7 +83,7 @@ DESCS = {
     'guide-takehome': 'A 3-day plan for a PM take-home, a 10-slide skeleton you can copy, where to find evidence fast, and final checks.',
     'guide-technical': 'Five SQL queries, APIs in plain words, event tracking and A/B test maths, with a 4-week plan for PMs to learn it all.',
     'blinkit': 'Same items and almost the same prices as Instamart. Blinkit earns by selling the first search slot to brands, and on small-cart fees.',
-    'chatgpt': 'By my maths, ads bring in about ₹23 a month per user in India against ₹64 to serve one. One ₹399 subscriber is worth 17 of them.',
+    'chatgpt': 'Ads bring in about ₹23 a month per user in India against ₹64 to serve one. One ₹399 subscriber is worth 17 of them.',
     'cred': 'CRED pays people with good credit to pay card bills on time, then offers them a loan on the same sheet. The numbers behind it.',
     'instamart': "Blinkit sells the top of search to brands. Instamart gives it to its own brand, No!ce. The maths says that can't close the gap alone.",
     'kite': "Delivery trades are free, and the one nudge I hit tried to talk me out of buying. Where Zerodha's money comes from now.",

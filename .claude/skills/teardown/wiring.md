@@ -15,6 +15,8 @@ Required, checked by `tools/teardown_check.py`:
 | `404.html` | The name in the list of addresses |
 | `shots/og-td-<name>.jpg` | The link-preview picture, 1200x630. A picture already shared needs a new file name when it changes, because chat apps keep the old one |
 
+After adding or replacing a `.jpg` in `shots/` that an article shows, run `python3 tools/light_pictures.py` (needs `pip install pillow`) and commit `shots/w/`. Without it the page still works, but loads the heavier picture.
+
 When it fits:
 
 - A row on `/india-app-numbers/` (`#v-india-app-numbers`), copied from the article. Then change the date on that page and in `PAGE_DATES`.

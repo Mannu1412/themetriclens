@@ -138,7 +138,7 @@ Sign-up asks for the password twice (`pw`, `pw2`); one Show/Hide switch opens bo
 
 ## The private board (/board.html)
 
-- **What it is:** a page for one login only: lists of links that come in from feeds, gone through one at a time, and short notes. It isn't in the menu, the sitemap or search, and it is never saved for offline use.
+- **What it is:** a page for one login only: lists of links that come in from feeds, gone through one at a time, and short notes. Only admins see its link ("My board" in the account menu); it isn't in the site menu, the sitemap or search, and it is never saved for offline use.
 - **This repo is public, so nothing about its contents belongs in it**, in a pull request or in a commit: not the feeds, the words on the page, or what it is for. All of that is in one settings file, which the owner uploads on the page. Everything is in `board/*` in the database, which the rules close to every browser.
 - **Who gets in:** the first admin who uploads settings owns it. Every other login, admins included, gets nothing.
 - **Feeds:** `netlify/functions/board-check.mjs` reads them every hour from 7 am to 11 pm in India. `netlify/lib/feeds.mjs` explains what a feed looks like in the settings. New items in a list with `tell: true` are emailed to the owner; the first time a feed is read, nothing is sent. Feeds with `cost: true` share a monthly budget that the owner types in on the page, and stop when it is used up. Settings on the page shows what each feed brought and which one failed.

@@ -15,6 +15,8 @@ const PATHS = { pm: 'PM or analyst', ops: "Operations or founder's office", mkt:
 /* someone who started a course is "quiet" after this many days away. Nudges: the first at QUIET days, one more a week later, then no more */
 const QUIET = 3, NUDGES = 2, GAP = 7;
 const LABELS = ['Promising', 'Needs help', 'Interested in 1:1', 'Do not email'];
+/* learners write some of these names themselves, so only our own count (not "constructor") */
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
 const lessonUrl = (cid, n) => { const [m, l] = n.split('.'); return `${BASE[cid] || '/'}${m}/#${cid}${m}-${l}`; };
 const lessonName = (cid, n) => `${n} ${(CAT[cid].titles || {})[n] || ''}`.trim();
 
@@ -35,7 +37,7 @@ const mins = m => { m = Math.round(m); return m < 60 ? `${m} min` : `${Math.floo
 function needed(cid, p) {
   const ids = CAT[cid].ids;
   if (cid !== 'tsk') return ids;
-  const o = parse(p['tml-tsk-port']), by = { pm: [6], ops: [6], mkt: [5, 6], sales: [5, 6] }[o.path] || [];
+  const o = parse(p['tml-tsk-port']), by = own({ pm: [6], ops: [6], mkt: [5, 6], sales: [5, 6] }, o.path) || [];
   const sk = [4, 5, 6].filter(m => o['skip' + m] === '1' || (o['skip' + m] !== '0' && by.includes(m)));
   return ids.filter(i => !sk.includes(+i.split('.')[0]) || /^(4\.[15]|[56]\.1)$/.test(i));
 }
@@ -58,7 +60,7 @@ function learner(d) {
   const joined = ms(d.joined) || (known.length ? Math.min(...known) : 0);
   return { id: d.id, name: String(d.name || email.split('@')[0] || '(no name)'), email, joined, guess: !ms(d.joined) && !!joined, noMail: !!(d.mail && d.mail.nudge === false), last, cs, cur, fin, status, days, dev,
     at: st.at || {}, min: st.min || {}, miss: st.miss || {}, src: source(st.src), landed: st.src && st.src.p, lessons: cs.reduce((t, c) => t + c.n, 0),
-    minutes: total('m'), nDays: Object.keys(days).length, path: PATHS[parse(p['tml-tsk-port']).path] || '' };
+    minutes: total('m'), nDays: Object.keys(days).length, path: own(PATHS, parse(p['tml-tsk-port']).path) || '' };
 }
 const STATUS = { on: 'Learning', quiet: 'Gone quiet', new: 'Not started', done: 'Finished' };
 function source(s) {
@@ -374,7 +376,7 @@ export async function start(el, ctx) {
       ${w && r.feedbackAt ? `<p class="lr-warn">This is a new version. You gave feedback on ${esc(fmt(ms(r.feedbackAt)))}, and it's in the box below.</p>` : ''}
       ${link ? `<p class="rv-link"><a href="${esc(link)}" target="_blank" rel="noopener nofollow">${esc(link)}</a></p>` : ''}
       ${r.answer ? `<div class="rv-ans ${long ? 'cut' : ''}">${esc(r.answer).replace(/\n/g, '<br>')}</div>${long ? '<button type="button" class="lr-link" data-all>Show the whole answer</button>' : ''}` : ''}
-      <p class="rv-links"><a href="${lessonUrl('fpj', String(r.lesson || '0.6'))}" target="_blank" rel="noopener">See what the project asks for</a><button type="button" class="lr-link" data-cpa>Copy the answer</button></p>
+      <p class="rv-links"><a href="${esc(lessonUrl('fpj', String(r.lesson || '0.6')))}" target="_blank" rel="noopener">See what the project asks for</a><button type="button" class="lr-link" data-cpa>Copy the answer</button></p>
       <label>Your feedback<textarea rows="7">${esc(d != null ? d : r.feedback || '')}</textarea></label>
       <div class="rv-act"><button class="btn sm" type="button" data-go="reviewed">${r.status === 'reviewed' ? 'Update feedback' : 'Send feedback'}</button><button class="btn ghost sm" type="button" data-go="again">Ask for another try</button><button type="button" class="lr-link" data-tpl>Add my outline</button>${w ? '' : '<button type="button" class="lr-link" data-tell>Email them about it</button>'}<span class="rv-st" aria-live="polite">${d != null ? 'Draft kept on this device' : ''}</span></div></article>`;
   }
@@ -443,7 +445,7 @@ export async function start(el, ctx) {
   const QD = 'tml-adm-q-';
   function qCard(q) {
     const [c, n] = cidOf(q), w = q.status !== 'answered', d = localStorage.getItem(QD + q.id), age = Math.floor((Date.now() - ms(q.askedAt)) / DAY);
-    return `<article class="rv-card ${w ? (age > 3 ? 'late' : '') : 'done'}" data-id="${esc(q.id)}"><header><button type="button" class="lr-link nm" data-who>${esc(q.name || q.email || '(no name)')}</button><em><a href="${lessonUrl(c, n)}" target="_blank" rel="noopener">${esc(n)} ${esc(q.t || '')}</a></em><span class="rv-age">${w ? (age >= 1 ? `Waiting ${many(age, 'day')}` : 'Came in today') : q.pub ? 'Shown under the lesson' : 'Answered'}</span><time>Asked ${esc(fmt(ms(q.askedAt)))}</time></header>
+    return `<article class="rv-card ${w ? (age > 3 ? 'late' : '') : 'done'}" data-id="${esc(q.id)}"><header><button type="button" class="lr-link nm" data-who>${esc(q.name || q.email || '(no name)')}</button><em><a href="${esc(lessonUrl(c, n))}" target="_blank" rel="noopener">${esc(n)} ${esc(q.t || '')}</a></em><span class="rv-age">${w ? (age >= 1 ? `Waiting ${many(age, 'day')}` : 'Came in today') : q.pub ? 'Shown under the lesson' : 'Answered'}</span><time>Asked ${esc(fmt(ms(q.askedAt)))}</time></header>
       <div class="rv-ans">${esc(q.q).replace(/\n/g, '<br>')}</div>
       <label>Your answer<textarea rows="5" data-a maxlength="8000">${esc(d != null ? d : q.answer || '')}</textarea></label>
       <label class="lr-chk"><input type="checkbox" data-pub ${q.pub ? 'checked' : ''}><span>Show this question and answer under the lesson, without their name</span></label>

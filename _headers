@@ -25,3 +25,12 @@
   Content-Type: text/javascript; charset=utf-8
 /js/tsk/py/pyodide.asm.mjs
   Content-Type: text/javascript; charset=utf-8
+# its data, worker and SQL engine: the first two are asked for with a ?v= that changes with them, the engine never changes under the same name
+/js/tsk/data.json
+  Cache-Control: public, max-age=2592000
+/js/tsk/py-worker.js
+  Cache-Control: public, max-age=2592000
+/js/tsk/sql-wasm.js
+  Cache-Control: public, max-age=2592000
+/js/tsk/sql-wasm.wasm
+  Cache-Control: public, max-age=2592000

@@ -7336,86 +7336,115 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
   window.tmlStepPaint=(c,s)=>{const all=(q,f)=>document.querySelectorAll(q).forEach(f);
     all(`[data-${c}-total]`,e=>{e.textContent=s.line});all(`[data-${c}-total-short],[data-${c}-short]`,e=>{e.textContent=s.short});
     all(`[data-${c}-bar]`,e=>{e.style.width=s.pct+'%';e.parentElement.style.display=s.pct?'':'none'})};
-  const KEY='tml-aip-done',PKEY='tml-aip-port',LKEY='tml-aip-last',DKEY='tml-aip-date';
-  const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}};
-  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}window.dispatchEvent(new Event('tml-progress-change'))};
-  let done=load(KEY),port=load(PKEY);
-  /* signed in: progress from the account is merged into this device */
-  addEventListener('tml-progress-sync',()=>{done=load(KEY);port=load(PKEY);paint()});
-  const boxes=[...document.querySelectorAll('input[data-aip]')];
-  const pboxes=[...document.querySelectorAll('input[data-aipp]')];
-  /* every lesson id, from the course sidebar (present on every course page), so progress counts all 41 even on a single phase page */
-  const ids=[...new Set([...document.querySelectorAll('.aip-sidel a[data-n]')].map(a=>a.dataset.n).concat(boxes.map(b=>b.dataset.aip)))];
-  const total=ids.length;
-  const phaseOf=n=>n.split('.')[0];
-  const phIds=p=>ids.filter(n=>phaseOf(n)===p);
-  const phDone=p=>phIds(p).every(n=>done[n]);
-  const idOf=n=>'aip'+n.replace('.','-');
-  const titleOf=n=>{const m=document.getElementById(idOf(n));if(m)return n+' '+m.dataset.short;const a=document.querySelector('.aip-sidel a[data-n="'+n+'"]');return a?a.textContent.trim():n};
-  const nextUndone=()=>ids.find(n=>!done[n]);
-  const paint=()=>{
-    boxes.forEach(b=>{b.checked=!!done[b.dataset.aip]});
-    pboxes.forEach(b=>{b.checked=!!port[b.dataset.aipp]});
-    const n=ids.filter(i=>done[i]).length;
-    let last=null;try{last=localStorage.getItem(LKEY)}catch(e){}
-    const nu=nextUndone(),at=!nu?null:last&&ids.includes(last)?(done[last]?(ids.slice(ids.indexOf(last)+1).find(i=>!done[i])||nu):last):nu;
-    tmlStepPaint('aip',tmlStep(ids,done,at));
-    document.querySelectorAll('[data-aip-ph]').forEach(el=>{const p=el.dataset.aipPh,mine=phIds(p),k=mine.filter(i=>done[i]).length;
-      el.textContent=k?(k===mine.length?'✓ Done':k+'/'+mine.length):'';const card=el.closest('.aip-path a');if(card)card.classList.toggle('done',k===mine.length)});
-    document.querySelectorAll('.aip-prog').forEach(el=>{const p=el.dataset.phase,mine=phIds(p),k=mine.filter(i=>done[i]).length;el.textContent=k?k+' of '+mine.length+' done':''});
-    document.querySelectorAll('[data-badge]').forEach(el=>el.classList.toggle('earned',phDone(el.dataset.badge)));
-    document.querySelectorAll('.aip-sidel ol a[data-n]').forEach(a=>a.classList.toggle('done',!!done[a.dataset.n]));
-    document.querySelectorAll('[data-aipp-show]').forEach(li=>li.classList.toggle('got',!!port[li.dataset.aippShow]));
-    const go=document.querySelector('[data-aip-continue]');
-    if(go){
-      if(!n){go.textContent='Start the course →';go.href='#aip0-1'}
-      else if(!nu){go.textContent='Get your completion card →';go.href='#aip-finish'}
-      else{go.textContent='Continue: '+titleOf(at)+' →';go.href='#'+idOf(at)}}
-    drawCert();
-  };
-  const toast=(html)=>{let t=document.querySelector('.aip-toast');if(!t){t=document.createElement('div');t.className='aip-toast';t.setAttribute('role','status');document.body.append(t)}
+  const toast=html=>{let t=document.querySelector('.aip-toast');if(!t){t=document.createElement('div');t.className='aip-toast';t.setAttribute('role','status');document.body.append(t)}
     t.innerHTML=html;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),4200)};
-  const burst=(el)=>{const r=el.getBoundingClientRect(),cols=['#ff2e7e','#06222e','#ffc2d8','#3a5ba8','#16695e'];
+  addEventListener('hashchange',()=>{const t=document.querySelector('.aip-toast');if(t)t.classList.remove('show')});
+  const burst=el=>{const r=el.getBoundingClientRect(),cols=['#ff2e7e','#06222e','#ffc2d8','#3a5ba8','#16695e'];
     for(let i=0;i<18;i++){const d=document.createElement('i');d.className='aip-burst';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';
       d.style.background=cols[i%cols.length];const a=Math.random()*Math.PI*2,R=50+Math.random()*70;d.style.setProperty('--dx',Math.cos(a)*R+'px');d.style.setProperty('--dy',Math.sin(a)*R-30+'px');document.body.append(d);setTimeout(()=>d.remove(),1000)}};
-  boxes.forEach(b=>b.addEventListener('change',()=>{
-    const n=b.dataset.aip;
-    if(b.checked){done[n]=1;save(KEY,done);if(ids.every(i=>done[i])){try{if(!localStorage.getItem(DKEY))localStorage.setItem(DKEY,new Date().toISOString())}catch(e){}}paint();burst(b.closest('label'));
-      const p=phaseOf(n),nu=ids[ids.indexOf(n)+1];
-      if(phDone(p)){const ic=(document.querySelector('[data-badge="'+p+'"] b')||{}).textContent||'';toast(ic+' Module '+p+' badge earned!'+(nu?' <a href="#'+idOf(nu)+'">Next: '+titleOf(nu)+' →</a>':' <a href="#aip-finish">Get your card →</a>'))}
-      else if(nu){toast('Lesson done. <a href="#'+idOf(nu)+'">Up next: '+titleOf(nu)+' →</a>')}}
-    else{delete done[n];save(KEY,done);try{localStorage.removeItem(DKEY)}catch(e){}paint()}
-  }));
-  pboxes.forEach(b=>b.addEventListener('change',()=>{if(b.checked){port[b.dataset.aipp]=1;burst(b.closest('label'));toast('Added to your portfolio. <a href="#aip-build">See it →</a>')}else delete port[b.dataset.aipp];save(PKEY,port);paint()}));
-  document.querySelectorAll('.aip-reset').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Clear all your progress in this course? This cannot be undone.'))return;try{localStorage.removeItem(DKEY)}catch(e){}done={};port={};try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(LKEY)}catch(e){}paint();window.dispatchEvent(new Event('tml-progress-change'))}));
-  addEventListener('hashchange',()=>{const t=document.querySelector('.aip-toast');if(t)t.classList.remove('show')});
-  window.tmlAipLast=n=>{try{if(localStorage.getItem(LKEY)===n)return;localStorage.setItem(LKEY,n)}catch(e){}window.dispatchEvent(new Event('tml-progress-change'))};
 
-  /* completion card */
-  const cv=document.getElementById('aip-cert-c'),nm=document.getElementById('aip-cert-name'),dl=document.getElementById('aip-cert-dl'),st=document.getElementById('aip-cert-st');
-  function drawCert(){
-    if(!cv)return;const g=cv.getContext('2d'),W=1200,H=628,all=total&&ids.every(i=>done[i]);
-    g.fillStyle='#dff1f7';g.fillRect(0,0,W,H);g.fillStyle='#06222e';g.fillRect(0,0,W,14);
-    const cols=['#4a6572','#3a5ba8','#b83a4f','#6650b8','#16695e','#875510','#a83c78','#377a3d','#2a4552'];
-    cols.forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(96+i*58,H-90,20,0,Math.PI*2);g.fill()});
-    g.fillStyle='#e0156a';g.font='700 28px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.fillText('THE METRIC LENS · FREE COURSE',80,110);
-    g.fillStyle='#06222e';g.font='800 64px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.fillText('AI product',80,200);g.fillText('management',80,272);
-    const name=(nm&&nm.value.trim())||'Your name';
-    g.font='500 30px Inter,"Inter Fallback",system-ui,sans-serif';g.fillStyle='#3f5a66';g.fillText('Completed by',80,350);
-    g.font='800 52px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.fillStyle='#06222e';g.fillText(name,80,412,W-160);
-    g.font='500 24px Inter,"Inter Fallback",system-ui,sans-serif';g.fillStyle='#3f5a66';
-    g.fillText('Evals, metrics, cost, design, agents and shipping',80,462);
-    let when=new Date();try{const s=localStorage.getItem(DKEY);if(s)when=new Date(s)}catch(e){}
-    g.textAlign='right';g.fillText(when.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+' · themetriclens.com',W-80,H-80);g.textAlign='left';
-    if(!all){g.fillStyle='rgba(223,241,247,.78)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(140,H/2-50,W-280,80);g.fillStyle='#06222e';g.font='800 40px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.textAlign='center';
-      const k=ids.filter(i=>done[i]).length;g.font='800 34px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.fillText('🔒 Unlocks when you finish all '+total+' lessons ('+k+' done)',W/2,H/2+2);g.textAlign='left'}
-    if(dl){dl.setAttribute('aria-disabled',all?'false':'true');if(st)st.textContent=all?'Post it on LinkedIn and tag Mayank.':'Finish every lesson to unlock the download.'}
-  }
-  if(nm)nm.addEventListener('input',drawCert);
-  if(dl)dl.addEventListener('click',()=>{if(dl.getAttribute('aria-disabled')==='true')return;const a=document.createElement('a');a.download='ai-product-management-complete.png';a.href=cv.toDataURL('image/png');document.body.append(a);a.click();a.remove()});
+  /* Ticks, badges, Continue, portfolio and completion card of one course. AI PM (below) and Break into PM (fpj.js) both run on this.
+     o.id     'aip' or 'fpj': starts its localStorage keys (tml-aip-done), attributes (data-aip, data-aip-ph), classes (.aip-reset) and lesson ids (#aip0-1)
+     o.num    attribute with the lesson's number on a sidebar link      o.badge  attribute with the module's number on a badge
+     o.card   the completion card: title (first line), covers, dots (one colour per module), gap and size of the dots, file
+     Gives back setLast(lesson), which remembers the last lesson opened. */
+  window.tmlCourse=o=>{
+    const c=o.id,KEY=`tml-${c}-done`,PKEY=`tml-${c}-port`,LKEY=`tml-${c}-last`,DKEY=`tml-${c}-date`;
+    const $$=s=>[...document.querySelectorAll(s)],val=(e,a)=>e.getAttribute(a);
+    const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}};
+    const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+    const drop=k=>{try{localStorage.removeItem(k)}catch(e){}};
+    const changed=()=>window.dispatchEvent(new Event('tml-progress-change'));
+    const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}changed()};
+    let done=load(KEY),port=load(PKEY);
+    /* signed in: progress from the account is merged into this device */
+    addEventListener('tml-progress-sync',()=>{done=load(KEY);port=load(PKEY);paint()});
+
+    const LESSON=`data-${c}`,PIECE=`data-${c}p`,side=`.${c}-sidel`;
+    const boxes=$$(`input[${LESSON}]`),pieces=$$(`input[${PIECE}]`);
+    /* every lesson id, from the course sidebar (present on every course page), so progress counts every lesson even on a single module page */
+    const ids=[...new Set($$(`${side} a[${o.num}]`).map(a=>val(a,o.num)).concat(boxes.map(b=>val(b,LESSON))))];
+    const modOf=n=>n.split('.')[0],inMod=p=>ids.filter(n=>modOf(n)===p),modDone=p=>inMod(p).every(n=>done[n]);
+    const count=l=>l.filter(n=>done[n]).length;
+    const idOf=n=>c+n.replace('.','-');
+    const titleOf=n=>{const m=document.getElementById(idOf(n));if(m)return n+' '+m.dataset.short;const a=document.querySelector(`${side} a[${o.num}="${n}"]`);return a?a.textContent.trim():n};
+    /* the lesson Continue opens: the last one opened, or the first not done after it, or the first not done at all */
+    const nextUp=()=>{const first=ids.find(n=>!done[n]),last=get(LKEY);
+      if(!first)return null;
+      if(!last||!ids.includes(last))return first;
+      return done[last]?ids.slice(ids.indexOf(last)+1).find(n=>!done[n])||first:last};
+
+    function paint(){
+      boxes.forEach(b=>{b.checked=!!done[val(b,LESSON)]});
+      pieces.forEach(b=>{b.checked=!!port[val(b,PIECE)]});
+      const at=nextUp();
+      tmlStepPaint(c,tmlStep(ids,done,at));
+      $$(`[data-${c}-ph]`).forEach(el=>{const mine=inMod(val(el,`data-${c}-ph`)),k=count(mine);
+        el.textContent=k?(k===mine.length?'✓ Done':k+'/'+mine.length):'';const card=el.closest(`.${c}-path a`);if(card)card.classList.toggle('done',k===mine.length)});
+      $$(`[data-${c}-phbar]`).forEach(el=>{const mine=inMod(val(el,`data-${c}-phbar`));el.style.width=(mine.length?count(mine)/mine.length*100:0)+'%'});
+      $$(`[data-${c}-modsdone]`).forEach(el=>{const ps=[...new Set(ids.map(modOf))];el.textContent=ps.filter(modDone).length+'/'+ps.length});
+      $$(`.${c}-prog`).forEach(el=>{const mine=inMod(el.dataset.phase),k=count(mine);el.textContent=k?k+' of '+mine.length+' done':''});
+      $$(`[${o.badge}]`).forEach(el=>el.classList.toggle('earned',modDone(val(el,o.badge))));
+      $$(`${side} ol a[${o.num}]`).forEach(a=>a.classList.toggle('done',!!done[val(a,o.num)]));
+      $$(`[${PIECE}-show]`).forEach(li=>li.classList.toggle('got',!!port[val(li,PIECE+'-show')]));
+      const go=document.querySelector(`[data-${c}-continue]`);
+      if(go){
+        if(!count(ids)){go.textContent='Start the course →';go.href=`#${c}0-1`}
+        else if(!at){go.textContent='Get your completion card →';go.href=`#${c}-finish`}
+        else{go.textContent='Continue: '+titleOf(at)+' →';go.href='#'+idOf(at)}}
+      drawCard();
+    }
+
+    boxes.forEach(b=>b.addEventListener('change',()=>{
+      const n=val(b,LESSON);
+      if(!b.checked){delete done[n];save(KEY,done);drop(DKEY);paint();return}
+      done[n]=1;save(KEY,done);
+      if(ids.every(i=>done[i])){try{if(!localStorage.getItem(DKEY))localStorage.setItem(DKEY,new Date().toISOString())}catch(e){}}
+      paint();burst(b.closest('label'));
+      const p=modOf(n),next=ids[ids.indexOf(n)+1];
+      if(modDone(p)){const icon=(document.querySelector(`[${o.badge}="${p}"] b`)||{}).textContent||'';
+        toast(icon+' Module '+p+' badge earned!'+(next?` <a href="#${idOf(next)}">Next: ${titleOf(next)} →</a>`:` <a href="#${c}-finish">Get your card →</a>`))}
+      else if(next)toast(`Lesson done. <a href="#${idOf(next)}">Up next: ${titleOf(next)} →</a>`);
+    }));
+    pieces.forEach(b=>b.addEventListener('change',()=>{const k=val(b,PIECE);
+      if(b.checked){port[k]=1;burst(b.closest('label'));toast(`Added to your portfolio. <a href="#${c}-build">See it →</a>`)}else delete port[k];
+      save(PKEY,port);paint()}));
+    $$(`.${c}-reset`).forEach(b=>b.addEventListener('click',()=>{
+      if(!confirm('Clear all your progress in this course? This cannot be undone.'))return;
+      done={};port={};[DKEY,KEY,PKEY,LKEY].forEach(drop);paint();changed()}));
+
+    /* completion card */
+    const cv=document.getElementById(c+'-cert-c'),nm=document.getElementById(c+'-cert-name'),dl=document.getElementById(c+'-cert-dl'),st=document.getElementById(c+'-cert-st');
+    function drawCard(){
+      if(!cv)return;
+      const g=cv.getContext('2d'),W=1200,H=628,all=ids.length&&ids.every(i=>done[i]),D=o.card;
+      const HEAD='"Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif',BODY='Inter,"Inter Fallback",system-ui,sans-serif';
+      const write=(t,x,y,font,colour,max)=>{g.font=font;g.fillStyle=colour;max?g.fillText(t,x,y,max):g.fillText(t,x,y)};
+      g.fillStyle='#dff1f7';g.fillRect(0,0,W,H);g.fillStyle='#06222e';g.fillRect(0,0,W,14);
+      D.dots.forEach((col,i)=>{g.fillStyle=col;g.beginPath();g.arc(96+i*D.gap,H-90,D.size,0,Math.PI*2);g.fill()});
+      write('THE METRIC LENS · FREE COURSE',80,110,'700 28px '+HEAD,'#e0156a');
+      write(D.title,80,200,'800 64px '+HEAD,'#06222e');write('management',80,272,'800 64px '+HEAD,'#06222e');
+      write('Completed by',80,350,'500 30px '+BODY,'#3f5a66');
+      write((nm&&nm.value.trim())||'Your name',80,412,'800 52px '+HEAD,'#06222e',W-160);
+      write(D.covers,80,462,'500 24px '+BODY,'#3f5a66');
+      const on=get(DKEY),when=on?new Date(on):new Date();
+      g.textAlign='right';write(when.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+' · themetriclens.com',W-80,H-80,'500 24px '+BODY,'#3f5a66');g.textAlign='left';
+      if(!all){g.fillStyle='rgba(223,241,247,.78)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(140,H/2-50,W-280,80);
+        g.textAlign='center';write('🔒 Unlocks when you finish all '+ids.length+' lessons ('+count(ids)+' done)',W/2,H/2+2,'800 34px '+HEAD,'#06222e');g.textAlign='left'}
+      if(dl){dl.setAttribute('aria-disabled',all?'false':'true');if(st)st.textContent=all?'Post it on LinkedIn and tag Mayank.':'Finish every lesson to unlock the download.'}
+    }
+    if(nm)nm.addEventListener('input',drawCard);
+    if(dl)dl.addEventListener('click',()=>{if(dl.getAttribute('aria-disabled')==='true')return;const a=document.createElement('a');a.download=o.card.file;a.href=cv.toDataURL('image/png');document.body.append(a);a.click();a.remove()});
+    paint();
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCard);
+    return n=>{if(get(LKEY)===n)return;try{localStorage.setItem(LKEY,n)}catch(e){}changed()};
+  };
+
+  window.tmlAipLast=tmlCourse({id:'aip',num:'data-n',badge:'data-badge',card:{title:'AI product',covers:'Evals, metrics, cost, design, agents and shipping',file:'ai-product-management-complete.png',
+    dots:['#4a6572','#3a5ba8','#b83a4f','#6650b8','#16695e','#875510','#a83c78','#377a3d','#2a4552'],gap:58,size:20}});
+
+  /* the contents list beside a lesson is open on wide screens (both courses) */
   const wide=matchMedia('(min-width:1001px)');const openSide=()=>document.querySelectorAll('.aip-sided').forEach(d=>{if(wide.matches)d.open=true});openSide();wide.addEventListener('change',openSide);
-  paint();
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCert);
 
   const c=document.getElementById('aip-calc');
   if(c){
@@ -7790,89 +7819,9 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
 }
 
 {
-  /* Break into PM course: progress, badges, portfolio, continue, completion card. Saved only in this browser (localStorage). */
-  const KEY='tml-fpj-done',PKEY='tml-fpj-port',LKEY='tml-fpj-last',DKEY='tml-fpj-date';
-  const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}};
-  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}window.dispatchEvent(new Event('tml-progress-change'))};
-  let done=load(KEY),port=load(PKEY);
-  addEventListener('tml-progress-sync',()=>{done=load(KEY);port=load(PKEY);paint()});
-  const boxes=[...document.querySelectorAll('input[data-fpj]')];
-  const pboxes=[...document.querySelectorAll('input[data-fpjp]')];
-  /* every lesson id, from the course sidebar (present on every course page), so progress counts every lesson even on a single module page */
-  const ids=[...new Set([...document.querySelectorAll('.fpj-sidel a[data-f]')].map(a=>a.dataset.f).concat(boxes.map(b=>b.dataset.fpj)))];
-  const total=ids.length;
-  const phaseOf=n=>n.split('.')[0];
-  const phIds=p=>ids.filter(n=>phaseOf(n)===p);
-  const phDone=p=>phIds(p).every(n=>done[n]);
-  const idOf=n=>'fpj'+n.replace('.','-');
-  const titleOf=n=>{const m=document.getElementById(idOf(n));if(m)return n+' '+m.dataset.short;const a=document.querySelector('.fpj-sidel a[data-f="'+n+'"]');return a?a.textContent.trim():n};
-  const nextUndone=()=>ids.find(n=>!done[n]);
-  const paint=()=>{
-    boxes.forEach(b=>{b.checked=!!done[b.dataset.fpj]});
-    pboxes.forEach(b=>{b.checked=!!port[b.dataset.fpjp]});
-    const n=ids.filter(i=>done[i]).length;
-    let last=null;try{last=localStorage.getItem(LKEY)}catch(e){}
-    const nu=nextUndone(),at=!nu?null:last&&ids.includes(last)?(done[last]?(ids.slice(ids.indexOf(last)+1).find(i=>!done[i])||nu):last):nu;
-    tmlStepPaint('fpj',tmlStep(ids,done,at));
-    document.querySelectorAll('[data-fpj-ph]').forEach(el=>{const p=el.dataset.fpjPh,mine=phIds(p),k=mine.filter(i=>done[i]).length;
-      el.textContent=k?(k===mine.length?'✓ Done':k+'/'+mine.length):'';const card=el.closest('.fpj-path a');if(card)card.classList.toggle('done',k===mine.length)});
-    document.querySelectorAll('[data-fpj-phbar]').forEach(el=>{const mine=phIds(el.dataset.fpjPhbar),k=mine.filter(i=>done[i]).length;el.style.width=(mine.length?k/mine.length*100:0)+'%'});
-    document.querySelectorAll('[data-fpj-modsdone]').forEach(el=>{const ps=[...new Set(ids.map(phaseOf))];el.textContent=ps.filter(p=>phIds(p).length&&phDone(p)).length+'/'+ps.length});
-    document.querySelectorAll('.fpj-prog').forEach(el=>{const p=el.dataset.phase,mine=phIds(p),k=mine.filter(i=>done[i]).length;el.textContent=k?k+' of '+mine.length+' done':''});
-    document.querySelectorAll('[data-fbadge]').forEach(el=>el.classList.toggle('earned',phDone(el.dataset.fbadge)));
-    document.querySelectorAll('.fpj-sidel ol a[data-f]').forEach(a=>a.classList.toggle('done',!!done[a.dataset.f]));
-    document.querySelectorAll('[data-fpjp-show]').forEach(li=>li.classList.toggle('got',!!port[li.dataset.fpjpShow]));
-    const go=document.querySelector('[data-fpj-continue]');
-    if(go){
-      if(!n){go.textContent='Start the course →';go.href='#fpj0-1'}
-      else if(!nu){go.textContent='Get your completion card →';go.href='#fpj-finish'}
-      else{go.textContent='Continue: '+titleOf(at)+' →';go.href='#'+idOf(at)}}
-    drawCert();
-  };
-  const toast=(html)=>{let t=document.querySelector('.aip-toast');if(!t){t=document.createElement('div');t.className='aip-toast';t.setAttribute('role','status');document.body.append(t)}
-    t.innerHTML=html;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),4200)};
-  const burst=(el)=>{const r=el.getBoundingClientRect(),cols=['#ff2e7e','#06222e','#ffc2d8','#3a5ba8','#16695e'];
-    for(let i=0;i<18;i++){const d=document.createElement('i');d.className='aip-burst';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';
-      d.style.background=cols[i%cols.length];const a=Math.random()*Math.PI*2,R=50+Math.random()*70;d.style.setProperty('--dx',Math.cos(a)*R+'px');d.style.setProperty('--dy',Math.sin(a)*R-30+'px');document.body.append(d);setTimeout(()=>d.remove(),1000)}};
-  boxes.forEach(b=>b.addEventListener('change',()=>{
-    const n=b.dataset.fpj;
-    if(b.checked){done[n]=1;save(KEY,done);if(ids.every(i=>done[i])){try{if(!localStorage.getItem(DKEY))localStorage.setItem(DKEY,new Date().toISOString())}catch(e){}}paint();burst(b.closest('label'));
-      const p=phaseOf(n),nu=ids[ids.indexOf(n)+1];
-      if(phDone(p)){const ic=(document.querySelector('[data-fbadge="'+p+'"] b')||{}).textContent||'';toast(ic+' Module '+p+' badge earned!'+(nu?' <a href="#'+idOf(nu)+'">Next: '+titleOf(nu)+' →</a>':' <a href="#fpj-finish">Get your card →</a>'))}
-      else if(nu){toast('Lesson done. <a href="#'+idOf(nu)+'">Up next: '+titleOf(nu)+' →</a>')}}
-    else{delete done[n];save(KEY,done);try{localStorage.removeItem(DKEY)}catch(e){}paint()}
-  }));
-  pboxes.forEach(b=>b.addEventListener('change',()=>{if(b.checked){port[b.dataset.fpjp]=1;burst(b.closest('label'));toast('Added to your portfolio. <a href="#fpj-build">See it →</a>')}else delete port[b.dataset.fpjp];save(PKEY,port);paint()}));
-  document.querySelectorAll('.fpj-reset').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Clear all your progress in this course? This cannot be undone.'))return;try{localStorage.removeItem(DKEY)}catch(e){}done={};port={};try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(LKEY)}catch(e){}paint();window.dispatchEvent(new Event('tml-progress-change'))}));
-  addEventListener('hashchange',()=>{const t=document.querySelector('.aip-toast');if(t)t.classList.remove('show')});
-  window.tmlFpjLast=n=>{try{if(localStorage.getItem(LKEY)===n)return;localStorage.setItem(LKEY,n)}catch(e){}window.dispatchEvent(new Event('tml-progress-change'))};
-
-  /* completion card */
-  const cv=document.getElementById('fpj-cert-c'),nm=document.getElementById('fpj-cert-name'),dl=document.getElementById('fpj-cert-dl'),st=document.getElementById('fpj-cert-st');
-  function drawCert(){
-    if(!cv)return;const g=cv.getContext('2d'),W=1200,H=628,all=total&&ids.every(i=>done[i]);
-    g.fillStyle='#dff1f7';g.fillRect(0,0,W,H);g.fillStyle='#06222e';g.fillRect(0,0,W,14);
-    const cols=['#4a6572','#3a5ba8','#875510','#16695e','#a83c78','#6650b8','#b83a4f','#377a3d','#2a4552','#2f6b8a','#5c6b2e','#8a3f2c'];/* one dot per module, same order as the course */
-    cols.forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(96+i*46,H-90,17,0,Math.PI*2);g.fill()});
-    g.fillStyle='#e0156a';g.font='700 28px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.fillText('THE METRIC LENS · FREE COURSE',80,110);
-    g.fillStyle='#06222e';g.font='800 64px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.fillText('Break into product',80,200);g.fillText('management',80,272);
-    const name=(nm&&nm.value.trim())||'Your name';
-    g.font='500 30px Inter,"Inter Fallback",system-ui,sans-serif';g.fillStyle='#3f5a66';g.fillText('Completed by',80,350);
-    g.font='800 52px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.fillStyle='#06222e';g.fillText(name,80,412,W-160);
-    g.font='500 24px Inter,"Inter Fallback",system-ui,sans-serif';g.fillStyle='#3f5a66';
-    g.fillText('Research, design, metrics, PRDs, launch and the job hunt',80,462);
-    let when=new Date();try{const s=localStorage.getItem(DKEY);if(s)when=new Date(s)}catch(e){}
-    g.textAlign='right';g.fillText(when.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+' · themetriclens.com',W-80,H-80);g.textAlign='left';
-    if(!all){g.fillStyle='rgba(223,241,247,.78)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(140,H/2-50,W-280,80);g.fillStyle='#06222e';g.font='800 40px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.textAlign='center';
-      const k=ids.filter(i=>done[i]).length;g.font='800 34px "Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif';g.fillText('🔒 Unlocks when you finish all '+total+' lessons ('+k+' done)',W/2,H/2+2);g.textAlign='left'}
-    if(dl){dl.setAttribute('aria-disabled',all?'false':'true');if(st)st.textContent=all?'Post it on LinkedIn and tag Mayank.':'Finish every lesson to unlock the download.'}
-  }
-  if(nm)nm.addEventListener('input',drawCert);
-  if(dl)dl.addEventListener('click',()=>{if(dl.getAttribute('aria-disabled')==='true')return;const a=document.createElement('a');a.download='break-into-pm-complete.png';a.href=cv.toDataURL('image/png');document.body.append(a);a.click();a.remove()});
-  const wide=matchMedia('(min-width:1001px)');const openSide=()=>document.querySelectorAll('.fpj .aip-sided').forEach(d=>{if(wide.matches)d.open=true});openSide();wide.addEventListener('change',openSide);
-  paint();
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCert);
-
+  /* Break into PM course: progress, badges, portfolio, Continue and completion card come from tmlCourse, in the AI PM course's script (aip.js) */
+  window.tmlFpjLast=tmlCourse({id:'fpj',num:'data-f',badge:'data-fbadge',card:{title:'Break into product',covers:'Research, design, metrics, PRDs, launch and the job hunt',file:'break-into-pm-complete.png',
+    dots:['#4a6572','#3a5ba8','#875510','#16695e','#a83c78','#6650b8','#b83a4f','#377a3d','#2a4552','#2f6b8a','#5c6b2e','#8a3f2c'],gap:46,size:17}}); /* one dot per module, same order as the course */
 }
 
 {

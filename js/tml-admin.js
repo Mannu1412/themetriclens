@@ -34,7 +34,7 @@ const mins = m => { m = Math.round(m); return m < 60 ? `${m} min` : `${Math.floo
 
 /* ---------- one learner, from users/{uid} ---------- */
 /* the technical skills course leaves out modules that the learner's path skips (same rule as tskNeed on the course page) */
-function needed(cid, p) {
+export function needed(cid, p) {
   const ids = CAT[cid].ids;
   if (cid !== 'tsk') return ids;
   const o = parse(p['tml-tsk-port']), by = own({ pm: [6], ops: [6], mkt: [5, 6], sales: [5, 6] }, o.path) || [];

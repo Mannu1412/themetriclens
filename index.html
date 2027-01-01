@@ -1520,8 +1520,6 @@ h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.03em}
 #v-home .sc.c3{background:var(--blush);top:128px}
 #v-home .sc .hmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #v-home .sc .hpill{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:8px 11px;border-radius:999px;border:1px solid currentColor;opacity:.75}
-#v-home .sc .btn{align-self:flex-start}
-#v-home .sc.c1 .btn{background:#fff;color:var(--ink)}
 #v-home .sc .ph.two img:nth-child(1){transform:translateX(calc(-36% * var(--sp,1))) rotate(calc(-6deg * var(--sp,1)))}
 #v-home .sc .ph.two img:nth-child(2){z-index:2;transform:translateX(calc(36% * var(--sp,1))) rotate(calc(5deg * var(--sp,1))) translateY(14px)}
 #v-home .sc:hover .ph.two img:nth-child(1){transform:translateX(-46%) rotate(-8deg) translateY(-6px)}
@@ -1553,7 +1551,9 @@ h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.03em}
 #v-home .offer p{color:var(--muted);font-size:15px;margin-top:8px;max-width:460px}
 #v-home a.offer{color:inherit;text-decoration:none}
 #v-home .of-ar{font-size:22px;line-height:1;color:var(--pinkf);transition:transform .35s var(--ease)}
-#v-home a.offer:hover .of-ar{transform:translateX(6px)}
+#v-home .tlink{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;min-height:44px;color:inherit;font:600 17px/1.2 var(--body);text-decoration:none}
+#v-home .sc.c1 .of-ar{color:#ff8fb8}
+#v-home .tlink:hover .of-ar,#v-home a.offer:hover .of-ar{transform:translateX(6px)}
 #v-home a.offer:hover h3{color:var(--pinkf)}
 #v-home .wbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 #v-home .wbtns .btn{margin:0}
@@ -2515,7 +2515,7 @@ html:is(.fpj-out,.fpj-pend,.fpj-noacct) .fpj-prof :is(.pf-tabs,.pf-adm){display:
       <h3>UPI won't fix Meesho's undelivered parcels. One question might</h3>
       <p>Cash costs ₹80 more on a ₹790 idli maker, and most orders are still cash. The missing step is asking the buyer.</p></div>
       <div class="hbig"><b>24%</b><span>of shipped cash orders not delivered, Apr–Sep 2025 (Meesho's IPO filing)</span></div>
-      <a class="btn" href="#meesho">Read the teardown <span class="ar">→</span></a>
+      <a class="tlink" href="#meesho">Read the teardown <span class="of-ar" aria-hidden="true">→</span></a>
     </div>
     <div class="ph"><img src="shots/cards/s/ms-returns-card.webp" alt="" loading="lazy"><img src="shots/cards/s/ms-pay-card.webp" alt="Meesho payment page: ₹870 in cash, ₹790 online" loading="lazy"><img src="shots/cards/s/ms-product-card.webp" alt="" loading="lazy"></div>
   </article>
@@ -2525,7 +2525,7 @@ html:is(.fpj-out,.fpj-pend,.fpj-noacct) .fpj-prof :is(.pf-tabs,.pf-adm){display:
       <h3>Zepto can't fix its ₹59 loss per order by adding orders</h3>
       <p>Its own IPO filing shows why: even a perfectly busy store loses money on a ₹387 basket. The basket has to grow.</p></div>
       <div class="hbig"><b>−₹59.40</b><span>loss per order, Jan–Mar 2026 (Zepto's IPO filing)</span></div>
-      <a class="btn btn-ink" href="#zepto">Read the teardown <span class="ar">→</span></a>
+      <a class="tlink" href="#zepto">Read the teardown <span class="of-ar" aria-hidden="true">→</span></a>
     </div>
     <div class="ph"><img src="shots/cards/s/zepto-search-card.webp" alt="" loading="lazy"><img src="shots/cards/s/zepto-fees-card.webp" alt="Zepto cart: a ₹75 loaf costs ₹125 with fees" loading="lazy"><img src="shots/cards/s/zepto-club-card.webp" alt="" loading="lazy"></div>
   </article>
@@ -2535,7 +2535,7 @@ html:is(.fpj-out,.fpj-pend,.fpj-noacct) .fpj-prof :is(.pf-tabs,.pf-adm){display:
       <h3>Wrapped 2026: built to move one number, and leaking it in three places</h3>
       <p>Every new story is built for sharing. Here are the screens that push it, the three places it leaks, and the one fix I'd ship.</p></div>
       <div class="hbig"><b>2.5 → 2.8</b><span>shares per engaged user, 2025 to 2026</span></div>
-      <a class="btn btn-ink" href="#wrapped">Read the teardown <span class="ar">→</span></a>
+      <a class="tlink" href="#wrapped">Read the teardown <span class="of-ar" aria-hidden="true">→</span></a>
     </div>
     <div class="ph"><img src="shots/cards/s/spotify-lyrics.webp" alt="" loading="lazy"><img src="shots/cards/s/w26-top5.webp" alt="Wrapped 2026 top artists screen" loading="lazy"><img src="shots/cards/s/spotify-home.webp" alt="" loading="lazy"></div>
   </article>
@@ -2573,7 +2573,7 @@ html:is(.fpj-out,.fpj-pend,.fpj-noacct) .fpj-prof :is(.pf-tabs,.pf-adm){display:
           <div class="fact"><b>BD → PM</b><span>Made the switch into product myself</span></div>
           <div class="fact"><b>In public</b><span>Every teardown shows its working</span></div>
         </div>
-        <a class="btn btn-ink" style="margin-top:28px" href="#about">More about me <span class="ar">→</span></a>
+        <a class="tlink" style="margin-top:20px" href="#about">More about me <span class="of-ar" aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>

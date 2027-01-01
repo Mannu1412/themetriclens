@@ -1,6 +1,6 @@
 /* The private board: who gets in, reading feeds, and emails, with the local Firebase emulators. All data here is made up. How to run: see rules.mjs */
 import http from 'node:http'; import { gzipSync } from 'node:zlib'; import { generateKeyPairSync, createSign, createHmac } from 'node:crypto';
-import { fromHtml, fromXml, sift, join, when, keyOf } from '../netlify/lib/feeds.mjs';
+import { fromHtml, fromXml, rank, sift, join, when, keyOf } from '../netlify/lib/feeds.mjs';
 let n = 0, bad = 0; const ok = (t, v, x = '') => { n++; if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', t, v ? '' : typeof x === 'string' ? x : JSON.stringify(x)); };
 const DAY = 864e5, NOW = Date.now();
 
@@ -18,6 +18,7 @@ const set = { title: 'Recipes', days: 45, want: 'cake|bread', not: 'frozen', hid
 const it = (t, c, p, u) => ({ t, c, p, u, d: NOW - DAY });
 const kept = sift(set, { id: 'a', list: 'rest' }, [it('Plum cake', 'Acme Foods', 'Pune', 'https://x.test/1'), it('Plum cake', 'Acme', 'Oslo', 'https://x.test/2'), it('Frozen cake', 'B', 'Pune', 'https://x.test/3'), it('Soup', 'B', 'Pune', 'https://x.test/4'), it('Cake', 'Bad Bakery', 'Pune', 'https://x.test/5'), it('Cake', 'B', 'Oslo', 'https://x.test/6'), { ...it('Old bread', 'B', 'Pune', 'https://x.test/7'), d: NOW - 60 * DAY }], NOW);
 ok('kept: only what the settings ask for', kept.map(i => i.u.slice(-1)).join('') === '16', kept); ok('a named group goes to its own list', kept[0].x === 'best' && kept[0].g === 'Acme' && kept[1].x === 'rest', kept);
+const points = rank({ rank: [{ on: 't', m: 'cake', w: 5 }, { on: 'c', m: 'bad', w: -9 }, { on: 'c', m: '(', w: 99 }] }); ok('points add up, a broken pattern is left out', points({ t: 'Plum cake', c: 'Bad' }) === -4 && points({ t: 'x' }) === 0);
 /* the ways sites put the name into an address */
 let j; const town = [/pune|delhi/i], one = (f, h) => fromHtml({ url: 'https://x.test/', link: '/(item|cook)', places: town, ...f }, h, /cake/i, NOW)[0];
 j = one({}, '<a href="/item-77-plum-cake-at-klimb-pune-delhi/"><b>Plum cake</b><i>Pune, Delhi</i><u>Klimb.io</u></a>'); ok('name, then place', j.t === 'Plum cake' && j.c === 'Klimb', j);
@@ -93,6 +94,10 @@ const k = r.o.items[0].k, id = 'tabc1234';
 await Promise.all([ask(T, 'POST', { op: 'mark', k, v: 'a', g: 'Acme' }), ask(T, 'POST', { op: 'note', id, note: { c: 'Acme', name: 'Baker', u: 'javascript:hit()', on: '2027-01-05' } }), ask(T, 'POST', { op: 'seen' })]);
 r = await ask(T); ok('saved at the same time, nothing lost', r.o.marks[k]?.v === 'a' && r.o.notes[id]?.name === 'Baker' && r.o.seen > 0, r.o.marks); ok('only web addresses are kept', r.o.notes[id].u === '');
 await ask(T, 'POST', { op: 'mark', k, v: '' }); await ask(T, 'POST', { op: 'drop', id }); r = await ask(T); ok('undone and deleted', !r.o.marks[k] && !r.o.notes[id]);
+await Promise.all([ask(T, 'POST', { op: 'mark', k: [k, 'kother123'], v: 'a', g: 'Acme' }), ask(T, 'POST', { op: 'plan', d: '2027-01-02', list: k + ',kother123' }), ask(T, 'POST', { op: 'mute', k: 'coven', c: 'Oven' })]); r = await ask(T);
+ok('several addresses of one thing, the day and hidden names', r.o.marks[k].g === 'Acme' && r.o.marks.kother123.v === 'a' && !r.o.marks.kother123.g && r.o.plan.k.includes(k) && r.o.mute.coven === 'Oven', r.o);
+await ask(T, 'POST', { op: 'mark', k: [k, 'kother123'], v: '' }); await ask(T, 'POST', { op: 'mute', k: 'coven', c: '' }); r = await ask(T); ok('and back', !r.o.marks[k] && !r.o.marks.kother123 && !r.o.mute.coven, r.o.marks);
+ok('odd days and names refused', (await ask(T, 'POST', { op: 'plan', d: 'x', list: '' })).s === 400 && (await ask(T, 'POST', { op: 'mute', k: 'a.b', c: 'x' })).s === 400 && (await ask(T, 'POST', { op: 'mark', k: [k, 'a.b'], v: 'a' })).s === 400);
 ok('odd names refused', (await ask(T, 'POST', { op: 'mark', k: 'a.b', v: 'a' })).s === 400 && (await ask(T, 'POST', { op: 'note', id: '../x' })).s === 400);
 r = await ask(T, 'POST', { op: 'add', item: { t: 'Seed cake', c: 'Mill', u: 'https://m.test/1?id=4', x: 'rest' } }); ok('a link added by hand', r.o.item.u === 'https://m.test/1?id=4' && r.o.item.k === keyOf(r.o.item.u) && (await ask(T)).o.items.some(i => i.t === 'Seed cake'), r.o);
 ok('without an address: refused', (await ask(T, 'POST', { op: 'add', item: { t: 'x', u: 'data:x' } })).o.error === 'item');

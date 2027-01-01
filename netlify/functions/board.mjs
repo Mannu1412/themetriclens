@@ -1,10 +1,10 @@
 /* A private page (/board.html) for one person: lists of links from feeds, and short notes. This repo is public, so what it is used for,
    its words, feeds and contents are only in the database. The first admin who puts settings in owns it. Nobody else gets in, admin or not.
-     GET   everything        PUT {settings} or {keys}        POST {op: mark | note | drop | add | seen | check, ...} */
+     GET   everything        PUT {settings} or {keys}        POST {op: mark | plan | mute | note | drop | add | seen | check, ...} */
 import { readKey, connect } from '../lib/google.mjs';
 import { whoIs } from './invite.mjs';
 import { parse, read, write, check, together } from '../lib/board.mjs';
-import { address, keyOf } from '../lib/feeds.mjs';
+import { address, keyOf, rank } from '../lib/feeds.mjs';
 
 const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
 const str = (v, n) => String(v ?? '').slice(0, n);
@@ -20,8 +20,8 @@ export async function handle(req) {
   if (req.method === 'GET') {
     if (!set) return say({ set: null });
     const [keys, feeds, mail, status, marks] = await Promise.all([read(db, 'keys', {}), read(db, 'feeds', []), read(db, 'mail', { items: [] }), read(db, 'status', {}), db.get('board/marks')]);
-    const { feeds: list = [], mail: senders = [], want, not, ...show } = set;
-    return say({ set: { ...show, feeds: [...list, ...senders].map(f => ({ id: f.id, name: f.name, of: f.of || (f.c ? [f.c] : []), cost: f.cost })) }, keys, status, items: together(set, Object.values(marks?.i || {}), feeds, mail.items), mail: { at: mail.at || 0, note: mail.note || '' }, marks: marks?.m || {}, notes: marks?.t || {}, seen: marks?.seen || 0 });
+    const { feeds: list = [], mail: senders = [], want, not, rank: points, ...show } = set, score = rank(set);
+    return say({ set: { ...show, feeds: [...list, ...senders].map(f => ({ id: f.id, name: f.name, of: f.of || (f.c ? [f.c] : []), cost: f.cost })) }, keys, status, items: together(set, Object.values(marks?.i || {}), feeds, mail.items).map(i => ({ ...i, r: score(i) })), mute: marks?.h || {}, plan: marks?.plan || null, mail: { at: mail.at || 0, note: mail.note || '' }, marks: marks?.m || {}, notes: marks?.t || {}, seen: marks?.seen || 0 });
   }
   const raw = await req.text(), b = raw.length < 4e5 ? parse(raw, null) : null;
   if (!b || typeof b !== 'object') return say({ error: 'body' }, 400);
@@ -37,7 +37,13 @@ export async function handle(req) {
   if (!set) return say({ error: 'settings' }, 400);
   /* each mark and note is its own field, so a phone and a laptop open at the same time don't undo each other */
   const put = (part, id, v) => db.set('board/marks', v ? { [part]: { [id]: v } } : {}, [`${part}.${id}`]), now = Date.now();
-  if (b.op === 'mark' && /^k[a-z0-9]{6,16}$/.test(b.k)) { await put('m', b.k, b.v ? { v: str(b.v, 4), at: now, g: str(b.g, 80) } : null); return say({ ok: true }); }
+  if (b.op === 'mark') {
+    const ks = [].concat(b.k).slice(0, 20); if (!ks.length || ks.some(k => !/^k[a-z0-9]{6,16}$/.test(k))) return say({ error: 'body' }, 400);
+    /* one thing under several addresses counts once towards its group's limit */
+    await db.set('board/marks', b.v ? { m: Object.fromEntries(ks.map((k, n) => [k, { v: str(b.v, 4), at: now, g: n ? '' : str(b.g, 80) }])) } : {}, ks.map(k => 'm.' + k)); return say({ ok: true });
+  }
+  if (b.op === 'plan' && /^\d{4}-\d\d-\d\d$/.test(b.d) && /^[a-z0-9,]{0,4000}$/.test(b.list)) { await db.set('board/marks', { plan: { d: b.d, k: b.list, at: now } }, ['plan']); return say({ ok: true }); }
+  if (b.op === 'mute' && /^c[a-z0-9]{1,60}$/.test(b.k)) { await put('h', b.k, str(b.c, 80)); return say({ ok: true }); }
   if (b.op === 'note' && /^t[a-z0-9]{6,16}$/.test(b.id)) { const n = b.note || {}; await put('t', b.id, { c: str(n.c, 80), name: str(n.name, 80), u: address(str(n.u, 600), undefined, true), step: str(n.step, 60), on: str(n.on, 10), txt: str(n.txt, 4000), role: str(n.role, 160), at: now }); return say({ ok: true }); }
   if (b.op === 'drop' && /^t[a-z0-9]{6,16}$/.test(b.id)) { await put('t', b.id, null); return say({ ok: true }); }
   if (b.op === 'seen') { await db.set('board/marks', { seen: now }, ['seen']); return say({ ok: true }); }

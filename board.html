@@ -15,7 +15,6 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;overflow-wrap:anywhere;background:#fff;color:var(--ink);font:16px/1.5 Inter,"Inter Fallback",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:680px;margin:0 auto;padding:22px 20px 120px}
-main.wide{max-width:1080px}
 h1,h2,h3{letter-spacing:-.02em;font-weight:600;text-wrap:balance}
 h1{font-size:30px;line-height:1.2;margin:0 0 16px}h1:focus{outline:0}
 h2{font-size:18px;line-height:1.3;margin:30px 0 6px}
@@ -45,9 +44,10 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top
 nav div{max-width:680px;margin:0 auto;display:flex}
 nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:14px;min-height:60px;display:flex;align-items:center;justify-content:center}
 nav a[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 3px var(--pink)}
-.side{display:none}
-@media (min-width:900px){nav{top:0;bottom:auto;border:0;border-bottom:1px solid var(--line)}nav div{max-width:1080px;padding:0 20px;gap:28px}nav a{flex:none;font-size:16px}nav a[aria-current]{box-shadow:inset 0 -3px var(--pink)}main{padding-top:96px}
-.split{display:grid;grid-template-columns:380px 1fr;gap:48px;align-items:start}.split>.side{display:block;max-height:calc(100vh - 190px);overflow:auto;position:sticky;top:84px;padding-right:12px}.split .side [aria-current]{background:var(--paper);padding-left:12px;padding-right:12px;border-radius:10px}.only{display:none}}
+.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden;margin:0 0 8px}.bar i{display:block;height:100%;background:var(--pink);border-radius:9px}
+.btn.big{width:100%;margin:6px 0 4px}
+.rows .sw{display:flex;align-items:center;gap:14px}.sw a{flex:1;min-width:0}.sw .lnk{flex:none}
+@media (min-width:900px){nav{top:0;bottom:auto;border:0;border-bottom:1px solid var(--line)}nav div{padding:0 20px;gap:28px}nav a{flex:none;font-size:16px}nav a[aria-current]{box-shadow:inset 0 -3px var(--pink)}main{padding-top:96px}}
 .aip-toast{position:fixed;left:50%;bottom:20px;z-index:20;transform:translate(-50%,120%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;width:max-content;max-width:90vw;font-size:15px;pointer-events:none}
 .aip-toast.show{transform:none;translate:-50% 0;opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

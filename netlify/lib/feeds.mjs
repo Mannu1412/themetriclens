@@ -101,6 +101,11 @@ export function sift(set, feed, got, now) {
   return feed.top ? out.sort((a, b) => num(b) - num(a)).slice(0, feed.top) : out;
 }
 
+/* settings.rank: [{ on: 't' | 'c' | 'p' | 's', m: pattern, w: points }]. Everything that matches is added up */
+export function rank(set) {
+  const rules = (set.rank || []).map(x => [x.on, re(x.m), +x.w || 0]).filter(x => x[1]);
+  return i => rules.reduce((n, [on, r, w]) => n + (r.test(i[on] || '') ? w : 0), 0);
+}
 const base = s => slug(s).replace(/-(pvt|private|ltd|limited|inc|llc|llp|gmbh|technologies|india|com)\b/g, '');
 /* the same thing often comes from several feeds: one stays, and a feed of the name's own (full or fixed name) gives the address */
 export function join(items, set = {}) {

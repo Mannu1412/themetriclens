@@ -9,8 +9,8 @@ const ok = (what, pass, extra = '') => { n++; if (!pass) bad++; console.log(pass
 const file = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), SITE = 'https://site.test', NOW = Date.now(), X = '"><img src=x onerror="window.hit=1"><b class=evil>';
 const item = (k, x, o) => ({ k: 'k' + k.padEnd(8, '0'), x, t: 'Cake ' + k, c: 'Mill', p: 'Pune', u: 'https://m.test/' + k, d: 0, n: NOW - 36e5, l: NOW, f: 'a', ...o });
 const fresh = () => ({
-  set: { title: 'Recipes', lists: [{ id: 'best', label: 'Best', kind: 'groups' }, { id: 'rest', label: 'Rest', kind: 'queue' }], groupList: 'best', groups: [{ n: 'Acme', limit: 3, days: 30 }, { n: 'Bun' }], places: [{ n: 'Pune', m: 'pune' }, { n: 'Delhi', m: 'delhi' }], steps: ['Asked', 'Done'], closed: ['Done'], hold: 48, snips: [{ k: 'hi', l: 'Hello', d: 'About {title}' }], feeds: [{ id: 'a', name: 'A', of: ['Acme'] }] },
-  keys: {}, status: { a: { err: X, ok: 1 } }, mail: { at: 0, note: X }, seen: NOW - 9e7, marks: {}, notes: { t1234567: { c: 'Acme', name: X, step: 'Asked', on: '2020-01-01', txt: X, u: 'javascript:hit=1' } },
+  set: { title: 'Recipes', lists: [{ id: 'best', label: 'Best', kind: 'groups', daily: 1 }, { id: 'rest', label: 'Rest', kind: 'queue', daily: 3, each: 9 }], groupList: 'best', groups: [{ n: 'Acme', limit: 3, days: 30 }, { n: 'Bun' }], places: [{ n: 'Pune', m: 'pune' }, { n: 'Delhi', m: 'delhi' }], steps: ['Asked', 'Done'], closed: ['Done'], hold: 48, snips: [{ k: 'hi', l: 'Hello', d: 'About {title}' }], feeds: [{ id: 'a', name: 'A', of: ['Acme'] }] },
+  keys: {}, status: { a: { err: X, ok: 1 } }, mail: { at: 0, note: X }, seen: NOW - 9e7, mute: {}, plan: null, marks: {}, notes: { t1234567: { c: 'Acme', name: X, step: 'Asked', on: '2020-01-01', txt: X, u: 'javascript:hit=1' } },
   items: [item('a', 'best', { c: 'Acme', g: 'Acme', t: 'Plum ' + X }), item('b', 'rest', { n: NOW - 1e6 }), item('c', 'rest', { p: 'Delhi' }), item('d', 'rest', { t: X, c: X, p: X, n: NOW - 7e6, u: 'javascript:window.hit=1' })]
 });
 let data, calls, fail = false;
@@ -35,18 +35,37 @@ await open('?out'); ok('without a login: nothing, and no menu', /nothing here/i.
 await open('', { status0: 403 }); ok('another account: nothing', /nothing here/i.test(await text()));
 await open('', { set: null }); await page.evaluate(() => localStorage.clear()); ok('empty board asks for its settings', /settings file/i.test(await text()));
 ok('and no way in on the menu', !await page.evaluate(() => localStorage.getItem('tml-acct')));
-await open(); ok('its owner gets a link to it in the account menu', await page.evaluate(() => JSON.parse(localStorage.getItem('tml-acct')).a === 1)); ok('new: what is due, the best, and the queue', /Due[\s\S]*Best[\s\S]*Plum[\s\S]*3 to go through/.test(await text()), await text());
-for (const h of ['', 'l-best', 'l-rest', 'g-Acme', 'kd0000000', 'ka0000000', 'talks', 't1234567', 'note?c=%22%3E%3Cimg', 'add', 'setup']) {
+await open(); ok('its owner gets a link to it in the account menu', await page.evaluate(() => JSON.parse(localStorage.getItem('tml-acct')).a === 1));
+ok('today: what is due, and a list that is saved', /0 of 4 done[\s\S]*Due[\s\S]*Best[\s\S]*Plum[\s\S]*Rest/.test(await text()) && calls.some(c => c.op === 'plan' && c.list.split(',').length === 4), await text());
+for (const h of ['', 'l-best', 'all', 'g-Acme', 'g-Mill', 'g-' + encodeURIComponent(X), 'kd0000000', 'ka0000000', 'talks', 't1234567', 'note?c=%22%3E%3Cimg', 'add', 'setup']) {
   await go(h); const s = await page.evaluate(() => ({ hit: window.hit, evil: document.querySelectorAll('.evil,#app img').length, js: document.querySelectorAll('#app a[href^="javascript:"]').length, h1: !!document.querySelector('#app h1'), wide: document.documentElement.scrollWidth - innerWidth }));
   ok(`#${h}: markup stays text, fits the phone`, !s.hit && !s.evil && !s.js && s.h1 && s.wide <= 0, JSON.stringify(s));
 }
-await open('#l-rest'); ok('the newest is first', /Cake b/.test(await text()));
-await page.click('[data-skip]'); await page.waitForTimeout(40); ok('skip brings the next one', /Cake c/.test(await page.innerText('#app h1')) && calls.some(c => c.op === 'mark' && c.v === 'x'));
-await page.click('[data-undo]'); await page.waitForTimeout(40); ok('undo brings it back', /Cake b/.test(await page.innerText('#app h1')) && calls.at(-1).v === '');
-await go('l-rest'); const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click('[data-go]')]); await page.waitForTimeout(150); ok('the main button opens the link and marks it', tab.url() === 'https://m.test/b' && calls.at(-1).v === 'a' && /Cake c/.test(await page.innerText('#app h1')), tab.url()); await tab.close();
-await page.click('[data-place="Delhi"]'); ok('by place', /1 to go/.test(await text()));
-await page.click('[data-place=""]'); fail = true; await page.click('[data-skip]'); await page.waitForTimeout(80); ok('not saved: it comes back and says so', /Cake c/.test(await page.innerText('#app h1')) && /wasn/.test(await page.evaluate(() => window.said)));
-await open('#ka0000000'); ok('the limit is counted', /3 of 3/.test(await text())); await Promise.all([ctx.waitForEvent('page').then(p => p.close()), page.click('[data-go]')]); await page.waitForTimeout(150); ok('and goes down', /2 of 3/.test(await text()), await text());
+/* far more than anyone can go through */
+const many = fresh(); many.set.lists[0].daily = 2; many.set.lists[1].daily = 8; many.set.lists[1].each = 1;
+many.items.push(...Array.from({ length: 1500 }, (_, i) => item('z' + i, 'rest', { t: 'Cake number ' + i, c: 'Oven ' + (i % 300), d: NOW - (i % 30) * 864e5, r: i === 777 ? 99 : 0 })), ...['Pune', 'Delhi', 'Oslo'].map((p, n) => item('same' + n, 'rest', { t: 'Fig cake', c: n ? 'Twin Pvt Ltd' : 'Twin', p, d: NOW, r: 40 })));
+const h1 = () => page.innerText('#app h1'), list = () => calls.filter(c => c.op === 'plan').at(-1).list.split(',');
+await open('', many); ok('1,500 come in, today stays short', /0 of 9 done/.test(await text()) && list().length === 9, (await text()).slice(0, 200));
+ok('the best ranked is in it', list().includes('kz7770000'), list().join());
+const names = (await page.$$eval('.rows a small', e => e.map(x => x.textContent.split(' · ')[0]))).filter(x => /^Oven/.test(x)); ok('one from each name', names.length > 4 && new Set(names).size === names.length, names.join());
+await page.click('.btn.big'); await page.waitForTimeout(40); ok('start opens the first', /Plum/.test(await h1()) && /1 of 9/.test(await text()));
+await page.click('[data-skip]'); await page.waitForTimeout(40); ok('skip brings the next one', /Cake number 777/.test(await h1()) && /2 of 9/.test(await text()) && calls.at(-1).v === 'x', await h1());
+await page.click('[data-undo]'); await page.waitForTimeout(40); ok('undo brings it back', /Plum/.test(await h1()) && calls.at(-1).v === '');
+await page.click('[data-skip]'); await page.waitForTimeout(40);
+const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click('[data-go]')]); await page.waitForTimeout(150); ok('the main button opens the link and marks it', tab.url() === 'https://m.test/z777' && calls.at(-1).v === 'a' && /Fig cake/.test(await h1()), tab.url()); await tab.close();
+ok('the same thing in three cities is one', /Pune, Delhi and 1 more/.test(await text()));
+fail = true; await page.click('[data-skip]'); await page.waitForTimeout(80); ok('not saved: it stays and says so', /wasn/.test(await page.evaluate(() => window.said))); fail = false; await go(''); ok('and is not counted', /2 of 9/.test(await text()));
+for (let i = 0; i < 7; i++) { await go(''); await page.click('.btn.big'); await page.waitForTimeout(40); await page.click('[data-skip]'); await page.waitForTimeout(40); }
+await go(''); ok('all its addresses are marked together', calls.some(c => c.op === 'mark' && c.k.length === 3)); ok('the day ends', /today done/.test(await text()), (await text()).slice(0, 99));
+await page.click('[data-more]'); await page.waitForTimeout(60); ok('and more comes only when asked', list().length > 9 && /9 of 1\d done/.test(await text()), (await text()).slice(0, 99));
+await go('all'); ok('the rest: one line for each name, 30 at a time', (await page.$$('#found li')).length === 30 && /4 more/.test(await text()));
+await page.click('[data-next]'); ok('show more', (await page.$$('#found li')).length === 60);
+await page.fill('#q', 'number 299 oven'); ok('search', (await page.$$eval('#found li', l => l.every(x => x.textContent.includes('299') && /oven/i.test(x.textContent)))) && (await page.$$('#found li')).length === 2);
+await page.click('[data-place="Delhi"]'); ok('by place', /Nothing fits/.test(await text())); await page.click('#app [data-place=""]');
+await page.fill('#q', 'oven 299'); const n12 = (await page.$$('#found li')).length; await page.click('#found a'); await page.waitForTimeout(40); await page.click('[data-mute]'); await page.waitForTimeout(40);
+ok('a name can be hidden', calls.some(c => c.op === 'mute' && /^coven\d*99$/.test(c.k)) && (await page.$$('#found li')).length === n12 - 1);
+await go('setup'); await page.click('[data-mute]'); ok('and shown again', calls.at(-1).op === 'mute' && calls.at(-1).c === '');
+await open('#ka0000000'); ok('the limit is counted', /3 of 3/.test(await text())); await Promise.all([ctx.waitForEvent('page').then(p => p.close()), page.click('[data-go]')]); await page.waitForTimeout(150); await go('g-Acme'); ok('and goes down', /2 of 3/.test(await text()), await text());
 await open('#g-Acme'); ok('a group says where it is watched', /Watched on: A/.test(await text())); await go('g-Bun'); ok('or that it is not', /nothing yet/.test(await text()));
 await open('#note?c=Acme'); await page.fill('[name=name]', 'Baker'); await page.click('#note .btn:not([type=button])'); await page.waitForTimeout(80); ok('a person is saved', calls.some(c => c.op === 'note' && c.note.name === 'Baker' && c.note.c === 'Acme'));
 await open('?text=' + encodeURIComponent('Seed cake https://m.test/9?id=1')); ok('shared from another app: filled in', await page.inputValue('[name=u]') === 'https://m.test/9?id=1' && await page.inputValue('[name=t]') === 'Seed cake');

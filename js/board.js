@@ -1,12 +1,14 @@
-/* The private board (/board.html): lists of links that come in from feeds, gone through one at a time, and short notes on people.
+/* The private board (/board.html): links that come in from feeds, often more than anyone can go through, and short notes on people.
+   So the first page is a short list for today, the best ranked first, and the rest stays searchable behind it.
    This repo is public, so what it is for and every word about it come from the board's own settings, after a login check.
-   settings used here: title, lists [{id, label, kind: 'groups' | 'queue', note}], words, groups [{n, limit, days}], places [{n, m}],
-   steps, closed (steps that end a note), snips [{k, l, long, d: text to start with, lists}], ask [{k, l, help}], hold, again (days), find (address with {name}), look [{l, u}], budget */
+   settings used here: title, lists [{id, label, kind: 'groups' | 'queue', daily: how many go into a day, each: how many from one name}], perday (the key
+   that changes the day's total), words, groups [{n, limit, days}], places [{n, m}], rank (see feeds.mjs), steps, closed (steps that end a note),
+   snips [{k, l, long, d: text to start with, lists}], ask [{k, l, help}], hold, again (days), find (address with {name}), look [{l, u}], budget */
 (() => {
   const app = document.getElementById('app'), nav = document.getElementById('nav'), $ = (s, r = app) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const safe = u => /^https?:\/\//i.test(u || '') ? esc(u) : '#', DAY = 864e5;
-  let who = null, B = null, set = {}, place = '', asList = false, showAll = false, last = null, since = 0, shared = null;
+  let who = null, B = null, set = {}, ITEMS = [], place = '', from = '', words = '', shown = 30, showAll = false, last = null, since = 0, shared = null;
 
   async function call(method, body) {
     const r = await fetch('/api/board', { method, headers: { authorization: 'Bearer ' + await tmlAuth.token(), ...(body && { 'content-type': 'application/json' }) }, ...(body && { body: JSON.stringify(body) }) });
@@ -18,41 +20,84 @@
   const ago = t => { const m = Math.max(0, Date.now() - t) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2880 ? 'yesterday' : `${Math.floor(m / 1440)} days ago`; };
   const day = s => { const n = Math.round((Date.parse(s) - Date.parse(iso())) / DAY); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? 'yesterday' : n < 0 ? `${-n} days late` : new Date(s + 'T12:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); };
 
-  const mark = i => (B.marks[i.k] || {}).v, open = x => B.items.filter(i => i.x === x && !mark(i)), list = id => set.lists.find(l => l.id === id), item = k => B.items.find(i => i.k === k);
+  const id4 = c => 'c' + String(c || '').toLowerCase().replace(/\b(pvt|private|ltd|limited|inc|llp|india)\b/g, '').replace(/[^a-z0-9]/g, '').slice(0, 60);
+  const mark = i => { const k = i.ks.find(x => B.marks[x]); return k && B.marks[k].v; }, markedAt = i => B.marks[i.ks.find(x => B.marks[x])].at;
+  const open = x => ITEMS.filter(i => i.x === x && !mark(i) && !B.mute[id4(i.c)]), list = id => set.lists.find(l => l.id === id), item = k => ITEMS.find(i => i.ks.includes(k));
+  /* the same thing in five cities, or posted again, is one line */
+  function tidy() {
+    const by = new Map();
+    for (const i of B.items) {
+      const sig = i.c ? id4(i.c) + '|' + i.t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + '|' + i.x : i.k, o = by.get(sig);
+      if (!o) { by.set(sig, { ...i, ks: [i.k], ps: i.p ? [i.p] : [] }); continue; }
+      o.ks.push(i.k); o.also = { ...o.also, [i.f]: 1, ...i.also }; if (i.p && !o.ps.includes(i.p)) o.ps.push(i.p); if (i.own && !o.own) { o.own = 1; o.u = i.u; } o.d = Math.max(o.d || 0, i.d || 0); o.n = Math.min(o.n, i.n); o.r = Math.max(o.r || 0, i.r || 0); if (!o.s) o.s = i.s;
+    }
+    const known = (set.places || []).map(p => [p.n, new RegExp(p.m, 'i')]), town = p => { const l = known.filter(x => x[1].test(p)).map(x => x[0]); return l.length ? l : [p]; };
+    ITEMS = [...by.values()]; for (const i of ITEMS) { const t = [...new Set(i.ps.flatMap(town))]; i.p = t.slice(0, 2).join(', ') + (t.length > 2 ? ` and ${t.length - 2} more` : ''); i.score = (i.r || 0) + age(i); }
+  }
+  /* new ones first: what has been up for weeks has hundreds ahead of you */
+  const age = i => { const n = (Date.now() - (i.d || i.n)) / DAY; return !i.d && n < 3 ? 5 : n <= 1.5 ? 25 : n <= 3.5 ? 18 : n <= 7.5 ? 8 : n <= 14 ? 0 : n <= 30 ? -20 : -40; };
   const notes = () => Object.entries(B.notes).map(([id, n]) => ({ id, ...n })), live = n => !(set.closed || []).includes(n.step), due = n => live(n) && n.on && n.on <= iso();
-  const fresh = i => i.n > since, newest = (a, b) => (b.d || b.n) - (a.d || a.n) || b.n - a.n;
-  const inPlace = i => { const p = (set.places || []).find(x => x.n === place); return !p || new RegExp(p.m, 'i').test(i.p || ''); };
+  const fresh = i => i.n > since, best = (a, b) => b.score - a.score || (b.d || b.n) - (a.d || a.n);
+  const inPlace = i => { const p = (set.places || []).find(x => x.n === place); return !p || i.ps.some(x => new RegExp(p.m, 'i').test(x)); };
   const line = (...l) => l.filter(Boolean).map(esc).join(' · ');
   const feedName = id => (B.set.feeds.find(f => f.id === id) || {}).name;
   const watch = g => [...new Set(B.set.feeds.filter(f => f.of.includes(g) && B.status[f.id]?.ok).map(f => f.name))];
   /* some names take only so many in a number of days */
   const left = g => { const x = (set.groups || []).find(y => y.n === g); return x && x.limit ? x.limit - Object.values(B.marks).filter(m => m.v === 'a' && m.g === g && m.at > Date.now() - (x.days || 30) * DAY).length : null; };
   const limit = g => { const n = left(g), x = (set.groups || []).find(y => y.n === g); return n === null ? '' : `${Math.max(0, n)} of ${x.limit} ${W('left', 'left')}`; };
-  const row = (i, sub, end = '') => `<li><a href="#${i.k}"><span><b>${esc(i.t)}</b><small>${sub}</small></span>${end && `<em>${end}</em>`}</a></li>`;
+  const pay = i => /\d/.test(i.s || '') ? i.s : '', when = i => i.d ? ago(i.d) : fresh(i) ? 'new' : '';
+  const row = (i, sub = line(i.c, i.p), end = when(i)) => `<li><a href="#${i.k}"><span><b>${esc(i.t)}</b><small>${sub}${pay(i) ? `<br>${esc(pay(i))}` : ''}</small></span>${end && `<em>${esc(end)}</em>`}</a></li>`;
   const rows = h => `<ul class="rows">${h}</ul>`;
   const noteRow = n => `<li><a href="#${n.id}"><span><b>${esc(n.name || n.c)}</b><small>${line(n.name && n.c, n.step, n.role)}</small></span>${live(n) && n.on ? `<em${due(n) ? ' class="late"' : ''}>${day(n.on)}</em>` : ''}</a></li>`;
 
   /* ---------- pages ---------- */
-  function home() {
-    const d = notes().filter(due).sort((a, b) => a.on.localeCompare(b.on));
-    const parts = set.lists.map(l => {
-      const all = open(l.id), n = all.filter(l.kind === 'groups' ? i => i.n > Date.now() - 7 * DAY : fresh).sort(newest);
-      if (l.kind === 'groups') return `<h2>${esc(l.label)}</h2>${n.length ? rows(n.slice(0, 8).map(i => row(i, line(i.c, i.p), ago(i.d || i.n))).join('')) + (n.length > 8 ? `<a class="lnk" href="#l-${l.id}">See all ${n.length}</a>` : '') : `<p class="mute">Nothing new. <a href="#l-${l.id}">${all.length} open</a></p>`}`;
-      return `<h2>${esc(l.label)}</h2>${rows(`<li><div class="r"><span><b>${all.length ? `${all.length} to go through` : 'All done'}</b><small>${n.length} new</small></span>${all.length ? `<a class="btn" href="#l-${l.id}">Start</a>` : ''}</div></li>`)}`;
-    });
-    show(`<div class="head"><h1>${esc(W('new', 'New'))}</h1><a class="lnk" href="#add">Add</a></div>${d.length ? `<h2 style="margin-top:0">Due</h2>${rows(d.map(noteRow).join(''))}` : ''}${parts.join('')}<p style="margin-top:26px"><a class="lnk" href="#setup">Settings</a></p>`);
+  /* The day's list: a few from each list, the best first, not all from one name. It is saved, so it is the same on every device and doesn't grow while you work */
+  const plan = () => (B.plan && B.plan.d === iso() ? B.plan.k.split(',') : []).filter(Boolean).map(item).filter((i, n, a) => i && a.indexOf(i) === n);
+  function pick(n, have) {
+    const daily = set.lists.reduce((t, l) => t + (l.daily || 0), 0) || 1, out = [], count = {}; for (const i of have) count[id4(i.c)] = (count[id4(i.c)] || 0) + 1;
+    for (const l of set.lists) {
+      let room = Math.round((l.daily || 0) * n / daily);
+      for (const i of open(l.id).sort(best)) { const c = id4(i.c); if (room < 1) break; if (have.includes(i) || i.c && (count[c] || 0) >= (l.each || 1) || i.g && left(i.g) !== null && left(i.g) <= (count[c] || 0)) continue; count[c] = (count[c] || 0) + 1; out.push(i); room--; }
+    }
+    return out;
   }
+  async function grow(n) {
+    const have = plan(), more = pick(n, have); if (!more.length) return 0;
+    B.plan = { d: iso(), k: [...have, ...more].map(i => i.k).join(','), at: Date.now() }; call('POST', { op: 'plan', d: B.plan.d, list: B.plan.k }).catch(() => {}); return more.length;
+  }
+  const total = () => Math.min(60, Math.max(3, +B.keys[set.perday] || set.lists.reduce((t, l) => t + (l.daily || 0), 0) || 15));
+  function home() {
+    from = ''; if (!plan().length) grow(total());
+    const all = plan(), todo = all.filter(i => !mark(i)), done = all.length - todo.length, d = notes().filter(due).sort((a, b) => a.on.localeCompare(b.on));
+    const late = open(set.groupList).filter(i => i.n > ((B.plan || {}).at || Date.now()) && i.score > 0 && !all.includes(i)).sort(best).slice(0, 3);
+    const parts = set.lists.map(l => { const t = todo.filter(i => i.x === l.id).sort(best); return t.length ? `<h2>${esc(l.label)}</h2>${rows(t.map(i => row(i)).join(''))}` : ''; });
+    show(`<div class="head"><h1>${esc(W('new', 'Today'))}</h1><a class="lnk" href="#add">Add</a></div>
+      ${all.length ? `<div class="bar" role="img" aria-label="${done} of ${all.length} done"><i style="width:${Math.round(done / all.length * 100)}%"></i></div><p class="mute">${todo.length ? `${done} of ${all.length} done` : 'That\'s today done.'}</p>${todo.length ? `<a class="btn big" href="#${todo.slice().sort((a, b) => order(a) - order(b) || best(a, b))[0].k}">${done ? 'Carry on' : 'Start'}</a>` : '<button class="btn ghost big" data-more>Give me more</button>'}` : `<p class="mute">Nothing to go through right now.</p>`}
+      ${d.length ? `<h2>${esc(W('due', 'Due'))}</h2>${rows(d.map(noteRow).join(''))}` : ''}${late.length ? `<h2>Just in</h2>${rows(late.map(i => row(i)).join(''))}` : ''}${parts.join('')}<p style="margin-top:26px"><a class="lnk" href="#setup">Settings</a></p>`);
+  }
+  const order = i => set.lists.findIndex(l => l.id === i.x);
   function groupList(l) {
-    const all = open(l.id).sort(newest), done = B.items.filter(i => i.x === l.id && mark(i) === 'a').sort(newest);
-    const by = g => all.filter(i => i.g === g).length;
-    const body = showAll
-      ? rows([...(set.groups || [])].sort((a, b) => by(b.n) - by(a.n) || a.n.localeCompare(b.n)).map(g => { const p = notes().filter(n => n.c === g.n).length; return `<li><a href="#g-${encodeURIComponent(g.n)}"><span><b>${esc(g.n)}</b><small>${line(by(g.n) ? `${by(g.n)} open` : 'None open', watch(g.n).join(', ') || W('far', 'not watched'), p && `${p} ${p === 1 ? 'person' : 'people'}`, limit(g.n))}</small></span></a></li>`; }).join(''))
-      : (all.length ? rows(all.map(i => row(i, line(i.c, i.p), fresh(i) ? 'new' : ago(i.d || i.n))).join('')) : '<p class="mute">Nothing open right now.</p>') + (done.length ? `<h2>${esc(W('done', 'Done'))}</h2>${rows(done.slice(0, 30).map(i => row(i, line(i.c, i.p))).join(''))}` : '');
-    show(`<h1>${esc(l.label)}</h1><div class="chips"><button data-all="" aria-pressed="${!showAll}">Open now</button><button data-all="1" aria-pressed="${showAll}">${esc(W('groups', 'All names'))}</button></div>${body}`, l.label);
+    from = 'l-' + l.id; const all = open(l.id).sort(best), by = g => all.filter(i => i.g === g);
+    const names = (set.groups || []).map(g => ({ g, r: by(g.n) })).filter(x => showAll || x.r.length).sort((a, b) => (b.r[0]?.score ?? -99) - (a.r[0]?.score ?? -99) || a.g.n.localeCompare(b.g.n));
+    show(`<h1>${esc(l.label)}</h1><div class="chips"><button data-all="" aria-pressed="${!showAll}">Open now</button><button data-all="1" aria-pressed="${showAll}">${esc(W('groups', 'All names'))}</button></div>${names.length ? rows(names.map(({ g, r }) => { const p = notes().filter(n => n.c === g.n).length, nu = r.some(fresh); return `<li><a href="#g-${encodeURIComponent(g.n)}"><span><b>${esc(g.n)}</b><small>${r.length ? line(r[0].t, r.length > 1 && `${r.length - 1} more`) : esc(watch(g.n).join(', ') || W('far', 'not watched'))}${p || limit(g.n) ? `<br>${line(p && `${p} ${p === 1 ? 'person' : 'people'}`, limit(g.n))}` : ''}</small></span>${nu ? `<em>new</em>` : ''}</a></li>`; }).join('')) : '<p class="mute">Nothing open right now.</p>'}`, l.label);
   }
   function group(name) {
-    const l = list(set.groupList), all = B.items.filter(i => i.g === name), p = notes().filter(n => n.c === name);
-    show(`<a class="lnk" href="#l-${l.id}">← ${esc(l.label)}</a><h1>${esc(name)}</h1><p class="mute">${line(`Watched on: ${watch(name).join(', ') || 'nothing yet'}`, limit(name))}</p>${all.length ? rows(all.sort(newest).map(i => row(i, line(i.p), mark(i) === 'a' ? esc(W('done', 'Done')) : mark(i) ? 'skipped' : ago(i.d || i.n))).join('')) : '<p class="mute">Nothing open right now.</p>'}${(set.look || []).length ? `<h2>${esc(W('look', 'Look yourself'))}</h2>${rows(set.look.map(x => `<li><a target="_blank" rel="noopener noreferrer" href="${safe(x.u.replace('{name}', encodeURIComponent(name)))}"><span><b>${esc(x.l)}</b></span><em>Open</em></a></li>`).join(''))}` : ''}${people(name, p)}`, name);
+    const g = (set.groups || []).some(x => x.n === name), c = id4(name), l = g && list(set.groupList), all = ITEMS.filter(i => g ? i.g === name : id4(i.c) === c).sort(best), p = notes().filter(n => n.c === name), todo = all.filter(i => !mark(i)), done = all.filter(mark);
+    const back = g ? 'l-' + l.id : 'all'; from = 'g-' + encodeURIComponent(name);
+    show(`<a class="lnk" href="#${back}">← ${esc(g ? l.label : W('browse', 'All'))}</a><h1>${esc(name)}</h1><p class="mute">${g ? line(`Watched on: ${watch(name).join(', ') || 'nothing yet'}`, limit(name)) : ''}</p>${todo.length ? rows(todo.slice(0, shown).map(i => row(i, line(i.p))).join('')) + (todo.length > shown ? '<button class="btn ghost big" data-next>Show more</button>' : '') : '<p class="mute">Nothing open right now.</p>'}${done.length ? `<h2>${esc(W('done', 'Done'))} or skipped</h2>${rows(done.slice(0, 20).map(i => row(i, line(i.p), mark(i) === 'a' ? W('done', 'Done') : 'skipped')).join(''))}` : ''}${(set.look || []).length ? `<h2>${esc(W('look', 'Look yourself'))}</h2>${rows(set.look.map(x => `<li><a target="_blank" rel="noopener noreferrer" href="${safe(x.u.replace('{name}', encodeURIComponent(name)))}"><span><b>${esc(x.l)}</b></span><em>Open</em></a></li>`).join(''))}` : ''}${people(name, p)}${g ? '' : hide(name)}`, name);
+  }
+  const hide = c => !c ? '' : B.mute[id4(c)] ? `<p><button class="lnk" data-mute="" data-c="${esc(c)}">Show ${esc(c)} again</button></p>` : `<p><button class="lnk" data-mute="1" data-c="${esc(c)}">Hide everything from ${esc(c)}</button></p>`;
+  /* ---------- everything else: search, and one line for each name ---------- */
+  let which = '';
+  function found() {
+    const q = words.toLowerCase().split(/\s+/).filter(Boolean), ok = ITEMS.filter(i => i.x !== set.groupList && (!which || i.x === which) && !mark(i) && !B.mute[id4(i.c)] && inPlace(i) && q.every(w => `${i.t} ${i.c} ${i.p}`.toLowerCase().includes(w))).sort(best), by = new Map();
+    for (const i of ok) { const c = i.c ? id4(i.c) : i.k; by.set(c, [...(by.get(c) || []), i]); }
+    const l = [...by.values()];
+    return l.length ? `<ul class="rows">${l.slice(0, shown).map(r => `<li class="sw"><a href="#${r[0].k}"><span><b>${esc(r[0].t)}</b><small>${line(r[0].c, r[0].p, r.length > 1 && `${r.length - 1} more`)}${pay(r[0]) ? `<br>${esc(pay(r[0]))}` : ''}</small></span><em>${esc(when(r[0]))}</em></a><button class="lnk" data-skip="${r[0].k}" aria-label="${esc(W('skip', 'Skip') + ' ' + r[0].t)}">${esc(W('skip', 'Skip'))}</button></li>`).join('')}</ul>${l.length > shown ? '<button class="btn ghost big" data-next>Show more</button>' : ''}` : '<p class="mute">Nothing fits that.</p>';
+  }
+  function browse() {
+    from = 'all'; const q = set.lists.filter(l => l.kind === 'queue'), chip = (d, v, on, t) => `<button data-${d}="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+    show(`<h1>${esc(W('browse', 'All'))}</h1><input type="search" id="q" value="${esc(words)}" placeholder="${esc(W('search', 'Search'))}" aria-label="${esc(W('search', 'Search'))}" autocomplete="off"><div class="chips" style="margin-top:12px">${q.map(l => chip('which', which === l.id ? '' : l.id, which === l.id, l.label)).join('')}${(set.places || []).map(p => chip('place', place === p.n ? '' : p.n, place === p.n, p.n)).join('')}</div><div id="found">${found()}</div>`, W('browse', 'All'));
   }
   const people = (c, p, role = '') => `<h2>People</h2>${p.length ? rows(p.map(noteRow).join('')) : ''}<div class="two"><a class="btn ghost" href="#note?c=${encodeURIComponent(c)}&r=${encodeURIComponent(role)}">Add a person</a>${set.find ? `<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="${safe(set.find.replace('{name}', encodeURIComponent(c)))}">Find people</a>` : ''}</div>`;
   const own = s => B.keys[s.k] ?? s.d ?? '';
@@ -63,21 +108,15 @@
     return `<h1 tabindex="-1">${esc(i.t)}</h1><p>${line(i.c, i.p)}<br><span class="mute">${line(i.s, i.d ? 'posted ' + ago(i.d) : 'found ' + ago(i.n), [i.f, ...Object.keys(i.also || {})].map(feedName).filter((x, n, a) => x && a.indexOf(x) === n).join(', '), lim)}</span></p>
       ${by ? `<div class="box"><h2>${esc(W('ask', 'Ask someone first'))}</h2><p class="mute">${esc(W('by', 'Do it by'))} ${new Date(by).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}${by < Date.now() ? ' <span class="late">now</span>' : ''}</p></div>` : ''}
       <div class="two">${v ? `<button class="btn ghost" data-undo="${i.k}">Undo</button>` : `<button class="btn ghost" data-skip="${i.k}">${esc(W('skip', 'Skip'))}</button>`}<a class="btn" ${v ? '' : `data-go="${i.k}"`} href="${safe(i.u)}" target="_blank" rel="noopener noreferrer">${v ? 'Open again' : esc(W('go', 'Open'))}</a></div>
-      ${v ? `<p class="mute">${v === 'a' ? esc(W('done', 'Done')) : 'Skipped'} ${ago(B.marks[i.k].at)}</p>` : `<button class="lnk" data-look="${i.k}">Just look</button>`}
+      ${v ? `<p class="mute">${v === 'a' ? esc(W('done', 'Done')) : 'Skipped'} ${ago(markedAt(i))}</p>` : `<button class="lnk" data-look="${i.k}">Just look</button>`}
       ${snips.length ? `<div class="box"><h2>Ready to paste</h2>${snips.map(s => `<div class="copy"><span>${esc(s.l)}</span><button class="lnk" data-copy="${esc(s.k)}" data-k="${i.k}">Copy</button></div>`).join('')}</div>` : ''}
-      ${l.kind === 'groups' ? people(i.c, notes().filter(n => n.c === i.c || n.c === i.g), i.t) : `<a class="lnk" href="#note?c=${encodeURIComponent(i.c)}&r=${encodeURIComponent(i.t)}">${esc(W('talk', 'Add a note'))}</a>`}`;
+      ${l.kind === 'groups' ? people(i.c, notes().filter(n => n.c === i.c || n.c === i.g), i.t) : `${ITEMS.some(x => x !== i && i.c && !mark(x) && id4(x.c) === id4(i.c)) ? `<a class="lnk" style="margin-right:20px" href="#g-${encodeURIComponent(i.c)}">More from ${esc(i.c)}</a>` : ''}<a class="lnk" href="#note?c=${encodeURIComponent(i.c)}&r=${encodeURIComponent(i.t)}">${esc(W('talk', 'Add a note'))}</a>${hide(i.c)}`}`;
   }
-  function queue(l, k) {
-    const all = open(l.id).filter(inPlace).sort(newest), i = k ? item(k) : all[0];
-    const places = (set.places || []).filter(p => B.items.some(x => x.x === l.id && !mark(x) && new RegExp(p.m, 'i').test(x.p || ''))), undo = last && mark(last) && last.x === l.id ? `<p class="mute">${esc(last.t)}: ${mark(last) === 'a' ? esc(W('done', 'Done')) : 'skipped'}. <button class="lnk" data-undo="${last.k}">Undo</button></p>` : '';
-    const chips = places.length ? `<div class="chips"><button data-place="" aria-pressed="${!place}">All</button>${places.map(p => `<button data-place="${esc(p.n)}" aria-pressed="${place === p.n}">${esc(p.n)}</button>`).join('')}</div>` : '';
-    const lines = rows(all.slice(0, 150).map(x => row(x, line(x.c, x.p), ago(x.d || x.n)).replace('<a ', `<a ${i && x.k === i.k ? 'aria-current="true" ' : ''}`)).join(''));
-    const head = `<div class="head"><p class="mute" style="margin:0">${line(l.label, `${all.length} to go`, `${today(l.id)} ${W('done', 'done').toLowerCase()} today`)}</p>${all.length ? `<button class="lnk only" data-aslist>${asList ? 'One at a time' : 'See the list'}</button>` : ''}</div>`;
-    if (!i) { show(`${head}${chips}${undo}<h1>All done</h1><p class="mute">${esc(l.note || 'New ones show up here as they come in.')}</p>`, l.label); return; }
-    show(`${head}${chips}<div class="split"><div class="side"${asList && !k ? ' style="display:block"' : ''}>${lines}</div><div${asList && !k && innerWidth < 900 ? ' hidden' : ''}>${undo}${card(i, l)}</div></div>`, l.label, 'wide');
+  function one(k) {
+    const i = item(k); if (!i) { home(); return; } const l = list(i.x) || set.lists[0], day = from ? [] : plan(), at = day.indexOf(i);
+    const undo = last && last !== i && mark(last) ? `<p class="mute">The last one is ${mark(last) === 'a' ? `marked ${esc(W('done', 'Done').toLowerCase())}` : 'skipped'}. <button class="lnk" data-undo="${last.k}">Undo</button></p>` : '', done = day.filter(mark).length;
+    show(`<div class="head"><a class="lnk" href="#${from}">← ${esc(!from ? W('new', 'Today') : from === 'all' ? W('browse', 'All') : from.startsWith('g-') ? decodeURIComponent(from.slice(2)) : l.label)}</a>${at >= 0 ? `<span class="mute">${done + (mark(i) ? 0 : 1)} of ${day.length}</span>` : ''}</div>${undo}${card(i, l)}`, i.t);
   }
-  const today = x => B.items.filter(i => i.x === x && mark(i) === 'a' && B.marks[i.k].at > Date.parse(iso() + 'T00:00')).length;
-  function one(k) { const i = item(k); if (!i) { home(); return; } const l = list(i.x) || set.lists[0]; if (l.kind === 'queue') { queue(l, k); return; } show(`<a class="lnk" href="#l-${l.id}">← ${esc(l.label)}</a>${card(i, l)}`, i.t); }
   function talks() {
     const all = notes(), a = all.filter(live).sort((x, y) => (x.on || '9').localeCompare(y.on || '9')), z = all.filter(n => !live(n)).sort((x, y) => y.at - x.at);
     show(`<div class="head"><h1>${esc(W('talks', 'Notes'))}</h1><a class="lnk" href="#note">Add</a></div>${a.length ? rows(a.map(noteRow).join('')) : `<p class="mute">${esc(W('notalks', 'Nothing here yet.'))}</p>`}${z.length ? `<h2>Closed</h2>${rows(z.map(noteRow).join(''))}` : ''}`, W('talks', 'Notes'));
@@ -99,6 +138,7 @@
     /* one line for each site, also when it is read in parts */
     const sum = (name, l) => { const add = k => l.reduce((n, s) => n + (s[k] || 0), 0), err = (l.find(s => s.err) || {}).err, needs = l.some(s => s.needs); return { name, err, needs, ok: add('ok'), n: add('n'), all: add('all'), lost: add('lost'), of: l.length, todo: l.filter(s => !s.ok && !s.err && !s.needs).length, bad: !!(err || needs) }; };
     show(`${B.set ? '<a class="lnk" href="#">← Back</a>' : ''}<h1>Settings</h1>${B.set ? `<form id="keys">${[...(set.snips || []), ...(set.ask || [])].map(s => `<label>${esc(s.l)}${s.help ? `<small>${esc(s.help)}</small>` : ''}${s.long ? `<textarea name="${esc(s.k)}" rows="5">${esc(own(s))}</textarea>` : `<input name="${esc(s.k)}" value="${esc(own(s))}" autocomplete="off">`}</label>`).join('')}<button class="btn">Save</button></form>
+      ${Object.keys(B.mute).length ? `<h2>Hidden</h2>${rows(Object.values(B.mute).sort().map(c => `<li><div class="r"><span><b>${esc(c)}</b></span><button class="lnk" data-mute="" data-c="${esc(c)}">Show again</button></div></li>`).join(''))}` : ''}
       <h2>Feeds</h2><p class="mute">${st._ran ? `Checked ${ago(st._ran)}.` : 'Not checked yet.'}${st._used ? ` ${st._used.n} paid searches used this month.` : ''}</p><button class="btn ghost" data-check>Check now</button>${rows([...new Set(names.map(f => f.name))].map(n => sum(n, names.filter(f => f.name === n).map(f => st[f.id] || {}))).sort((a, b) => b.bad - a.bad).map(s => `<li><div class="r"><span><b>${esc(s.name)}</b><small${s.err ? ' class="late"' : ''}>${s.needs ? 'Needs a key' : s.err ? `Not read: ${esc(s.err)}` : s.ok ? `${s.n} kept of ${s.all}${s.lost ? `, ${s.lost} ${s.lost === 1 ? 'page' : 'pages'} failed` : ''}${s.todo ? `, ${s.todo} of ${s.of} parts still to read` : ''}` : 'Not read yet'}</small></span></div></li>`).join(''))}
       ${B.mail.at || B.mail.note ? `<h2>Emails</h2>${B.mail.at ? `<p class="mute">Last one ${ago(B.mail.at)}</p>` : ''}${B.mail.note ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(B.mail.note)}</p>` : ''}` : ''}` : '<p class="mute">The board is empty. Choose its settings file to start.</p>'}
       <form id="file"><label>${B.set ? 'Replace the settings file' : 'Settings file'}<input type="file" accept=".json,application/json" required></label><button class="btn ${B.set ? 'ghost' : ''}">Upload</button></form>`, 'Settings');
@@ -107,49 +147,54 @@
   function go() {
     if (!who || !B) return;
     const [h, q] = decodeURI(location.hash.slice(1)).split('?');
-    nav.hidden = !B.set; if (B.set) nav.firstElementChild.innerHTML = [['', W('new', 'New')], ...set.lists.map(l => ['l-' + l.id, l.label]), ['talks', W('talks', 'Notes')]].map(([id, t]) => { const i = /^k/.test(h) && item(h), at = i ? 'l-' + i.x : /^g-/.test(h) ? 'l-' + set.groupList : /^(t[a-z0-9]{6,}|note)$/.test(h) ? 'talks' : h; return `<a href="#${id}"${at === id ? ' aria-current="page"' : ''}>${esc(t)}</a>`; }).join('');
+    nav.hidden = !B.set; if (B.set) nav.firstElementChild.innerHTML = [['', W('new', 'Today')], ...set.lists.filter(l => l.kind === 'groups').map(l => ['l-' + l.id, l.label]), ['all', W('browse', 'All')], ['talks', W('talks', 'Notes')]].map(([id, t]) => { const gone = h === 'all' || /^k/.test(h) && from === 'all' || /^g-/.test(h) && !set.groups?.some(g => g.n === decodeURIComponent(location.hash.slice(3))), at = gone ? 'all' : /^g-/.test(h) || /^k/.test(h) && from ? 'l-' + set.groupList : /^k/.test(h) ? '' : /^(t[a-z0-9]{6,}|note)$/.test(h) ? 'talks' : h; return `<a href="#${id}"${at === id ? ' aria-current="page"' : ''}>${esc(t)}</a>`; }).join('');
     const l = h.startsWith('l-') && B.set && list(h.slice(2));
-    if (!B.set || h === 'setup') setup(); else if (l) l.kind === 'groups' ? groupList(l) : queue(l); else if (h.startsWith('g-')) group(decodeURIComponent(location.hash.slice(3))); else if (h === 'talks') talks();
+    if (!B.set || h === 'setup') setup(); else if (l) l.kind === 'groups' ? groupList(l) : browse(); else if (h === 'all') browse(); else if (h.startsWith('g-')) group(decodeURIComponent(location.hash.slice(3))); else if (h === 'talks') talks();
     else if (h === 'note') note('', new URLSearchParams(location.hash.split('?')[1])); else if (/^t[a-z0-9]{6,}$/.test(h)) note(h); else if (h === 'add') add(); else if (/^k[a-z0-9]{6,}$/.test(h)) one(h); else home();
   }
-  const top = () => { go(); scrollTo(0, 0); };
+  const top = () => { go(); scrollTo(0, 0); }; 
   async function put(i, v) {
-    const was = B.marks[i.k]; if (v) B.marks[i.k] = { v, at: Date.now(), g: i.g || '' }; else delete B.marks[i.k]; last = v ? i : null;
-    try { await call('POST', { op: 'mark', k: i.k, v, g: i.g || '' }); } catch { if (was) B.marks[i.k] = was; else delete B.marks[i.k]; last = null; go(); toast('That wasn\'t saved. Check your internet.'); }
+    const was = { ...B.marks }, ks = i.ks.slice(0, 20); for (const k of ks) if (v) B.marks[k] = { v, at: Date.now(), g: k === ks[0] ? i.g || '' : '' }; else delete B.marks[k]; last = v ? i : null;
+    try { await call('POST', { op: 'mark', k: ks, v, g: i.g || '' }); } catch { B.marks = was; last = null; go(); toast('That wasn\'t saved. Check your internet.'); }
   }
-  const after = i => { const l = list(i.x); if (l && l.kind === 'queue') { if (location.hash.slice(1) !== 'l-' + l.id) history.replaceState(null, '', '#l-' + l.id); } top(); };
+  /* on to the next one of today, or back to where it was opened */
+  const after = i => { const n = from ? null : plan().filter(x => !mark(x)).sort((a, b) => order(a) - order(b) || best(a, b))[0], to = from || (n ? n.k : ''); if (location.hash.slice(1) !== to) history.replaceState(null, '', '#' + to); top(); };
   app.addEventListener('click', async e => {
     const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
     /* the link itself opens in a new tab; here the next one comes up */
     if ('go' in d) { const i = item(d.go); setTimeout(() => { put(i, 'a'); after(i); }, 50); }
-    else if ('skip' in d) { const i = item(d.skip); put(i, 'x'); after(i); }
+    else if ('skip' in d) { const i = item(d.skip), y = scrollY; put(i, 'x'); if (b.closest('#found')) { $('#found').innerHTML = found(); scrollTo(0, y); } else after(i); }
     else if ('undo' in d) { const i = item(d.undo); await put(i, ''); location.hash === '#' + i.k ? go() : location.hash = i.k; }
     else if ('look' in d) window.open(item(d.look).u, '_blank', 'noopener,noreferrer');
     else if ('copy' in d) { const s = set.snips.find(x => x.k === d.copy); try { await navigator.clipboard.writeText(filled(s, item(d.k))); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); } catch { toast('Copying is blocked in this browser.'); } }
-    else if ('all' in d) { showAll = !!d.all; go(); } else if ('place' in d) { place = d.place; top(); } else if ('aslist' in d) { asList = !asList; if (/^#k/.test(location.hash)) location.hash = 'l-' + item(location.hash.slice(1)).x; else go(); }
+    else if ('all' in d) { showAll = !!d.all; go(); } else if ('place' in d) { place = d.place; shown = 30; browse(); } else if ('which' in d) { which = d.which; shown = 30; browse(); }
+    else if ('next' in d) { const y = scrollY; shown += 30; if ($('#found')) $('#found').innerHTML = found(); else go(); scrollTo(0, y); }
+    else if ('more' in d) { if (await grow(10)) top(); else toast('There is nothing left that fits.'); }
+    else if ('mute' in d) { const c = d.c, k = id4(c), on = !!d.mute; if (on) B.mute[k] = c; else delete B.mute[k]; call('POST', { op: 'mute', k, c: on ? c : '' }).catch(() => toast('That wasn\'t saved. Check your internet.')); toast(on ? `${c} is hidden` : `${c} is back`); if (on) after(); else go(); }
     else if ('back' in d) history.length > 1 ? history.back() : (location.hash = '');
     else if ('del' in d) { const id = $('#note').dataset.id; if (b.textContent !== 'Tap again to delete') { b.textContent = 'Tap again to delete'; return; } try { await call('POST', { op: 'drop', id }); delete B.notes[id]; location.hash = 'talks'; } catch { toast('That didn\'t work. Please try again.'); } }
     else if ('check' in d) { b.disabled = true; b.textContent = 'Checking…'; try { const r = await call('POST', { op: 'check' }); await load(); toast(`${r.fresh} new`); } catch { b.disabled = false; b.textContent = 'Check now'; toast('That didn\'t work. Please try again.'); } }
   });
+  app.addEventListener('input', e => { if (e.target.id === 'q') { words = e.target.value; shown = 30; $('#found').innerHTML = found(); } });
   app.addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), b = e.submitter; if (b) b.disabled = true;
     try {
       if (f.id === 'note') { const id = f.dataset.id || 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); await call('POST', { op: 'note', id, note: v }); B.notes[id] = { ...v, at: Date.now() }; f.dataset.id ? location.hash = 'talks' : history.back(); toast('Saved'); }
-      else if (f.id === 'add') { const { item: i } = await call('POST', { op: 'add', item: v }); if (!item(i.k)) B.items.unshift(i); if (b && b.name === 'a') { await put(i, 'a'); location.hash = 'l-' + i.x; } else location.hash = i.k; }
+      else if (f.id === 'add') { const { item: i } = await call('POST', { op: 'add', item: v }); if (!item(i.k)) { B.items.unshift(i); tidy(); } from = 'all'; if (b && b.name === 'a') { await put(item(i.k), 'a'); location.hash = ''; } else location.hash = i.k; }
       else if (f.id === 'keys') { await call('PUT', { keys: { ...B.keys, ...v } }); B.keys = { ...B.keys, ...v }; toast('Saved'); }
       else if (f.id === 'file') { let s; try { s = JSON.parse(await $('input[type=file]', f).files[0].text()); } catch { throw { code: 'settings' }; } await call('PUT', { settings: s }); await load(); toast('Uploaded. Tap Check now to fill it.'); }
     } catch (x) { toast(x.code === 'settings' ? 'This isn\'t a settings file for the board.' : x.code === 'item' ? 'It needs a title and a link.' : 'That didn\'t work. Please try again.'); }
     finally { if (b) b.disabled = false; }
   });
   const note2 = (p, btn = '') => { nav.hidden = true; show(`<h1>Private page</h1><p class="mute">${p}</p>${btn}`); };
-  async function load() { B = await call('GET'); set = B.set || {}; go(); }
+  async function load() { B = await call('GET'); set = B.set || {}; if (B.set) tidy(); go(); }
   /* this login may open the board, so the site's account menu on this device shows the way here */
   const menu = () => { try { const h = JSON.parse(localStorage.getItem('tml-acct') || '{}'); localStorage.setItem('tml-acct', JSON.stringify({ ...h, n: who.name, e: who.email, a: 1 })); } catch {} };
   async function first() {
     await load(); menu(); since = B.seen || Date.now() - DAY;
     if (B.set) { const q = new URLSearchParams(location.search); if (q.has('url') || q.has('text')) { shared = Object.fromEntries(q); history.replaceState(null, '', '/board.html#add'); } go(); call('POST', { op: 'seen' }).catch(() => {}); }
   }
-  addEventListener('hashchange', top);
+  addEventListener('hashchange', () => { if (!/^#k/.test(location.hash)) shown = 30; top(); });
   /* back after a while: get what came in, unless something is being typed */
   let hid = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (B && B.set && hid && Date.now() - hid > 6e5 && !$('form')) load().catch(() => {}); });
   window.boardOffline = () => note2('This didn\'t load. Check your internet and try again.', '<button class="btn" onclick="location.reload()">Try again</button>');

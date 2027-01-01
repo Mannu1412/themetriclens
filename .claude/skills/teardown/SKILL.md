@@ -8,7 +8,9 @@ argument-hint: "[app name]"
 
 A teardown takes one app, names the number its screens are built to move, shows where that leaks, and offers one fix.
 
-**Needs:** the app ($ARGUMENTS) and the question worth asking about it. For a new one, ask the owner early for real screenshots: list the exact screens, and carry on with the research while you wait.
+**Request:** $ARGUMENTS
+
+**Needs:** the app and the question worth asking about it. If the request is only to check or fix the wiring, go straight to Wiring. For a new one, ask the owner early for real screenshots: list the exact screens, and carry on with the research while you wait.
 
 ## Research and writing (judgement)
 

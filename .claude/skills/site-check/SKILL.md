@@ -8,11 +8,13 @@ argument-hint: "[quick|full]"
 
 Decides whether a change is ready for a pull request or a merge. The script does the checks that never change. You do the looking.
 
+**Request:** $ARGUMENTS (empty means `full`)
+
 **Needs:** the repo with `origin/main` fetched, Python 3, Node 22. `full` and the pictures also need Playwright.
 
 ## Steps
 
-1. Run the script. Use `quick` while you work and `full` once, after the last edit. If $ARGUMENTS names a level, use that.
+1. Run the script. Use `quick` while you work and `full` once, after the last edit. A level named in the request wins.
 
    ```
    python3 tools/check.py full

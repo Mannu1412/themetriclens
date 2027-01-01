@@ -24,7 +24,7 @@ const F={SUM:a=>nums(a).reduce((x,y)=>x+y,0),AVERAGE:a=>{const n=nums(a);if(!n.l
 const cell=(g,c,r)=>{const v=g[r]?.[c];if(v==null)return'';if(typeof v!=='string')return v;if(/^\s*-?\d+(\.\d+)?\s*$/.test(v)&&v===v.trim())return+v;return v};
 function ev(g,src){try{const T=lex(src.trim().replace(/^=/,''));let i=0;const pk=o=>T[i]&&T[i].o===o,eat=o=>{if(!pk(o))throw new Er('#ERROR!');i++};
  const range=r=>{const m=/^([A-Za-z]+)(\d+)(?::([A-Za-z]+)(\d+))?$/.exec(r);const c1=col(m[1]),r1=m[2]-1;if(!m[3])return[[cell(g,c1,r1)]].map(x=>x)&&{v:cell(g,c1,r1)};const c2=col(m[3]),r2=m[4]-1,o=[];for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++){const w=[];for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)w.push(cell(g,c,r));o.push(w)}return{v:o}};
- const prim=lazy=>{const t=T[i++];if(!t)throw new Er('#ERROR!');if('n'in t)return t.n;if('s'in t)return t.s;if(t.r)return range(t.r).v;if(t.c){const[a,b]=t.c.split(':').map(col);return g.map((_,r)=>{const w=[];for(let c=a;c<=b;c++)w.push(cell(g,c,r));return w})}
+ const prim=()=>{const t=T[i++];if(!t)throw new Er('#ERROR!');if('n'in t)return t.n;if('s'in t)return t.s;if(t.r)return range(t.r).v;if(t.c){const[a,b]=t.c.split(':').map(col);return g.map((_,r)=>{const w=[];for(let c=a;c<=b;c++)w.push(cell(g,c,r));return w})}
   if(t.f){if(!pk('(')){if(t.f==='TRUE'||t.f==='FALSE')return t.f==='TRUE';throw new Er('#NAME?')}i++;if(!(t.f in F)&&t.f!=='IF'&&t.f!=='IFERROR'&&t.f!=='IFNA')throw new Er('#NAME?');const a=[];if(!pk(')'))for(;;){if(pk(',')||pk(')'))a.push('');else{let v;try{v=cmp()}catch(e){if(!(e instanceof Er)||e.message==='#ERROR!'||e.message==='#NAME?')throw e;v=e;let d=0;while(T[i]&&!(d===0&&(pk(',')||pk(')')))){if(T[i].o==='(')d++;if(T[i].o===')')d--;i++}}a.push(v)}if(pk(',')){i++;continue}break}eat(')');
    if(t.f==='IFERROR'||t.f==='IFNA')return a[0]instanceof Er?a[1]??'':a[0];if(t.f==='IF'){if(a[0]instanceof Er)throw a[0];const c=one(a[0]);const r=(c===true||(c!==false&&c!==''&&num(c)!==0))?a[1]:a[2]??false;if(r instanceof Er)throw r;return r}
    const bad=a.find(x=>x instanceof Er);if(bad)throw bad;return F[t.f](a)}
@@ -34,7 +34,7 @@ function ev(g,src){try{const T=lex(src.trim().replace(/^=/,''));let i=0;const pk
  const v=cmp();if(i<T.length)throw new Er('#ERROR!');return one(v)}catch(e){if(e instanceof Er)return{e:e.message};return{e:'#ERROR!'}}}
 const shift=(f,dr)=>f.replace(/("[^"]*")|(\$?)([A-Za-z]{1,2})(\$?)(\d+)(?![\d(])/g,(m,q,a,c,b,r)=>q?q:a+c+b+(b?r:+r+dr));
 const parseT=t=>{const m=/^([A-Z]+)(\d+)(?::[A-Z]+(\d+))?$/.exec(t);return{c:col(m[1]),r0:m[2]-1,r1:(m[3]||m[2])-1}};
-const fill=(g,f,t)=>{const h=g.map(r=>r.slice()),o=[];for(let r=t.r0;r<=t.r1;r++)o.push(ev(g,shift(f,r-t.r0)));return o};
+const fill=(g,f,t)=>{const o=[];for(let r=t.r0;r<=t.r1;r++)o.push(ev(g,shift(f,r-t.r0)));return o};
 /* same table with other values, to catch typed-in answers */
 const twist=(g,t)=>g.map((r,i)=>i===0?r:r.map((v,c)=>c===t.c?v:/^\d+(\.\d+)?$/.test(v)&&+v>=100&&+v<100000?String(+v+130*((i*7+c)%5)):v));
 return{ev,fill,shift,parseT,twist,name}})();

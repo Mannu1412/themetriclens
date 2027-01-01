@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs the quick check before a push, and stops a push straight to main, because main goes live at once.
+# Off until you turn it on in your copy:  git config core.hooksPath .githooks
+# Turn it off:                            git config --unset core.hooksPath
+# Push to main on purpose, once:          ALLOW_MAIN_PUSH=1 git push origin main
+none=0000000000000000000000000000000000000000
+sends=
+while read -r _ sha remote _; do
+  if [ "$remote" = refs/heads/main ] && [ "$ALLOW_MAIN_PUSH" != 1 ]; then
+    echo "Stopped: a push to main goes live at once. Open a pull request instead." >&2
+    exit 1
+  fi
+  [ "$sha" = "$none" ] || sends=1
+done
+[ -n "$sends" ] || exit 0 # only deleting a branch
+exec python3 "$(git rev-parse --show-toplevel)/tools/check.py" quick

@@ -113,16 +113,25 @@ export function join(items, set = {}) {
   return out;
 }
 
-const WAIT = 12000, BIG = 8e6, PER_RUN = 40;
+const WAIT = 8000, BIG = 8e6, PER_RUN = 40;
 async function load(feed, keys) {
   let missing = ''; const put = u => u.replace(/\{(\w+)\}/g, (_, k) => { if (!keys[k]) missing = k; return encodeURIComponent(keys[k] || ''); });
   const urls = (feed.pages || [feed.url]).map(put); if (missing) return { needs: missing };
-  const done = await Promise.allSettled(urls.map(async u => {
+  const get = async u => {
     if (!/^https:\/\//.test(u) && !process.env.TEST_FEEDS) throw new Error('not an https address');
     const r = await fetch(u, { signal: AbortSignal.timeout(feed.cost ? 20000 : WAIT), headers: { 'user-agent': 'Mozilla/5.0 (compatible; personal feed reader)', accept: feed.kind !== 'json' ? 'text/html,application/xml' : 'application/json' } });
-    if (!r.ok) throw new Error('answered ' + r.status);
+    if (!r.ok) throw Object.assign(new Error('answered ' + r.status), { again: r.status === 429 || r.status > 499 });
     let b = Buffer.from(await r.arrayBuffer()); if (b[0] === 31 && b[1] === 139) b = gunzipSync(b, { maxOutputLength: 4 * BIG }); if (b.length > (feed.kind === 'xml' ? 4 : 1) * BIG) throw new Error('too big'); return b.toString();
-  }));
+  };
+  /* pages of one site are read one after the other, with a second try when it says that's too fast */
+  const wait = ms => new Promise(k => setTimeout(k, ms)), end = Date.now() + 10000, done = [];
+  if (feed.cost) done.push(...await Promise.allSettled(urls.map(get)));
+  else for (const u of urls) {
+    if (done.length) await wait(300);
+    if (Date.now() > end) { done.push({ status: 'rejected', reason: new Error('too slow') }); continue; }
+    const go = () => get(u).then(value => ({ status: 'fulfilled', value }), reason => ({ status: 'rejected', reason }));
+    let x = await go(); if (x.reason?.again && Date.now() < end) { await wait(1500); x = await go(); } done.push(x);
+  }
   const all = done.filter(x => x.status === 'fulfilled').map(x => x.value), lost = done.length - all.length;
   if (!all.length) throw done[0].reason; return { all, lost };
 }
@@ -153,7 +162,7 @@ export async function readAll(set, keys, old, status, now = Date.now(), force = 
     } catch (e) { st[f.id] = { ...s, at: now, err: String(e.name === 'TimeoutError' ? 'no answer' : e.message).slice(0, 80) }; }
   }));
   const ids = new Map(feeds.map(f => [f.id, f])), since = now - (set.days || 45) * 864e5;
-  const items = join([...have.values()].filter(i => ids.has(i.f) && ((!ids.get(i.f).full && !ids.get(i.f).any && i.d) || i.l) > since).sort((a, b) => a.n - b.n), set).sort((a, b) => b.n - a.n).slice(0, 2400);
+  const items = join([...have.values()].filter(i => ids.has(i.f) && ((!ids.get(i.f).full && !ids.get(i.f).any && i.d) || i.l) > since).sort((a, b) => a.n - b.n), set).sort((a, b) => b.n - a.n).slice(0, 5000);
   const left = new Set(items.map(i => i.k));
   return { items, status: Object.fromEntries(Object.entries(st).filter(([k]) => ids.has(k) || k === '_used')), fresh: fresh.filter(i => left.has(i.k)) };
 }

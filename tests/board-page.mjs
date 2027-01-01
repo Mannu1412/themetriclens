@@ -50,5 +50,6 @@ await open('#ka0000000'); ok('the limit is counted', /3 of 3/.test(await text())
 await open('#g-Acme'); ok('a group says where it is watched', /Watched on: A/.test(await text())); await go('g-Bun'); ok('or that it is not', /nothing yet/.test(await text()));
 await open('#note?c=Acme'); await page.fill('[name=name]', 'Baker'); await page.click('#note .btn:not([type=button])'); await page.waitForTimeout(80); ok('a person is saved', calls.some(c => c.op === 'note' && c.note.name === 'Baker' && c.note.c === 'Acme'));
 await open('?text=' + encodeURIComponent('Seed cake https://m.test/9?id=1')); ok('shared from another app: filled in', await page.inputValue('[name=u]') === 'https://m.test/9?id=1' && await page.inputValue('[name=t]') === 'Seed cake');
+data = fresh(); await open('#setup', { ...data, set: { ...data.set, feeds: [1, 2, 3].map(i => ({ id: 'f' + i, name: 'Mill', of: [] })) }, status: { f1: { ok: 1, n: 2, all: 5 }, f2: { ok: 1, n: 1, all: 4 } } }); ok('a site read in parts is one line', /Mill\s+3 kept of 9, 1 of 3 parts still to read/.test(await text()), await text());
 ok('no script errors', !errors.length, errors.join(' | '));
 console.log(n - bad + '/' + n); await browser.close(); process.exit(bad ? 1 : 0);

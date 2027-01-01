@@ -1,10 +1,12 @@
 /* What the three functions of the private board share. Everything is in board/* in the database, which the rules close to every browser:
      settings {j, owner}  keys {j}  feeds {j}  mail {j}  status {j}  marks {m: {item: {v, at}}, t: {note: {...}}, i: {item: {...}}, seen} */
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { readAll, join } from './feeds.mjs';
 
 export const parse = (s, or) => { try { return JSON.parse(s) ?? or; } catch { return or; } };
-export const read = async (db, id, or) => { const d = await db.get('board/' + id); return d ? parse(d.j, or) : or; };
-export const write = (db, id, o) => db.set('board/' + id, { j: JSON.stringify(o) }, ['j']);
+export const read = async (db, id, or) => { const d = await db.get('board/' + id); return d ? parse(d.j?.startsWith('gz:') ? gunzipSync(Buffer.from(d.j.slice(3), 'base64')).toString() : d.j, or) : or; };
+/* one document holds at most 1 MB, so a long list is packed */
+export const write = (db, id, o) => { const j = JSON.stringify(o); return db.set('board/' + id, { j: j.length < 3e5 ? j : 'gz:' + gzipSync(j).toString('base64') }, ['j']); };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export async function send(to, subject, lines, id) {

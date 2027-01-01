@@ -135,3 +135,12 @@ Sign-up asks for the password twice (`pw`, `pw2`); one Show/Hide switch opens bo
 - **Progress** is in `inviteProgress/{uid}`, one document per person, written by the function only. Deleting an account deletes it. The weekly backup copies both collections.
 - **Tests:** `tests/invite.mjs` tries to get in without an invitation, with fake and expired logins, and straight from the database.
 - `invite.html`, `js/invite.js`, `netlify/functions/invite.mjs` and `tests/invite.mjs` are written in the repo by hand; the generators don't touch them.
+
+## The private board (/board.html)
+
+- **What it is:** a page for one login only: lists of links that come in from feeds, gone through one at a time, and short notes. It isn't in the menu, the sitemap or search, and it is never saved for offline use.
+- **This repo is public, so nothing about its contents belongs in it**, in a pull request or in a commit: not the feeds, the words on the page, or what it is for. All of that is in one settings file, which the owner uploads on the page. Everything is in `board/*` in the database, which the rules close to every browser.
+- **Who gets in:** the first admin who uploads settings owns it. Every other login, admins included, gets nothing.
+- **Feeds:** `netlify/functions/board-check.mjs` reads them every hour from 7 am to 11 pm in India. `netlify/lib/feeds.mjs` explains what a feed looks like in the settings. New items in a list with `tell: true` are emailed to the owner; the first time a feed is read, nothing is sent. Settings on the page shows what each feed brought and which one failed.
+- **Emails (optional):** `netlify/functions/board-mail.mjs` reads emails that Resend receives. Add a webhook in Resend for `email.received` to `/api/board-mail`, and put its signing secret in Netlify as `BOARD_MAIL_SECRET`. Only senders named in the settings are read.
+- **Tests:** `tests/board.mjs` (who gets in, feeds, emails) and `tests/board-page.mjs` (the page). Both use made-up data.

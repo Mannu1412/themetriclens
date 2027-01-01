@@ -1,0 +1,87 @@
+/* The private board: who gets in, reading feeds, and emails, with the local Firebase emulators. All data here is made up. How to run: see rules.mjs */
+import http from 'node:http'; import { generateKeyPairSync, createSign, createHmac } from 'node:crypto';
+import { fromHtml, sift, join, when, keyOf } from '../netlify/lib/feeds.mjs';
+let n = 0, bad = 0; const ok = (t, v, x = '') => { n++; if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', t, v ? '' : typeof x === 'string' ? x : JSON.stringify(x)); };
+const DAY = 864e5, NOW = Date.now();
+
+/* reading a page of links */
+const page = `<style>a{}</style><a href="/recipes/123-plum-cake?ref=1"><img><h3>Plum cake</h3></a><span>Delhi, India</span><a href="/recipes/123-plum-cake">Learn more</a>
+  <a href='/recipes/rye-bread-acme-bakery/9f8e7d6c5b'><b>Rye bread</b><i>Acme Bakery</i><u>Pune</u><s>Posted 30 Dec</s></a><a href="/about">Cake shop</a><a href="javascript:hit()">Cake</a>`;
+const html = fromHtml({ url: 'https://x.test/all', link: '/recipes/', date: 'Posted (\\d+ \\w+)' }, page, /cake|bread/i, NOW);
+ok('page: one item for each address', html.length === 2, html);
+ok('page: title from the text that fits the address', html[0].t === 'Plum cake' && html[0].u === 'https://x.test/recipes/123-plum-cake', html[0]);
+ok('page: the rest of the address is the name', html[1].t === 'Rye bread' && html[1].c === 'Acme Bakery' && html[1].d > NOW - 367 * DAY && html[1].d <= NOW + DAY, html[1]);
+ok('dates', when('1798632787') === 1798632787000 && when('') === 0 && when('soon') === 0 && new Date(when('December 26, 2026')).getDate() === 26);
+
+/* what is kept, and where it goes */
+const set = { title: 'Recipes', days: 45, want: 'cake|bread', not: 'frozen', hide: '^Bad Bakery', near: 'pune|delhi', places: [{ n: 'Pune', m: 'pune' }, { n: 'Delhi', m: 'delhi' }], groups: [{ n: 'Acme' }], groupList: 'best', lists: [{ id: 'best', label: 'Best', kind: 'groups', tell: true }, { id: 'rest', label: 'Rest', kind: 'queue' }], mail: [{ id: 'news', name: 'News', from: 'news.test', list: 'rest', link: '/recipes/' }] };
+const it = (t, c, p, u) => ({ t, c, p, u, d: NOW - DAY });
+const kept = sift(set, { id: 'a', list: 'rest' }, [it('Plum cake', 'Acme Foods', 'Pune', 'https://x.test/1'), it('Plum cake', 'Acme', 'Oslo', 'https://x.test/2'), it('Frozen cake', 'B', 'Pune', 'https://x.test/3'), it('Soup', 'B', 'Pune', 'https://x.test/4'), it('Cake', 'Bad Bakery', 'Pune', 'https://x.test/5'), it('Cake', 'B', 'Oslo', 'https://x.test/6'), { ...it('Old bread', 'B', 'Pune', 'https://x.test/7'), d: NOW - 60 * DAY }], NOW);
+ok('kept: only what the settings ask for', kept.map(i => i.u.slice(-1)).join('') === '16', kept); ok('a named group goes to its own list', kept[0].x === 'best' && kept[0].g === 'Acme' && kept[1].x === 'rest', kept);
+const A = { ...it('Cake', 'Bun Pvt Ltd', 'Pune', 'https://a.test/1'), k: 'ka', f: 'a' }, B = { ...it('Cake', 'Bun', 'Pune, India', 'https://b.test/1'), k: 'kb', f: 'b', own: 1 }, C = { ...B, k: 'kc', u: 'https://b.test/2' };
+let j = join([A, B, C].map(x => ({ ...x })), set); ok('the same thing from two feeds is one, with the better address', j.length === 2 && j[0].k === 'ka' && j[0].u === B.u && j[1].k === 'kc', j);
+j = join([...j, { ...B }], set); ok('and stays one on the next run', j.length === 2, j);
+
+const P = 'demo-tml', AU = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com', F = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`, H = { 'content-type': 'application/json', authorization: 'Bearer owner' };
+const pair = () => generateKeyPairSync('rsa', { modulusLength: 2048 }), google = pair(), other = pair(), pem = k => k.privateKey.export({ type: 'pkcs8', format: 'pem' });
+let feed = { items: [{ name: 'Plum cake', at: 'Pune', link: '/r/1' }] }, down = false, sent = [], post = {}, mailDown = false;
+const srv = http.createServer((q, r) => {
+  let b = ''; q.on('data', d => { b += d; }).on('end', () => {
+    const u = q.url, j = o => r.end(JSON.stringify(o));
+    if (u === '/keys') return j({ keys: [{ ...google.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256' }] });
+    if (u === '/emails') { if (mailDown) { r.statusCode = 500; return r.end('{}'); } sent.push(JSON.parse(b)); return j({ id: 'x' }); }
+    if (u.startsWith('/emails/receiving/')) return j(post);
+    if (u === '/feed') { if (down) { r.statusCode = 503; return r.end(); } return j(feed); }
+    if (u === '/page') return r.end(page);
+    return j({ access_token: 'owner' });
+  });
+}).listen(8198);
+const S = 'http://127.0.0.1:8198', secret = Buffer.from('a secret for tests').toString('base64');
+const load = async f => (await import(new URL(`../netlify/functions/${f}.mjs`, import.meta.url))).default, run = await load('board'), mailIn = await load('board-mail'), hourly = await load('board-check');
+const b64 = x => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url'), sec = () => Math.floor(Date.now() / 1000);
+const token = (uid, o = {}, k = google) => { const b = b64({ alg: 'RS256', kid: 'k1' }) + '.' + b64({ iss: 'https://securetoken.google.com/' + P, aud: P, sub: uid, iat: sec(), auth_time: sec(), exp: sec() + 3600, ...o }); return b + '.' + createSign('RSA-SHA256').update(b).sign(pem(k), 'base64url'); };
+const ask = async (t, method = 'GET', body) => { const r = await run(new Request('http://x/api/board', { method, headers: { ...(t && { authorization: 'Bearer ' + t }) }, ...(body && { body: JSON.stringify(body) }) })); return { s: r.status, o: await r.json(), h: r.headers }; };
+ok('without the key: closed', (await ask('x')).s === 503);
+Object.assign(process.env, { TEST_FEEDS: '1', TEST_RESEND: S, RESEND_API_KEY: 'r', MAIL_FROM: 'a@b.test', BOARD_MAIL_SECRET: 'whsec_' + secret, TEST_TOKEN_URL: S + '/token', TEST_JWKS: S + '/keys', TEST_FIRESTORE: 'http://127.0.0.1:8080', TEST_AUTH: AU, FIREBASE_KEY: JSON.stringify({ private_key: pem(other), client_email: 's@x', project_id: P }) });
+await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${P}/accounts`, { method: 'DELETE', headers: H }); await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${P}/databases/(default)/documents`, { method: 'DELETE' });
+const mk = async email => { const u = await (await fetch(`${AU}/v1/accounts:signUp?key=x`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: 'secret1' }) })).json(); await fetch(`${AU}/v1/projects/${P}/accounts:update`, { method: 'POST', headers: H, body: JSON.stringify({ localId: u.localId, emailVerified: true }) }); return u; };
+const boss = await mk('boss@example.com'), second = await mk('second@example.com'), out = await mk('out@example.com');
+for (const u of [boss, second]) await fetch(F + '/admins/' + u.localId, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { a: { integerValue: '1' } } }) });
+const T = token(boss.localId), feeds = [{ id: 'a', name: 'A', url: S + '/feed', kind: 'json', path: 'items', full: true, map: { t: 'name', c: '=Acme', p: 'at', u: 'link' } }, { id: 'p', name: 'P', url: S + '/page', kind: 'html', link: '/recipes/', list: 'rest' }, { id: 'k', name: 'K', url: S + '/feed?k={code}', kind: 'json', path: 'items', list: 'rest', map: {} }];
+
+/* who gets in */
+ok('nothing in it yet', (await ask(T)).o.set === null); ok('not a settings file', (await ask(T, 'PUT', { settings: { title: 'x' } })).o.error === 'settings');
+ok('no settings yet: the hourly check does nothing', (await hourly(), sent.length === 0));
+ok('settings saved', (await ask(T, 'PUT', { settings: { ...set, feeds } })).s === 200);
+for (const [t, k, s] of [['no login', '', 401], ['signed by someone else', token(boss.localId, {}, other), 401], ['expired', token(boss.localId, { exp: sec() - 1 }), 401], ['a login from before a password reset', token(boss.localId, { auth_time: sec() - 9999 }), 401], ['not an admin', token(out.localId), 403], ['another admin', token(second.localId), 403]])
+  for (const [m, b] of [['GET'], ['PUT', { settings: { ...set, feeds } }], ['POST', { op: 'check' }]]) { const r = await ask(k, m, b); ok(`closed, ${t}: ${m}`, r.s === s && !/Recipes|Best/.test(JSON.stringify(r.o)), r.o); }
+for (const [t, k] of [['its owner', boss.idToken], ['no login', null]]) for (const d of ['board/settings', 'board/marks', 'board']) ok(`database closed to browsers, ${t}: ${d}`, (await fetch(F + '/' + d, { headers: k ? { authorization: 'Bearer ' + k } : {} })).status === 403);
+
+/* feeds */
+let r = await ask(T, 'POST', { op: 'check' }); ok('first check brings everything in', r.o.fresh === 3, r.o); ok('and sends nothing', sent.length === 0);
+r = await ask(T); ok('items come back in their lists', r.o.items.length === 3 && r.o.items.filter(i => i.x === 'best').length === 2, r.o.items); ok('never cached, never indexed', /no-store/.test(r.h.get('cache-control')) && r.h.get('x-robots-tag') === 'noindex');
+ok('a feed without its key says so', r.o.status.k.needs === 'code', r.o.status); ok('feed addresses stay on the server', !/8198\/feed/.test(JSON.stringify(r.o.set)));
+feed.items.push({ name: 'Nut bread', at: 'Delhi', link: '/r/2' }); mailDown = true; r = await ask(T, 'POST', { op: 'check' }); ok('a new one, and the email fails', r.o.fresh === 1 && r.o.sent === 0, r.o);
+mailDown = false; r = await ask(T, 'POST', { op: 'check' }); ok('it is sent on the next run', r.o.fresh === 0 && r.o.sent === 1 && sent[0].to[0] === 'boss@example.com' && /Nut bread/.test(sent[0].subject), { r: r.o, sent });
+r = await ask(T, 'POST', { op: 'check' }); ok('only once', r.o.sent === 0 && sent.length === 1);
+down = true; await ask(T, 'POST', { op: 'check' }); r = await ask(T); ok('a feed that fails keeps its items and says so', r.o.items.length === 4 && /503/.test(r.o.status.a.err), r.o.status);
+down = false; feed.items.shift(); await ask(T, 'POST', { op: 'check' }); r = await ask(T); ok('gone from a complete feed: gone here', r.o.items.length === 3 && !r.o.items.some(i => i.c === 'Acme' && i.t === 'Plum cake'), r.o.items);
+
+/* marks, notes, links added by hand */
+const k = r.o.items[0].k, id = 'tabc1234';
+await Promise.all([ask(T, 'POST', { op: 'mark', k, v: 'a', g: 'Acme' }), ask(T, 'POST', { op: 'note', id, note: { c: 'Acme', name: 'Baker', u: 'javascript:hit()', on: '2027-01-05' } }), ask(T, 'POST', { op: 'seen' })]);
+r = await ask(T); ok('saved at the same time, nothing lost', r.o.marks[k]?.v === 'a' && r.o.notes[id]?.name === 'Baker' && r.o.seen > 0, r.o.marks); ok('only web addresses are kept', r.o.notes[id].u === '');
+await ask(T, 'POST', { op: 'mark', k, v: '' }); await ask(T, 'POST', { op: 'drop', id }); r = await ask(T); ok('undone and deleted', !r.o.marks[k] && !r.o.notes[id]);
+ok('odd names refused', (await ask(T, 'POST', { op: 'mark', k: 'a.b', v: 'a' })).s === 400 && (await ask(T, 'POST', { op: 'note', id: '../x' })).s === 400);
+r = await ask(T, 'POST', { op: 'add', item: { t: 'Seed cake', c: 'Mill', u: 'https://m.test/1?id=4', x: 'rest' } }); ok('a link added by hand', r.o.item.u === 'https://m.test/1?id=4' && r.o.item.k === keyOf(r.o.item.u) && (await ask(T)).o.items.some(i => i.t === 'Seed cake'), r.o);
+ok('without an address: refused', (await ask(T, 'POST', { op: 'add', item: { t: 'x', u: 'data:x' } })).o.error === 'item');
+ok('codes saved', (await ask(T, 'PUT', { keys: { code: ' 7 ', 'a.b': 1 } })).s === 200 && JSON.stringify((await ask(T)).o.keys) === '{"code":"7"}');
+
+/* emails */
+const arrive = async (o = {}, sign = secret, at = sec()) => { const body = JSON.stringify({ type: 'email.received', data: { email_id: 'abcdef12-3456' } }); post = { from: 'News <hi@mail.news.test>', subject: 's', html: '<a href="https://news.test/recipes/fig-cake-oven-co/77?t=1">Fig cake</a>', ...o }; return (await mailIn(new Request('http://x/api/board-mail', { method: 'POST', body, headers: { 'svix-id': 'm1', 'svix-timestamp': String(at), 'svix-signature': 'v1,' + createHmac('sha256', Buffer.from(sign, 'base64')).update(`m1.${at}.${body}`).digest('base64') } }))).status; };
+const has = async t => (await ask(T)).o.items.some(i => i.t === t);
+ok('email with a wrong signature refused', await arrive({}, Buffer.from('no').toString('base64')) === 401 && await arrive({}, secret, sec() - 999) === 401 && !await has('Fig cake'));
+ok('an unknown sender is ignored', await arrive({ from: 'x@notnews.test' }) === 200 && !await has('Fig cake')); ok('a faked sender too', await arrive({ authentication: { dkim: 'fail' } }) === 200 && !await has('Fig cake'));
+ok('links from a known sender come in', await arrive() === 200 && await has('Fig cake')); r = await ask(T); ok('without what follows the question mark', r.o.items.find(i => i.t === 'Fig cake').u === 'https://news.test/recipes/fig-cake-oven-co/77' && r.o.mail.at > 0);
+await arrive({ from: 'forwarding-noreply@google.com', subject: 'Code 123' }); ok('the forwarding code shows on the board', /Code 123/.test((await ask(T)).o.mail.note));
+console.log(n - bad + '/' + n); srv.close(); process.exit(bad ? 1 : 0);

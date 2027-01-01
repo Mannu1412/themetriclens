@@ -1,6 +1,6 @@
 /* The private board: who gets in, reading feeds, and emails, with the local Firebase emulators. All data here is made up. How to run: see rules.mjs */
 import http from 'node:http'; import { gzipSync } from 'node:zlib'; import { generateKeyPairSync, createSign, createHmac } from 'node:crypto';
-import { fromHtml, fromXml, sift, join, when, keyOf } from '../netlify/lib/feeds.mjs';
+import { fromHtml, fromXml, rank, sift, join, when, keyOf } from '../netlify/lib/feeds.mjs';
 let n = 0, bad = 0; const ok = (t, v, x = '') => { n++; if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', t, v ? '' : typeof x === 'string' ? x : JSON.stringify(x)); };
 const DAY = 864e5, NOW = Date.now();
 
@@ -18,6 +18,7 @@ const set = { title: 'Recipes', days: 45, want: 'cake|bread', not: 'frozen', hid
 const it = (t, c, p, u) => ({ t, c, p, u, d: NOW - DAY });
 const kept = sift(set, { id: 'a', list: 'rest' }, [it('Plum cake', 'Acme Foods', 'Pune', 'https://x.test/1'), it('Plum cake', 'Acme', 'Oslo', 'https://x.test/2'), it('Frozen cake', 'B', 'Pune', 'https://x.test/3'), it('Soup', 'B', 'Pune', 'https://x.test/4'), it('Cake', 'Bad Bakery', 'Pune', 'https://x.test/5'), it('Cake', 'B', 'Oslo', 'https://x.test/6'), { ...it('Old bread', 'B', 'Pune', 'https://x.test/7'), d: NOW - 60 * DAY }], NOW);
 ok('kept: only what the settings ask for', kept.map(i => i.u.slice(-1)).join('') === '16', kept); ok('a named group goes to its own list', kept[0].x === 'best' && kept[0].g === 'Acme' && kept[1].x === 'rest', kept);
+const points = rank({ rank: [{ on: 't', m: 'cake', w: 5 }, { on: 'c', m: 'bad', w: -9 }, { on: 'c', m: '(', w: 99 }] }); ok('points add up, a broken pattern is left out', points({ t: 'Plum cake', c: 'Bad' }) === -4 && points({ t: 'x' }) === 0);
 /* the ways sites put the name into an address */
 let j; const town = [/pune|delhi/i], one = (f, h) => fromHtml({ url: 'https://x.test/', link: '/(item|cook)', places: town, ...f }, h, /cake/i, NOW)[0];
 j = one({}, '<a href="/item-77-plum-cake-at-klimb-pune-delhi/"><b>Plum cake</b><i>Pune, Delhi</i><u>Klimb.io</u></a>'); ok('name, then place', j.t === 'Plum cake' && j.c === 'Klimb', j);
@@ -32,7 +33,7 @@ j = join([...j, { ...B }], set); ok('and stays one on the next run', j.length ==
 
 const P = 'demo-tml', AU = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com', F = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`, H = { 'content-type': 'application/json', authorization: 'Bearer owner' };
 const pair = () => generateKeyPairSync('rsa', { modulusLength: 2048 }), google = pair(), other = pair(), pem = k => k.privateKey.export({ type: 'pkcs8', format: 'pem' });
-let hits = 0, feed = { items: [{ name: 'Plum cake', at: 'Pune', link: '/r/1' }] }, down = false, sent = [], post = {}, mailDown = false;
+let hits = 0, busy = 1, feed = { items: [{ name: 'Plum cake', at: 'Pune', link: '/r/1' }] }, down = false, sent = [], post = {}, mailDown = false;
 const srv = http.createServer((q, r) => {
   let b = ''; q.on('data', d => { b += d; }).on('end', () => {
     const u = q.url, j = o => r.end(JSON.stringify(o));
@@ -41,6 +42,7 @@ const srv = http.createServer((q, r) => {
     if (u.startsWith('/emails/receiving/')) return j(post);
     if (u === '/feed') { if (down) { r.statusCode = 503; return r.end(); } return j(feed); }
     if (u.startsWith('/paid')) { hits++; if (/bad/.test(u)) { r.statusCode = 500; return r.end(); } return j({ items: [{ name: 'Oat cake ' + u.slice(-1), at: 'Pune', link: '/p/' + u.slice(-1) + '?track=' + hits }] }); }
+    if (u === '/busy') { if (busy-- > 0) { r.statusCode = 429; return r.end(); } return j({ items: [] }); }
     if (u === '/map.gz') return r.end(gzipSync(xml.replaceAll('cake', 'pie')));
     if (u === '/page') return r.end(page);
     return j({ access_token: 'owner' });
@@ -57,7 +59,7 @@ await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${P}/accounts`, { method
 const mk = async email => { const u = await (await fetch(`${AU}/v1/accounts:signUp?key=x`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: 'secret1' }) })).json(); await fetch(`${AU}/v1/projects/${P}/accounts:update`, { method: 'POST', headers: H, body: JSON.stringify({ localId: u.localId, emailVerified: true }) }); return u; };
 const boss = await mk('boss@example.com'), second = await mk('second@example.com'), out = await mk('out@example.com');
 for (const u of [boss, second]) await fetch(F + '/admins/' + u.localId, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { a: { integerValue: '1' } } }) });
-const T = token(boss.localId), feeds = [{ id: 'a', name: 'A', url: S + '/feed', kind: 'json', path: 'items', full: true, map: { t: 'name', c: '=Acme', p: 'at', u: 'link' } }, { id: 'p', name: 'P', url: S + '/page', kind: 'html', link: '/recipes/', list: 'rest' }, { id: 'z', name: 'Z', url: S + '/map.gz', kind: 'xml', link: '/j/', list: 'none' }, { id: 'k', name: 'K', url: S + '/feed?k={code}', kind: 'json', path: 'items', list: 'rest', map: {} }];
+const T = token(boss.localId), feeds = [{ id: 'a', name: 'A', url: S + '/feed', kind: 'json', path: 'items', full: true, map: { t: 'name', c: '=Acme', p: 'at', u: 'link' } }, { id: 'p', name: 'P', url: S + '/page', kind: 'html', link: '/recipes/', list: 'rest' }, { id: 'b', name: 'B', url: S + '/busy', kind: 'json', path: 'items', map: {} }, { id: 'z', name: 'Z', url: S + '/map.gz', kind: 'xml', link: '/j/', list: 'none' }, { id: 'k', name: 'K', url: S + '/feed?k={code}', kind: 'json', path: 'items', list: 'rest', map: {} }];
 
 /* who gets in */
 ok('nothing in it yet', (await ask(T)).o.set === null); ok('not a settings file', (await ask(T, 'PUT', { settings: { title: 'x' } })).o.error === 'settings');
@@ -70,7 +72,7 @@ for (const [t, k] of [['its owner', boss.idToken], ['no login', null]]) for (con
 /* feeds */
 let r = await ask(T, 'POST', { op: 'check' }); ok('first check brings everything in', r.o.fresh === 3, r.o); ok('and sends nothing', sent.length === 0);
 r = await ask(T); ok('items come back in their lists', r.o.items.length === 3 && r.o.items.filter(i => i.x === 'best').length === 2, r.o.items); ok('never cached, never indexed', /no-store/.test(r.h.get('cache-control')) && r.h.get('x-robots-tag') === 'noindex');
-ok('a feed without its key says so', r.o.status.k.needs === 'code', r.o.status); ok('a packed sitemap is read', r.o.status.z.all === 2, r.o.status.z); ok('feed addresses stay on the server', !/8198\/feed/.test(JSON.stringify(r.o.set)));
+ok('a feed without its key says so', r.o.status.k.needs === 'code', r.o.status); ok('too fast: tried again', r.o.status.b.ok > 0 && !r.o.status.b.err, r.o.status.b); ok('a packed sitemap is read', r.o.status.z.all === 2, r.o.status.z); ok('feed addresses stay on the server', !/8198\/feed/.test(JSON.stringify(r.o.set)));
 feed.items.push({ name: 'Nut bread', at: 'Delhi', link: '/r/2' }); mailDown = true; r = await ask(T, 'POST', { op: 'check' }); ok('a new one, and the email fails', r.o.fresh === 1 && r.o.sent === 0, r.o);
 mailDown = false; r = await ask(T, 'POST', { op: 'check' }); ok('it is sent on the next run', r.o.fresh === 0 && r.o.sent === 1 && sent[0].to[0] === 'boss@example.com' && /Nut bread/.test(sent[0].subject), { r: r.o, sent });
 r = await ask(T, 'POST', { op: 'check' }); ok('only once', r.o.sent === 0 && sent.length === 1);
@@ -84,11 +86,18 @@ await ask(T, 'PUT', { keys: { code: '7', max: '3' } }); await ask(T, 'POST', { o
 await ask(T, 'PUT', { keys: { code: '7', max: '9' } }); await ask(T, 'POST', { op: 'check' }); r = await ask(T); ok('more budget: the rest is read, failed pages are free and shown', hits === 4 && r.o.status._used.n === 3 && r.o.status.slow.lost === 1 && r.o.items.filter(i => /Oat/.test(i.t)).length === 3, { hits, s: r.o.status });
 await ask(T, 'POST', { op: 'check' }); ok('check now does not spend again', hits === 4); ok('the changing part of an address is dropped', (await ask(T)).o.items.every(i => !/track/.test(i.u)));
 
+const few = feed.items; feed.items = Array.from({ length: 4000 }, (_, i) => ({ name: 'Cake with a rather long name, number ' + i, at: 'Pune, Maharashtra, India', link: '/many/of/them/with/a/long/address/that/goes/on/and/on/and/on/' + i }));
+await ask(T, 'POST', { op: 'check' }); r = await ask(T); ok('thousands of items fit', r.o.items.filter(i => /rather long/.test(i.t)).length === 4000, r.o.error || String(r.o.items.length)); feed.items = few; await ask(T, 'POST', { op: 'check' }); r = await ask(T);
+
 /* marks, notes, links added by hand */
 const k = r.o.items[0].k, id = 'tabc1234';
 await Promise.all([ask(T, 'POST', { op: 'mark', k, v: 'a', g: 'Acme' }), ask(T, 'POST', { op: 'note', id, note: { c: 'Acme', name: 'Baker', u: 'javascript:hit()', on: '2027-01-05' } }), ask(T, 'POST', { op: 'seen' })]);
 r = await ask(T); ok('saved at the same time, nothing lost', r.o.marks[k]?.v === 'a' && r.o.notes[id]?.name === 'Baker' && r.o.seen > 0, r.o.marks); ok('only web addresses are kept', r.o.notes[id].u === '');
 await ask(T, 'POST', { op: 'mark', k, v: '' }); await ask(T, 'POST', { op: 'drop', id }); r = await ask(T); ok('undone and deleted', !r.o.marks[k] && !r.o.notes[id]);
+await Promise.all([ask(T, 'POST', { op: 'mark', k: [k, 'kother123'], v: 'a', g: 'Acme' }), ask(T, 'POST', { op: 'plan', d: '2027-01-02', list: k + ',kother123' }), ask(T, 'POST', { op: 'mute', k: 'coven', c: 'Oven' })]); r = await ask(T);
+ok('several addresses of one thing, the day and hidden names', r.o.marks[k].g === 'Acme' && r.o.marks.kother123.v === 'a' && !r.o.marks.kother123.g && r.o.plan.k.includes(k) && r.o.mute.coven === 'Oven', r.o);
+await ask(T, 'POST', { op: 'mark', k: [k, 'kother123'], v: '' }); await ask(T, 'POST', { op: 'mute', k: 'coven', c: '' }); r = await ask(T); ok('and back', !r.o.marks[k] && !r.o.marks.kother123 && !r.o.mute.coven, r.o.marks);
+ok('odd days and names refused', (await ask(T, 'POST', { op: 'plan', d: 'x', list: '' })).s === 400 && (await ask(T, 'POST', { op: 'mute', k: 'a.b', c: 'x' })).s === 400 && (await ask(T, 'POST', { op: 'mark', k: [k, 'a.b'], v: 'a' })).s === 400);
 ok('odd names refused', (await ask(T, 'POST', { op: 'mark', k: 'a.b', v: 'a' })).s === 400 && (await ask(T, 'POST', { op: 'note', id: '../x' })).s === 400);
 r = await ask(T, 'POST', { op: 'add', item: { t: 'Seed cake', c: 'Mill', u: 'https://m.test/1?id=4', x: 'rest' } }); ok('a link added by hand', r.o.item.u === 'https://m.test/1?id=4' && r.o.item.k === keyOf(r.o.item.u) && (await ask(T)).o.items.some(i => i.t === 'Seed cake'), r.o);
 ok('without an address: refused', (await ask(T, 'POST', { op: 'add', item: { t: 'x', u: 'data:x' } })).o.error === 'item');

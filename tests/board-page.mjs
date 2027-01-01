@@ -48,15 +48,15 @@ const h1 = () => page.innerText('#app h1'), list = () => calls.filter(c => c.op 
 await open('', many); ok('1,500 come in, today stays short', /0 of 9 done/.test(await text()) && list().length === 9, (await text()).slice(0, 200));
 ok('the best ranked is in it', list().includes('kz7770000'), list().join());
 const names = (await page.$$eval('.rows a small', e => e.map(x => x.textContent.split(' · ')[0]))).filter(x => /^Oven/.test(x)); ok('one from each name', names.length > 4 && new Set(names).size === names.length, names.join());
-await page.click('.btn.big'); await page.waitForTimeout(40); ok('start opens the first', /Plum/.test(await h1()) && /1 of 9/.test(await text()));
+await page.click('.start'); await page.waitForTimeout(40); ok('start opens the first', /Plum/.test(await h1()) && /1 of 9/.test(await text()));
 await page.click('[data-skip]'); await page.waitForTimeout(40); ok('skip brings the next one', /Cake number 777/.test(await h1()) && /2 of 9/.test(await text()) && calls.at(-1).v === 'x', await h1());
 await page.click('[data-undo]'); await page.waitForTimeout(40); ok('undo brings it back', /Plum/.test(await h1()) && calls.at(-1).v === '');
 await page.click('[data-skip]'); await page.waitForTimeout(40);
 const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click('[data-go]')]); await page.waitForTimeout(150); ok('the main button opens the link and marks it', tab.url() === 'https://m.test/z777' && calls.at(-1).v === 'a' && /Fig cake/.test(await h1()), tab.url()); await tab.close();
 ok('the same thing in three cities is one', /Pune, Delhi and 1 more/.test(await text()));
 fail = true; await page.click('[data-skip]'); await page.waitForTimeout(80); ok('not saved: it stays and says so', /wasn/.test(await page.evaluate(() => window.said))); fail = false; await go(''); ok('and is not counted', /2 of 9/.test(await text()));
-for (let i = 0; i < 7; i++) { await go(''); await page.click('.btn.big'); await page.waitForTimeout(40); await page.click('[data-skip]'); await page.waitForTimeout(40); }
-await go(''); ok('all its addresses are marked together', calls.some(c => c.op === 'mark' && c.k.length === 3)); ok('the day ends', /today done/.test(await text()), (await text()).slice(0, 99));
+for (let i = 0; i < 7; i++) { await go(''); await page.click('.start'); await page.waitForTimeout(40); await page.click('[data-skip]'); await page.waitForTimeout(40); }
+await go(''); ok('all its addresses are marked together', calls.some(c => c.op === 'mark' && c.k.length === 3)); ok('the day ends', /All done/.test(await text()), (await text()).slice(0, 99));
 await page.click('[data-more]'); await page.waitForTimeout(60); ok('and more comes only when asked', list().length > 9 && /9 of 1\d done/.test(await text()), (await text()).slice(0, 99));
 await go('all'); ok('the rest: one line for each name, 30 at a time', (await page.$$('#found li')).length === 30 && /4 more/.test(await text()));
 await page.click('[data-next]'); ok('show more', (await page.$$('#found li')).length === 60);
@@ -70,5 +70,17 @@ await open('#g-Acme'); ok('a group says where it is watched', /Watched on: A/.te
 await open('#note?c=Acme'); await page.fill('[name=name]', 'Baker'); await page.click('#note .btn:not([type=button])'); await page.waitForTimeout(80); ok('a person is saved', calls.some(c => c.op === 'note' && c.note.name === 'Baker' && c.note.c === 'Acme'));
 await open('?text=' + encodeURIComponent('Seed cake https://m.test/9?id=1')); ok('shared from another app: filled in', await page.inputValue('[name=u]') === 'https://m.test/9?id=1' && await page.inputValue('[name=t]') === 'Seed cake');
 data = fresh(); await open('#setup', { ...data, set: { ...data.set, feeds: [1, 2, 3].map(i => ({ id: 'f' + i, name: 'Mill', of: [] })) }, status: { f1: { ok: 1, n: 2, all: 5 }, f2: { ok: 1, n: 1, all: 4 } } }); ok('a site read in parts is one line', /Mill\s+3 kept of 9, 1 of 3 parts still to read/.test(await text()), await text());
+/* with room for it: the list and what is open, side by side */
+for (const w of [820, 1440]) {
+  await page.setViewportSize({ width: w, height: 900 }); const d = fresh(); d.items.push(...Array.from({ length: 60 }, (_, i) => item('w' + i, 'rest', { c: 'Oven ' + i, t: 'Loaf ' + i, r: 60 - i }))); await open('', d);
+  const side = () => page.innerText('.side'), on = () => page.$$eval('.list [aria-current]', l => l.map(x => x.innerText).join());
+  ok(`${w}: today and the first one`, /Plum/.test(await side()) && /Plum/.test(await on()) && /Loaf 0/.test(await page.innerText('.list')));
+  await page.click('.side [data-skip]'); await page.waitForTimeout(40); ok(`${w}: skip moves on beside the list`, /Loaf 0/.test(await side()) && /Loaf 0/.test(await on()) && /1 of 4 done/.test(await text()));
+  await go('all'); await page.evaluate(() => { document.querySelector('.list').scrollTop = 200; }); await page.click('.list a:has-text("Loaf 7")'); await page.waitForTimeout(60); ok(`${w}: opening one keeps the list where it was`, /Loaf 7/.test(await side()) && await page.evaluate(() => document.querySelector('.list').scrollTop) >= 190);
+  await page.click('.side [data-skip]'); await page.waitForTimeout(40); ok(`${w}: then comes the next one in it`, /Loaf 8/.test(await side()), await side());
+  await page.fill('#q', 'loaf 31'); ok(`${w}: search shows its first result`, /Loaf 31/.test(await side()) && await page.evaluate(() => document.activeElement.id === 'q'));
+  await open('#l-best'); await page.click('.side .rows a'); await page.waitForTimeout(40); ok(`${w}: names, then one of theirs`, /← Acme/.test(await side()) && /Acme/.test(await on()), await side());
+  for (const h of ['', 'all', 'l-best', 'g-Acme', 'g-Mill', 'g-' + encodeURIComponent(X), 'kd0000000', 'talks', 't1234567', 'note?c=%22%3E%3Cimg', 'add', 'setup']) { await go(h); const r = await page.evaluate(() => [window.hit, document.querySelectorAll('.evil,#app img,#app a[href^="javascript:"]').length, document.documentElement.scrollWidth - innerWidth, document.querySelectorAll('#app h1').length]); ok(`${w} #${h}: markup stays text, nothing sticks out`, !r[0] && !r[1] && r[2] <= 0 && r[3] > 0, r.join()); }
+}
 ok('no script errors', !errors.length, errors.join(' | '));
 console.log(n - bad + '/' + n); await browser.close(); process.exit(bad ? 1 : 0);

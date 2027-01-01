@@ -38,7 +38,7 @@ SOURCES = [
     (r'<!-- (TD-GEN [a-z0-9-]+) -->', 'teardowns/generators/'),
 ]
 SOURCE_FILES = [(r'^js/tml-auth\.js$', 'tools/firebase/tml-auth.src.js and first-pm-job-build/auth/'), (r'^js/tml-admin\.js$', 'first-pm-job-build/auth/'), (r'^(js/tsk/|courses/tech-skills/)', 'technical-skills-build/'), (r'^netlify/', 'first-pm-job-build/plus/netlify/')]
-DATA = re.compile(r'^(netlify/|tools/(firebase/|restore\.mjs)|package(-lock)?\.json|tests/(rules|mail|backup|invite)\.mjs|tests/emulators/)')
+DATA = re.compile(r'^(netlify/|tools/(firebase/|restore\.mjs)|package(-lock)?\.json|tests/(rules|mail|backup|invite|board)\.mjs|tests/emulators/)')
 
 
 class CannotRun(Exception):

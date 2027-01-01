@@ -4,31 +4,17 @@
      node tests/pages.mjs                            the built site in dist/
      node tests/pages.mjs https://themetriclens.com  the live site (phone width only)
    Analytics and other outside services are blocked, so test visits are never counted. */
-import http from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { join, extname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { serve } from './site.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const live = process.argv[2], AT_ONCE = 4;
 const SIZES = live ? [[390, 844]] : [[390, 844], [820, 1180], [1440, 900]];
 const EXTRA = ['/privacy/', '/terms/', '/profile/', '/practise/', '/done/', '/review.html', '/invite.html'];
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
 const bad = [];
 let base = (live || '').replace(/\/$/, ''), server;
 
-if (!live) {
-  const root = resolve('dist');
-  server = http.createServer(async (q, r) => {
-    let p = join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname));
-    if (!p.startsWith(root)) { r.writeHead(403).end(); return; }
-    if (p.endsWith('/')) p += 'index.html';
-    try { const b = await readFile(p); r.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }).end(b); }
-    catch { r.writeHead(404, { 'content-type': 'text/html' }).end(await readFile(join(root, '404.html'))); }
-  }).listen(0, '127.0.0.1');
-  await new Promise(ok => server.once('listening', ok));
-  base = 'http://127.0.0.1:' + server.address().port;
-}
+if (!live) ({ server, base } = await serve());
 /* the admin page is drawn only after an admin logs in, so its script is read instead */
 if (/[\s"'`.#]ad-[a-z$]/.test(await (await fetch(base + '/js/tml-admin.js')).text().then(t => t.replace(/\/\*[\s\S]*?\*\//g, '')))) bad.push('js/tml-admin.js: ad blockers hide class names that start with ad-');
 const map = await (await fetch(base + '/sitemap.xml')).text();

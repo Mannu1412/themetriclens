@@ -21,7 +21,7 @@ export async function handle(req) {
     if (!set) return say({ set: null });
     const [keys, feeds, mail, status, marks] = await Promise.all([read(db, 'keys', {}), read(db, 'feeds', []), read(db, 'mail', { items: [] }), read(db, 'status', {}), db.get('board/marks')]);
     const { feeds: list = [], mail: senders = [], want, not, ...show } = set;
-    return say({ set: { ...show, feeds: [...list, ...senders].map(f => ({ id: f.id, name: f.name })) }, keys, status, items: together(set, Object.values(marks?.i || {}), feeds, mail.items), mail: { at: mail.at || 0, note: mail.note || '' }, marks: marks?.m || {}, notes: marks?.t || {}, seen: marks?.seen || 0 });
+    return say({ set: { ...show, feeds: [...list, ...senders].map(f => ({ id: f.id, name: f.name, of: f.of || (f.c ? [f.c] : []), cost: f.cost })) }, keys, status, items: together(set, Object.values(marks?.i || {}), feeds, mail.items), mail: { at: mail.at || 0, note: mail.note || '' }, marks: marks?.m || {}, notes: marks?.t || {}, seen: marks?.seen || 0 });
   }
   const raw = await req.text(), b = raw.length < 4e5 ? parse(raw, null) : null;
   if (!b || typeof b !== 'object') return say({ error: 'body' }, 400);

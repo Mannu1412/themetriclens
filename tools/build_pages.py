@@ -210,6 +210,45 @@ def hashed_files(out):
     return lambda page: FILE_RE.sub(one, page)
 
 
+# Big pictures have a lighter .webp copy in shots/w/, made by tools/light_pictures.py. Pages show the copy while from.json
+# says it was made from the .jpg as it is now. Share previews and old links keep the .jpg.
+IMG_JPG = re.compile(r'(<img\b[^>]*\bsrc=")/?shots/([\w-]+)\.jpg(?=")')
+
+
+def light_pictures():
+    at = os.path.join(ROOT, 'shots', 'w', 'from.json')
+    made, ok = json.load(open(at)) if os.path.exists(at) else {}, {}
+
+    def one(m):
+        name = m.group(2)
+        if name not in ok:
+            with open(os.path.join(ROOT, 'shots', name + '.jpg'), 'rb') as f:
+                ok[name] = made.get(name + '.jpg') == hashlib.sha1(f.read()).hexdigest() and os.path.exists(os.path.join(ROOT, 'shots', 'w', name + '.webp'))
+            if not ok[name]:
+                print('note: shots/%s.jpg has no light copy yet (python3 tools/light_pictures.py)' % name)
+        return '%sshots/w/%s.webp' % (m.group(1), name) if ok[name] else m.group(0)
+    return lambda page: IMG_JPG.sub(one, page)
+
+
+# The technical skills course's own files get a hashed name too, so opening the next module doesn't ask the server about each one.
+TSK_RE = re.compile(r'(?<=")/js/tsk/((?:tsk|film|sheet|home)\.(?:css|js))(?:\?v=\w+)?(?=")')
+
+
+def tsk_files(out):
+    done = {}
+
+    def one(m):
+        name = m.group(1)
+        if name not in done:
+            body = open(os.path.join(out, 'js', 'tsk', name), encoding='utf-8').read()  # from out/: its CSS has the night colours
+            base, ext = name.rsplit('.', 1)
+            done[name] = asset_name(body, ext).replace('assets/', 'assets/tsk-%s.' % base)
+            with open(os.path.join(out, done[name]), 'w', encoding='utf-8') as f:
+                f.write(body)
+        return '/' + done[name]
+    return lambda page: TSK_RE.sub(one, page)
+
+
 def hashed_json(out, name):
     """search.json and practice.json: the page asks for the hashed copy."""
     body = open(os.path.join(out, name), encoding='utf-8').read()
@@ -288,10 +327,11 @@ def night(page, out):
 
 def write_pages(out, built):
     os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
+    light, tsk = light_pictures(), tsk_files(out)
     files, data = hashed_files(out), {n: hashed_json(out, n) for n in ('search.json', 'practice.json')}
     fixed = []
     for path, page in built:
-        page = files(lab_files(late_course_css(night(page, out), out), out))
+        page = tsk(files(light(lab_files(late_course_css(night(page, out), out), out))))
         for n, url in data.items():
             page = page.replace("'/%s'" % n, "'%s'" % url)
         fixed.append((path, page))
@@ -299,7 +339,7 @@ def write_pages(out, built):
     for n in ('review.html', 'invite.html', '404.html', 'signin-return.html'):
         p = os.path.join(out, n)
         if os.path.exists(p):
-            t = files(open(p, encoding='utf-8').read())
+            t = tsk(files(open(p, encoding='utf-8').read()))
             with open(p, 'w', encoding='utf-8') as f:
                 f.write(t)
     # the sign-in bundle gets a content-hashed name too, so it can be cached for good

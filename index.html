@@ -1463,7 +1463,12 @@ h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.03em}
 #v-home .layer .on{pointer-events:auto}
 #v-home .hero{padding:clamp(72px,11vh,100px) 24px 15vh;will-change:transform,opacity}
 #v-home .hero .eyebrow{font:400 italic clamp(24px,2.6vw,40px)/1.1 var(--serif);letter-spacing:-.01em;margin-bottom:clamp(14px,2vh,26px);opacity:0;animation:up .9s var(--ease) .15s forwards}
-#v-home #dots{display:block;cursor:default}
+#v-home #dots{display:block;cursor:default;
+/* the same size buildDots() gives it, so the page doesn't move when the script starts */
+--d:min(80vw/75,17px,20vh/9);width:calc(var(--d)*75);height:calc(var(--d)*9 + 40px)}
+@media (max-width:639.98px){#v-home #dots{--d:min(86vw/42,11px,18vh/20);width:calc(var(--d)*42);height:calc(var(--d)*20 + 40px)}}
+@media (max-width:639.98px) and (max-height:699.98px){#v-home #dots{--d:min(86vw/42,11px,14vh/20)}}
+@supports (height:1svh){@media (max-width:639.98px){#v-home #dots{--d:min(86vw/42,11px,18svh/20)}}@media (max-width:639.98px) and (max-height:699.98px){#v-home #dots{--d:min(86vw/42,11px,14svh/20)}}}
 #v-home .hero .lede{max-width:600px;margin:clamp(18px,3vh,34px) auto 0;color:var(--muted);font-size:clamp(15px,1.2vw,18px);opacity:0;animation:up 1s var(--ease) 2.1s forwards}
 #v-home .hero .lede b{color:var(--ink);font-weight:600}
 #v-home .ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;opacity:0;animation:up 1s var(--ease) 2.3s forwards}
@@ -1905,6 +1910,8 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 /* /1:1 SESSIONS */
 </style>
 <style id="site-css">
+/* drawings off the screen hold still (the script adds fa-rest) */
+.fa-rest *{animation-play-state:paused!important}
 /* SITE-CSS: one site. Shared bits for Teardowns, Courses, Guides, Toolkit and About (unlayered, after rd-css) */
 /* home hero: a quiet way into the new course */
 #v-home .hero .hnew{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;margin:0 auto clamp(14px,2.2vh,24px);padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(7,45,89,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:500 14px/1.2 var(--body);color:var(--ink);text-decoration:none;opacity:0;animation:up .9s var(--ease) .05s forwards;transition:background .3s,transform .3s var(--ease)}
@@ -2070,7 +2077,7 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 #v-home .tag.deep+h3{margin-top:10px}
 #v-home #latest h3+p{margin-top:6px}
 .aip-course .aip-outs li::before{top:16px}
-#v-practise .px-prac{margin-left:0;margin-top:32px}
+#v-practise .px-prac{margin-left:0;margin-top:32px;min-height:232px} /* room for the shortest card, so the page doesn't move when it arrives */
 #v-home .cp-prog{justify-content:center}
 /* the dot sits in the space before each item, and is cut off when that item starts a new line */
 .art .byline{margin-left:-28px;clip-path:inset(-12px -12px -12px 23px)}
@@ -6657,14 +6664,20 @@ Thanks,
     if(!calm){
       document.documentElement.classList.add('js');
       const items=document.querySelectorAll('.lead,.pc,.gc,.mk,.tpl,.job,.news,.author,.sec-h,.lens,.fixbox,.nums>div');
-      items.forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=((i%3)*40)+'ms'});
-      const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px 25% 0px',threshold:0});
-      items.forEach(el=>io.observe(el));
+      /* what is on the screen when the page opens stays as it is. Hiding it to fade it in again made the page look slower. The .mk pins still pop in */
+      const io=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting){el.classList.add('in');io.unobserve(el)}
+        else if(!el.classList.contains('rv')){el.style.transitionDelay=(el._i%3)*40+'ms';el.classList.add('rv')}}),{rootMargin:'0px 0px 25% 0px',threshold:0});
+      items.forEach((el,i)=>{el._i=i;io.observe(el)});
       const counted=new WeakSet();
       const count=el=>{if(counted.has(el))return;counted.add(el);const to=+el.dataset.count,t0=performance.now(),d=1100;const step=t=>{const k=Math.min(1,(t-t0)/d),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=v;if(k<1)requestAnimationFrame(step)};el.textContent=0;requestAnimationFrame(step)};
       const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){count(e.target);cio.unobserve(e.target)}}),{threshold:.6});
       document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
     }
+  }
+  {
+    /* drawings that move for ever rest while they are off the screen */
+    const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('fa-rest',!e.isIntersecting)),{rootMargin:'100px'});
+    document.querySelectorAll('.fv-svg').forEach(s=>{if(s.querySelector('[class*="fa-"]'))io.observe(s)});
   }
   {
     const rb=document.getElementById('ricebody');
@@ -6883,9 +6896,9 @@ function buildDots(){
       sx0:(Math.random()-.5)*cols*1.4,sy0:(Math.random()-.5)*rows*3});
   }
 }
-let exitE=0;
+let exitE=0,dMove=true; /* dMove: a dot is still on its way */
 function drawDots(now){
-  const t=(now-t0)/1000;
+  const t=(now-t0)/1000;dMove=t<3.2;
   cx.clearRect(-20,-20,dW+40,dH+60);
   const rr=dS*.2,K={k:C.k,b:C.b,p:C.p,w:C.w,P:C.P}; /* read here so the night switch changes them at once */
   for(const d of D){
@@ -6901,7 +6914,7 @@ function drawDots(now){
     let px=x*dS,py=y*dS;
     const dx=px-mouse.x,dy=py-mouse.y,dd=Math.hypot(dx,dy),R=dS*5;
     let tx=0,ty=0;if(dd<R&&dd>0){const f=(1-dd/R)**2*dS*1.6;tx=dx/dd*f;ty=dy/dd*f}
-    d.ox+=(tx-d.ox)*.18;d.oy+=(ty-d.oy)*.18;
+    d.ox+=(tx-d.ox)*.18;d.oy+=(ty-d.oy)*.18;if(Math.abs(tx-d.ox)+Math.abs(ty-d.oy)>.05)dMove=true;
     px+=d.ox+d.vx*exitE*dS*28;py+=d.oy+d.vy*exitE*dS*28;
     s*=1-exitE*.6;
     if(s<=0.01)continue;
@@ -7078,7 +7091,7 @@ function fit(){
   if(!F.wh)F.wh={k:.52,topY:top+navB+ch*.52*1.14*.5+18,R:baseR*2.4};
   FIT=F;return F;
 }
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{FIT=null});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{FIT=null;dispatchEvent(new Event('tml-wake'))});
 let par={x:0,y:0,tx:0,ty:0};
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;par.tx=e.clientX/vw-.5;par.ty=e.clientY/vh-.5});
 const KF=[[0,'fan'],[.06,'fan'],[.24,'scatter'],[.42,'scatter'],[.57,'wheel'],[1,'wheel']];
@@ -7133,7 +7146,7 @@ const chk=()=>{if(location.hash==='#more'&&!HOME.hidden)setTimeout(()=>{const a=
 function layout(){
   vw=innerWidth;vh=innerHeight;const m=vw<640;
   const rebuild=m!==mob||!CARDS.length;mob=m;
-  sizes();buildDots();if(rebuild)buildCards();SLOT=[];FIT=null;
+  sizes();buildDots();if(rebuild)buildCards();SLOT=[];FIT=null;dispatchEvent(new Event('tml-wake'));
 }
 addEventListener('tml-theme',()=>{if(RM)layout()});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120)});
@@ -7146,12 +7159,18 @@ const SC=[...HOME.querySelectorAll('.sc')];
 const cprev=$('#cprev'),cpL=[...document.querySelectorAll('#cplist li')],cpbar=$('#cpbar');
 const meimg=$('#meimg'),disc=$('#disc'),b1=$('#b1'),b2=$('#b2');
 let last=performance.now(),first=true;
+/* The loop runs only while something moves. Anything that can start a movement wakes it up */
+let going=false,lastY=-1;
+const wake=()=>{if(going)return;going=true;last=performance.now();requestAnimationFrame(frame)};
+['scroll','wheel','pointermove','pointerout','click','keydown','resize','hashchange','tml-theme','tml-wake','pageshow','load'].forEach(n=>addEventListener(n,wake,{passive:true}));
+new ResizeObserver(wake).observe(HOME);
 function setTop(app){if(app===topApp)return;topApp=app;const d=T[app];wt.textContent=d.t;wnum.textContent=d.n;wlab.textContent=d.l;wgo.href='#'+d.h;
   wbox.classList.remove('swap');void wbox.offsetWidth;wbox.classList.add('swap')}
 function frame(now){
   const dt=Math.min(64,now-last);last=now;
-  if(HOME.hidden){requestAnimationFrame(frame);return}
-  par.x+=(par.tx-par.x)*.06;par.y+=(par.ty-par.y)*.06;
+  if(HOME.hidden){going=false;return}
+  let move=first||sOn||scrollY!==lastY;lastY=scrollY;
+  par.x+=(par.tx-par.x)*.06;par.y+=(par.ty-par.y)*.06;if(Math.abs(par.tx-par.x)+Math.abs(par.ty-par.y)>.0005)move=true;
   smooth();
   const sr=story.getBoundingClientRect();
   const p=clamp(-sr.top/(sr.height-vh));
@@ -7162,7 +7181,7 @@ function frame(now){
     hero.style.transform=`translateY(${-p*vh*1.2}px)`;
     hero.style.visibility=p>.11?'hidden':'visible';
     hint.style.opacity=1-sm(0,.02,p);
-    if(exitE<1)drawDots(now);
+    if(exitE<1){drawDots(now);if(dMove)move=true}
     const po=sm(.2,.26,p)*(1-sm(.42,.48,p));
     proc.style.opacity=po;proc.style.visibility=po>.01?'visible':'hidden';
     proc.style.transform=`translateY(${(1-sm(.16,.23,p))*40-sm(.36,.42,p)*40}px)`;
@@ -7177,6 +7196,7 @@ function frame(now){
       const g=target(c,n,p);
       const k=RM?1:1-Math.pow(1-c.w,dt/16.67);
       if(first){c.x=g.x;c.y=g.y;c.rot=g.rot;c.s=g.s;c.o=g.o}
+      if(Math.abs(g.x-c.x)+Math.abs(g.y-c.y)+Math.abs(g.rot-c.rot)>.1||Math.abs(g.s-c.s)+Math.abs(g.o-c.o)>.002)move=true;
       c.x+=(g.x-c.x)*k;c.y+=(g.y-c.y)*k;c.rot+=(g.rot-c.rot)*k;c.s+=(g.s-c.s)*k;c.o+=(g.o-c.o)*Math.min(1,k*1.6);
       c.el.style.transform=`translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) rotate(${c.rot.toFixed(2)}deg) scale(${c.s.toFixed(3)})`;
       c.el.style.opacity=c.o.toFixed(3);
@@ -7200,15 +7220,15 @@ function frame(now){
   const ar=bio.getBoundingClientRect();
   if(ar.top<vh&&ar.bottom>0){const f=clamp((vh*.85-ar.top)/(ar.height+vh*.35));const nOn=Math.floor(f*BCH.length);BCH.forEach((s,i)=>s.classList.toggle('on',i<nOn))}
   // portrait magnet
-  mg.x+=(mg.tx-mg.x)*.08;mg.y+=(mg.ty-mg.y)*.08;
+  mg.x+=(mg.tx-mg.x)*.08;mg.y+=(mg.ty-mg.y)*.08;if(Math.abs(mg.tx-mg.x)+Math.abs(mg.ty-mg.y)>.002)move=true;
   meimg.style.transform=`translateX(-50%) translate(${(mg.x*22).toFixed(2)}px,${(mg.y*12).toFixed(2)}px) rotate(${(mg.x*2).toFixed(2)}deg)`;
   disc.style.transform=`translate(${(-mg.x*14).toFixed(2)}px,${(-mg.y*10).toFixed(2)}px)`;
   b1.style.transform=`translate(${(mg.x*38).toFixed(1)}px,${(mg.y*26).toFixed(1)}px)`;
   b2.style.transform=`translate(${(mg.x*-30).toFixed(1)}px,${(mg.y*-20).toFixed(1)}px)`;
   first=false;
-  requestAnimationFrame(frame);
+  if(move)requestAnimationFrame(frame);else going=false;
 }
-requestAnimationFrame(frame);
+wake();
 })();
 
 /* ===== article extras: lens grid, contents rail, learn nudge ===== */

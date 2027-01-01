@@ -278,9 +278,18 @@ async function saveProfile(u, name) {
   if (nm) d.name = nm;
   await setDoc(doc(db, 'users', u.uid), d, { merge: true });
 }
+/* a learner's own document. The profile page asks for it twice at the same moment, so those two share one request.
+   Only while it's on its way, and only for the same account: every later ask reads it again */
+const asking = {};
+const readUser = uid => {
+  if (asking[uid]) return asking[uid];
+  const p = asking[uid] = getDoc(doc(db, 'users', uid)), done = () => { if (asking[uid] === p) delete asking[uid]; };
+  p.then(done, done);
+  return p;
+};
 async function pullProgress(u) {
-  let cloud = {}, work = {};
-  try { const s = await getDoc(doc(db, 'users', u.uid)); if (s.exists()) { cloud = s.data().progress || {}; work = s.data().work || {}; hasSrc = !!(s.data().stats || {}).src; } } catch (e) { return; }
+  let cloud = {}, work = {}, there = false;
+  try { const s = await readUser(u.uid); there = s.exists(); if (s.exists()) { cloud = s.data().progress || {}; work = s.data().work || {}; hasSrc = !!(s.data().stats || {}).src; } } catch (e) { return; }
   const local = readLocal(), merged = {};
   for (const k of MAPS) if (cloud[k] || local[k]) merged[k] = JSON.stringify(Object.assign({}, parse(cloud[k]), parse(local[k])));
   const cc = parse(cloud['tml-courses']), lc = parse(local['tml-courses']), courses = {};
@@ -310,7 +319,10 @@ async function pullProgress(u) {
   startStats(cloud);
   pulled = true;
   window.dispatchEvent(new Event('tml-progress-sync'));
-  pushProgress(true); sendWork().catch(() => {});
+  /* nothing new on this device: the account has it all already, and saveProfile has noted today's visit */
+  const now = readLocal(), same = there && Object.keys(now).length === Object.keys(cloud).length && Object.keys(now).every(k => now[k] === cloud[k]);
+  if (same) sendStats(); else pushProgress(true);
+  sendWork().catch(() => {});
 }
 
 /* ---------- answers inside technical skills lessons ----------
@@ -578,7 +590,7 @@ const api = {
   async page(id, d) { const u = await fresh(); await setDoc(doc(db, 'certs', id), { ...d, uid: u.uid, at: serverTimestamp() }); track('completion_page', { course: d.c }); },
   dropPage: id => deleteDoc(doc(db, 'certs', id)),
   dropQuestion: id => deleteDoc(doc(db, 'questions', id)),
-  async mail(d) { const r = doc(db, 'users', user.uid); if (d) await setDoc(r, { mail: d }, { merge: true }); else { const s = await getDoc(r); return (s.exists() && s.data().mail) || {}; } }
+  async mail(d) { const r = doc(db, 'users', user.uid); if (d) { await setDoc(r, { mail: d }, { merge: true }); delete asking[user.uid]; } else { const s = await readUser(user.uid); return (s.exists() && s.data().mail) || {}; } }
 };
 
 /* ---------- delete account ---------- */

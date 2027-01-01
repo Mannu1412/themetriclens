@@ -49,10 +49,12 @@ const srv = http.createServer((q, r) => {
   });
 }).listen(8198);
 const S = 'http://127.0.0.1:8198', secret = Buffer.from('a secret for tests').toString('base64');
-const load = async f => (await import(new URL(`../netlify/functions/${f}.mjs`, import.meta.url))).default, run = await load('board'), mailIn = await load('board-mail'), hourly = await load('board-check');
+const load = async f => (await import(new URL(`../netlify/functions/${f}.mjs`, import.meta.url))).default, run = await load('board'), { handle } = await import('../netlify/functions/board.mjs'), mailIn = await load('board-mail'), hourly = await load('board-check');
 const b64 = x => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url'), sec = () => Math.floor(Date.now() / 1000);
 const token = (uid, o = {}, k = google) => { const b = b64({ alg: 'RS256', kid: 'k1' }) + '.' + b64({ iss: 'https://securetoken.google.com/' + P, aud: P, sub: uid, iat: sec(), auth_time: sec(), exp: sec() + 3600, ...o }); return b + '.' + createSign('RSA-SHA256').update(b).sign(pem(k), 'base64url'); };
 const ask = async (t, method = 'GET', body) => { const r = await run(new Request('http://x/api/board', { method, headers: { ...(t && { authorization: 'Bearer ' + t }) }, ...(body && { body: JSON.stringify(body) }) })); return { s: r.status, o: await r.json(), h: r.headers }; };
+const shelf = new Map(), store = () => ({ get: async k => shelf.get(k) || null, set: async (k, v) => { shelf.set(k, v); }, delete: async k => { shelf.delete(k); } });
+const file = (t, id, body, name = '') => handle(new Request('http://x/api/board?file=' + id, { method: body ? 'POST' : 'GET', headers: { ...(t && { authorization: 'Bearer ' + t }), ...(name && { 'x-name': encodeURIComponent(name) }) }, ...(body && { body }) }), store);
 ok('without the key: closed', (await ask('x')).s === 503);
 Object.assign(process.env, { TEST_FEEDS: '1', TEST_RESEND: S, RESEND_API_KEY: 'r', MAIL_FROM: 'a@b.test', BOARD_MAIL_SECRET: 'whsec_' + secret, TEST_TOKEN_URL: S + '/token', TEST_JWKS: S + '/keys', TEST_FIRESTORE: 'http://127.0.0.1:8080', TEST_AUTH: AU, FIREBASE_KEY: JSON.stringify({ private_key: pem(other), client_email: 's@x', project_id: P }) });
 await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${P}/accounts`, { method: 'DELETE', headers: H }); await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${P}/databases/(default)/documents`, { method: 'DELETE' });
@@ -102,6 +104,13 @@ ok('odd names refused', (await ask(T, 'POST', { op: 'mark', k: 'a.b', v: 'a' }))
 r = await ask(T, 'POST', { op: 'add', item: { t: 'Seed cake', c: 'Mill', u: 'https://m.test/1?id=4', x: 'rest' } }); ok('a link added by hand', r.o.item.u === 'https://m.test/1?id=4' && r.o.item.k === keyOf(r.o.item.u) && (await ask(T)).o.items.some(i => i.t === 'Seed cake'), r.o);
 ok('without an address: refused', (await ask(T, 'POST', { op: 'add', item: { t: 'x', u: 'data:x' } })).o.error === 'item');
 ok('codes saved', (await ask(T, 'PUT', { keys: { code: ' 7 ', 'a.b': 1 } })).s === 200 && JSON.stringify((await ask(T)).o.keys) === '{"code":"7"}');
+
+/* files */
+let up = await file(T, 'new', Buffer.from('%PDF-1.7 cake'), '../Plum "cake".exe'), doc = (await up.json()).file; ok('a file is kept, with a clean name', up.status === 200 && doc.name === '..Plum cake.pdf' && shelf.size === 1, doc);
+up = await file(T, doc.id); ok('and comes back the same, only as a download', await up.text() === '%PDF-1.7 cake' && /^attachment/.test(up.headers.get('content-disposition')) && up.headers.get('content-type') === 'application/pdf');
+ok('the board lists it', (await ask(T)).o.files[0].id === doc.id); ok('other kinds and big ones refused', (await file(T, 'new', Buffer.from('<html>hi'), 'a.pdf')).status === 400 && (await file(T, 'new', Buffer.concat([Buffer.from('%PDF'), Buffer.alloc(4e6)]), 'a.pdf')).status === 413 && shelf.size === 1);
+ok('nobody else can read or add one', (await file('', doc.id)).status === 401 && (await file(token(second.localId), doc.id)).status === 403 && (await file(token(second.localId), 'new', Buffer.from('%PDF'), 'a')).status === 403); ok('unknown id', (await file(T, 'f0')).status === 404);
+await handle(new Request('http://x/api/board', { method: 'POST', headers: { authorization: 'Bearer ' + T }, body: JSON.stringify({ op: 'unfile', id: doc.id }) }), store); ok('deleted for good', shelf.size === 0 && !(await ask(T)).o.files.length);
 
 /* emails */
 const arrive = async (o = {}, sign = secret, at = sec()) => { const body = JSON.stringify({ type: 'email.received', data: { email_id: 'abcdef12-3456' } }); post = { from: 'News <hi@mail.news.test>', subject: 's', html: '<a href="https://news.test/recipes/fig-cake-oven-co/77?t=1">Fig cake</a>', ...o }; return (await mailIn(new Request('http://x/api/board-mail', { method: 'POST', body, headers: { 'svix-id': 'm1', 'svix-timestamp': String(at), 'svix-signature': 'v1,' + createHmac('sha256', Buffer.from(sign, 'base64')).update(`m1.${at}.${body}`).digest('base64') } }))).status; };

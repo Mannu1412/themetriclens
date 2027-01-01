@@ -1,6 +1,9 @@
 /* A private page (/board.html) for one person: lists of links from feeds, and short notes. This repo is public, so what it is used for,
    its words, feeds and contents are only in the database. The first admin who puts settings in owns it. Nobody else gets in, admin or not.
-     GET   everything        PUT {settings} or {keys}        POST {op: mark | plan | mute | note | drop | add | seen | check, ...} */
+     GET   everything        PUT {settings} or {keys}        POST {op: mark | plan | mute | note | drop | add | seen | check | unfile, ...}
+     files: GET ?file=id   POST ?file=new with the file as the body and its name in x-name. They are in this project's private storage (Netlify Blobs), never on the site */
+import { randomUUID } from 'node:crypto';
+import { getStore } from '@netlify/blobs';
 import { readKey, connect } from '../lib/google.mjs';
 import { whoIs } from './invite.mjs';
 import { parse, read, write, check, together } from '../lib/board.mjs';
@@ -9,7 +12,10 @@ import { address, keyOf, rank } from '../lib/feeds.mjs';
 const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
 const str = (v, n) => String(v ?? '').slice(0, n);
 
-export async function handle(req) {
+/* what may be stored, by how the file begins, not by what it is called */
+const KINDS = [['pdf', '25504446', 'application/pdf'], ['docx', '504b0304', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ['doc', 'd0cf11e0', 'application/msword']], BIG = 4e6, MANY = 12;
+
+export async function handle(req, files = () => getStore({ name: 'board', consistency: 'strong' })) {
   const key = readKey(); if (!key) return say({ error: 'setup' }, 503);
   const who = await whoIs(req, key.project_id); if (!who) return say({ error: 'login' }, 401);
   const db = await connect(key), [admin, own, acc] = await Promise.all([db.get('admins/' + who.uid), db.get('board/settings'), db.account(who.uid)]);
@@ -17,11 +23,28 @@ export async function handle(req) {
   if (!admin || own && own.owner !== who.uid) return say({ error: 'closed' }, 403);
   const set = own ? parse(own.j, null) : null;
 
+  const file = new URL(req.url).searchParams.get('file');
+  if (file) {
+    if (!set) return say({ error: 'settings' }, 400);
+    const list = await read(db, 'files', []), f = list.find(x => x.id === file);
+    if (req.method === 'GET') {
+      const d = f && await files().get(f.id, { type: 'arrayBuffer' }); if (!d) return say({ error: 'gone' }, 404);
+      return new Response(d, { headers: { 'content-type': KINDS.find(k => k[0] === f.kind)[2], 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(f.name)}`, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } });
+    }
+    if (req.method !== 'POST' || file !== 'new') return say({ error: 'body' }, 400);
+    if (+req.headers.get('content-length') > BIG) return say({ error: 'big' }, 413);
+    const d = await req.arrayBuffer(), head = Buffer.from(d.slice(0, 4)).toString('hex'), kind = KINDS.find(k => k[1] === head);
+    if (d.byteLength > BIG) return say({ error: 'big' }, 413); if (!kind) return say({ error: 'kind' }, 400); if (list.length >= MANY) return say({ error: 'many' }, 400);
+    let name = ''; try { name = decodeURIComponent(req.headers.get('x-name') || ''); } catch {}
+    name = name.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069/\\:*?"<>|]/g, '').replace(/\.\w{1,5}$/, '').trim().slice(0, 100) || 'File';
+    const one = { id: 'f' + randomUUID().replaceAll('-', '').slice(0, 16), name: `${name}.${kind[0]}`, kind: kind[0], size: d.byteLength, at: Date.now() };
+    await files().set(one.id, d); await write(db, 'files', [one, ...list]); return say({ file: one });
+  }
   if (req.method === 'GET') {
     if (!set) return say({ set: null });
-    const [keys, feeds, mail, status, marks] = await Promise.all([read(db, 'keys', {}), read(db, 'feeds', []), read(db, 'mail', { items: [] }), read(db, 'status', {}), db.get('board/marks')]);
+    const [keys, feeds, mail, status, docs, marks] = await Promise.all([read(db, 'keys', {}), read(db, 'feeds', []), read(db, 'mail', { items: [] }), read(db, 'status', {}), read(db, 'files', []), db.get('board/marks')]);
     const { feeds: list = [], mail: senders = [], want, not, rank: points, ...show } = set, score = rank(set);
-    return say({ set: { ...show, feeds: [...list, ...senders].map(f => ({ id: f.id, name: f.name, of: f.of || (f.c ? [f.c] : []), cost: f.cost })) }, keys, status, items: together(set, Object.values(marks?.i || {}), feeds, mail.items).map(i => ({ ...i, r: score(i) })), mute: marks?.h || {}, plan: marks?.plan || null, mail: { at: mail.at || 0, note: mail.note || '' }, marks: marks?.m || {}, notes: marks?.t || {}, seen: marks?.seen || 0 });
+    return say({ set: { ...show, feeds: [...list, ...senders].map(f => ({ id: f.id, name: f.name, of: f.of || (f.c ? [f.c] : []), cost: f.cost })) }, keys, status, files: docs, items: together(set, Object.values(marks?.i || {}), feeds, mail.items).map(i => ({ ...i, r: score(i) })), mute: marks?.h || {}, plan: marks?.plan || null, mail: { at: mail.at || 0, note: mail.note || '' }, marks: marks?.m || {}, notes: marks?.t || {}, seen: marks?.seen || 0 });
   }
   const raw = await req.text(), b = raw.length < 4e5 ? parse(raw, null) : null;
   if (!b || typeof b !== 'object') return say({ error: 'body' }, 400);
@@ -46,6 +69,7 @@ export async function handle(req) {
   if (b.op === 'mute' && /^c[a-z0-9]{1,60}$/.test(b.k)) { await put('h', b.k, str(b.c, 80)); return say({ ok: true }); }
   if (b.op === 'note' && /^t[a-z0-9]{6,16}$/.test(b.id)) { const n = b.note || {}; await put('t', b.id, { c: str(n.c, 80), name: str(n.name, 80), u: address(str(n.u, 600), undefined, true), step: str(n.step, 60), on: str(n.on, 10), txt: str(n.txt, 4000), role: str(n.role, 160), at: now }); return say({ ok: true }); }
   if (b.op === 'drop' && /^t[a-z0-9]{6,16}$/.test(b.id)) { await put('t', b.id, null); return say({ ok: true }); }
+  if (b.op === 'unfile') { const list = await read(db, 'files', []); if (!list.some(f => f.id === b.id)) return say({ error: 'gone' }, 404); await write(db, 'files', list.filter(f => f.id !== b.id)); await files().delete(b.id); return say({ ok: true }); }
   if (b.op === 'seen') { await db.set('board/marks', { seen: now }, ['seen']); return say({ ok: true }); }
   if (b.op === 'add') {
     const i = b.item || {}, u = address(str(i.u, 1400), undefined, true), t = str(i.t, 160).trim(); if (!t || !u) return say({ error: 'item' }, 400);

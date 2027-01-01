@@ -141,8 +141,10 @@
   });
   const note2 = (p, btn = '') => { nav.hidden = true; show(`<h1>Private page</h1><p class="mute">${p}</p>${btn}`); };
   async function load() { B = await call('GET'); set = B.set || {}; go(); }
+  /* this login may open the board, so the site's account menu on this device shows the way here */
+  const menu = () => { try { const h = JSON.parse(localStorage.getItem('tml-acct') || '{}'); localStorage.setItem('tml-acct', JSON.stringify({ ...h, n: who.name, e: who.email, a: 1 })); } catch {} };
   async function first() {
-    await load(); since = B.seen || Date.now() - DAY;
+    await load(); menu(); since = B.seen || Date.now() - DAY;
     if (B.set) { const q = new URLSearchParams(location.search); if (q.has('url') || q.has('text')) { shared = Object.fromEntries(q); history.replaceState(null, '', '/board.html#add'); } go(); call('POST', { op: 'seen' }).catch(() => {}); }
   }
   addEventListener('hashchange', top);

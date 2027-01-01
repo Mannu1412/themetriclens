@@ -24,7 +24,7 @@ await ctx.route(() => true, (r, q) => {
     calls.push(q.postDataJSON()); return fail ? r.fulfill({ status: 500, json: { error: 'server' } }) : r.fulfill({ json: { ok: true } });
   }
   if (u.pathname === '/js/board.js') return r.fulfill({ contentType: 'text/javascript', body: js });
-  if (u.pathname === '/js/tml-auth.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.tmlAuth={token:async()=>"t",toast:t=>{window.said=t}};dispatchEvent(new CustomEvent("tml-auth-change",{detail:new URLSearchParams(location.search).has("out")?null:{uid:"u"}}))' });
+  if (u.pathname === '/js/tml-auth.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.tmlAuth={token:async()=>"t",toast:t=>{window.said=t}};dispatchEvent(new CustomEvent("tml-auth-change",{detail:new URLSearchParams(location.search).has("out")?null:{uid:"u",name:"N",email:"e@x.test"}}))' });
   return u.pathname === '/board.html' ? r.fulfill({ contentType: 'text/html', body: html }) : r.fulfill({ status: 404, body: '' });
 });
 const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -33,8 +33,9 @@ const text = () => page.evaluate(() => document.getElementById('app').innerText)
 
 await open('?out'); ok('without a login: nothing, and no menu', /nothing here/i.test(await text()) && !await page.isVisible('#nav') && calls.length === 0);
 await open('', { status0: 403 }); ok('another account: nothing', /nothing here/i.test(await text()));
-await open('', { set: null }); ok('empty board asks for its settings', /settings file/i.test(await text()));
-await open(); ok('new: what is due, the best, and the queue', /Due[\s\S]*Best[\s\S]*Plum[\s\S]*3 to go through/.test(await text()), await text());
+await open('', { set: null }); await page.evaluate(() => localStorage.clear()); ok('empty board asks for its settings', /settings file/i.test(await text()));
+ok('and no way in on the menu', !await page.evaluate(() => localStorage.getItem('tml-acct')));
+await open(); ok('its owner gets a link to it in the account menu', await page.evaluate(() => JSON.parse(localStorage.getItem('tml-acct')).a === 1)); ok('new: what is due, the best, and the queue', /Due[\s\S]*Best[\s\S]*Plum[\s\S]*3 to go through/.test(await text()), await text());
 for (const h of ['', 'l-best', 'l-rest', 'g-Acme', 'kd0000000', 'ka0000000', 'talks', 't1234567', 'note?c=%22%3E%3Cimg', 'add', 'setup']) {
   await go(h); const s = await page.evaluate(() => ({ hit: window.hit, evil: document.querySelectorAll('.evil,#app img').length, js: document.querySelectorAll('#app a[href^="javascript:"]').length, h1: !!document.querySelector('#app h1'), wide: document.documentElement.scrollWidth - innerWidth }));
   ok(`#${h}: markup stays text, fits the phone`, !s.hit && !s.evil && !s.js && s.h1 && s.wide <= 0, JSON.stringify(s));

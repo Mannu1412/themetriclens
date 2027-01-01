@@ -7583,7 +7583,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     const LINKS = [['#profile', 'Your courses'], ['#pf-projects', 'Your projects'], ['#pf-notes', 'Notes and saved lessons'], ['/practise/', 'Practise'], ['#pf-account', 'Account settings']];
     let menuOpen = false;
     function paintNav(u) {
-      const a = u && u.a, links = LINKS.concat(a ? [['/review.html', 'Learners and answers']] : []);
+      const a = u && u.a, links = LINKS.concat(a ? [['/board.html', 'My board'], ['/review.html', 'Learners and answers']] : []);
       if (!u) {
         box.innerHTML = '<button type="button" class="nav-login" data-acct-login>Log in</button>';
         mob.innerHTML = '<button type="button" class="m-login" data-acct-login>Log in</button><span class="m-note">Free account for courses</span>';
@@ -7593,7 +7593,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
       box.innerHTML = `<button type="button" class="nav-av" aria-haspopup="true" aria-expanded="${menuOpen}" aria-label="Your account: ${esc(u.n)}"><span>${initial(u.n)}</span></button>`
         + `<div class="acct-menu" role="menu" ${menuOpen ? '' : 'hidden'}><div class="acct-who"><b>${esc(u.n)}</b><span>${esc(u.e || '')}</span></div>${items}</div>`;
       mob.innerHTML = `<a class="m-who" href="#profile"><span class="nav-av" aria-hidden="true"><span>${initial(u.n)}</span></span><span><b>${esc(u.n)}</b><small>Your profile</small></span></a>`
-        + `<div class="m-alinks">${a ? '<a class="w" href="/review.html">Learners and answers</a>' : ''}<a href="#pf-projects">Projects</a><a href="#pf-notes">Notes</a><a href="/practise/">Practise</a><a href="#pf-account">Account</a><a class="w" href="#" data-px-news>What's new</a></div>`
+        + `<div class="m-alinks">${a ? '<a class="w" href="/board.html">My board</a><a class="w" href="/review.html">Learners and answers</a>' : ''}<a href="#pf-projects">Projects</a><a href="#pf-notes">Notes</a><a href="/practise/">Practise</a><a href="#pf-account">Account</a><a class="w" href="#" data-px-news>What's new</a></div>`
         + `<button type="button" class="m-out" data-fpj-auth="out" data-acct-out>Log out</button>`;
     }
     const setMenu = o => {

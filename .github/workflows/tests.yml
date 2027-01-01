@@ -23,6 +23,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/pages.mjs
       - run: node tests/courses.mjs
+      - run: node tests/admin.mjs
   data:
     name: Accounts, emails and backup
     runs-on: ubuntu-latest

@@ -519,7 +519,7 @@ function wireSubmit(box) {
     try {
       await user.reload(); user = auth.currentUser; await user.getIdToken(true);
       const ref = doc(db, 'submissions', subId(user.uid, box.dataset.k));
-      const data = { uid: user.uid, k: box.dataset.k, lesson: box.dataset.n, title: box.dataset.t, name: user.displayName || '', email: user.email || '', answer: answer.slice(0, 15000), link: link.slice(0, 500), status: 'submitted', submittedAt: serverTimestamp() };
+      const data = { uid: user.uid, k: box.dataset.k, lesson: box.dataset.n, title: box.dataset.t, name: (user.displayName || '').slice(0, 100), email: user.email || '', answer: answer.slice(0, 15000), link: link.slice(0, 500), status: 'submitted', submittedAt: serverTimestamp() };
       await setDoc(ref, data, { merge: true });
       delete form.dataset.touched; keepDraft(box.dataset.k, {});
       const s = await getDoc(ref);
@@ -545,7 +545,7 @@ function paintCourseSubs(u, subs) {
 }
 
 /* ---------- questions, reviews, completion pages, email choices (used by plus.js) ---------- */
-const own = async (c, u = user) => (await getDocs(query(collection(db, c), where('uid', '==', u.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
+const own = async (c, u = user) => (await getDocs(query(collection(db, c), where('uid', '==', u.uid)))).docs.map(d => ({ ...d.data(), id: d.id }));
 /* verified again right before writing, so someone who has just clicked the link in their inbox isn't refused */
 const fresh = async () => { await user.reload(); user = auth.currentUser; await user.getIdToken(true); if (!user.emailVerified) { const e = new Error(); e.code = 'tml/verify'; throw e; } return user; };
 /* the database rules allow 10 questions in 24 hours for one account (limits/{uid} counts them). Keep the two numbers the same */
@@ -617,7 +617,8 @@ async function reviewPage(u) {
     el.innerHTML = '<p>This page is only for Mayank. Your courses are on your profile.</p><p><a class="btn" href="/profile/">Go to your courses</a> <button class="btn ghost" data-fpj-auth="out">Log out</button></p>';
     return;
   }
-  const all = async c => (await getDocs(collection(db, c))).docs.map(d => ({ id: d.id, ...d.data() }));
+  /* the real id goes last: a document can hold a field called id too */
+  const all = async c => (await getDocs(collection(db, c))).docs.map(d => ({ ...d.data(), id: d.id }));
   try {
     const m = await import(window.TML_ADMIN || '/js/tml-admin.js');
     m.start(el, {

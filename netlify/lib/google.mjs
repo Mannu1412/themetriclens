@@ -65,6 +65,8 @@ export async function connect(key) {
       try { await call(path(p) + (over ? '' : '?currentDocument.exists=false'), 'PATCH', { fields }); return true; } catch (e) { if (!over && (e.status === 409 || e.status === 400 || e.status === 412) && await this.get(p)) return false; throw e; }
     },
     async addPeople(users) { return (await call(accounts.replace(':lookup', ':batchCreate'), 'POST', { users, allowOverwrite: false })).error || []; },
+    /* one account as Firebase has it now, or null if it's gone */
+    async account(uid) { return ((await call(accounts, 'POST', { localId: [uid] })).users || [])[0] || null; },
     /* the real, confirmed email address of each account. What a learner's own document says is never trusted for this */
     async emails(uids) {
       const out = {}, all = [...new Set(uids)];
@@ -75,7 +77,7 @@ export async function connect(key) {
 }
 
 const val = v => v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, val(x)])) : 'integerValue' in v ? +v.integerValue : 'nullValue' in v ? null : v.arrayValue ? (v.arrayValue.values || []).map(val) : Object.values(v)[0];
-const doc = d => ({ id: d.name.split('/').pop(), ...val({ mapValue: { fields: d.fields || {} } }) });
+const doc = d => ({ ...val({ mapValue: { fields: d.fields || {} } }), id: d.name.split('/').pop() }); /* the real id last: a document can hold a field called id too */
 const put = v => v instanceof Date ? { timestampValue: v.toISOString() } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? { integerValue: String(Math.round(v)) } : v && typeof v === 'object' ? { mapValue: { fields: enc(v) } } : { stringValue: String(v ?? '') };
 const enc = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, put(v)]));
 

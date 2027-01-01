@@ -9,7 +9,7 @@
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const changed = () => window.dispatchEvent(new Event('tml-progress-change'));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const ids = window.TSK_IDS || [], total = ids.length;
+  const ids = window.TSK_IDS || [];
   const href = n => '#tsk' + n.replace('.', '-');
   const of = p => ids.filter(n => n.split('.')[0] === String(p));
   const catEl = $('#tsk-cat'), CAT = catEl ? JSON.parse(catEl.textContent) : null;

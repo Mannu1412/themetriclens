@@ -1,8 +1,10 @@
 /* Course progress in the browser, signed out: ticking lessons, badges, Continue, portfolio, the completion card and reset.
    Break into PM and AI PM must behave the same way, so both go through the same steps.
-   Also checks that the profile and the technical skills course agree on which lessons a learner's path needs.
+   Also checks that the profile, the admin page and the technical skills course agree on which lessons a learner's path needs,
+   and that the admin page and the email job agree on when to nudge someone.
      node tests/courses.mjs        the built site in dist/ */
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { serve } from './site.mjs';
 
@@ -129,12 +131,16 @@ async function course(C) {
   await page.context().close();
 }
 
-/* which lessons count is worked out on the course page (tskNeed) and again on the profile: they must agree for every path */
+/* which lessons count is worked out on the course page (tskNeed), on the profile and on the admin page: they must agree for every path */
 async function paths() {
   let page = await open('/tech-skills/');
   const ports = [{}, ...['pm', 'ops', 'mkt', 'sales', 'other'].map(path => ({ path })), { path: 'mkt', skip5: '0' }, { skip4: '1' }, { path: 'pm', skip4: '1', skip6: '0' }];
   const need = await page.evaluate(l => l.map(p => tskNeed(p)), ports);
   await page.context().close();
+  page = await open('/review.html');
+  const admin = await page.evaluate(async l => { const { needed } = await import('/js/tml-admin.js'); return l.map(p => needed('tsk', { 'tml-tsk-port': JSON.stringify(p) })); }, ports);
+  await page.context().close();
+  assert.deepEqual(admin, need, 'the admin page counts the same lessons');
   assert.ok(new Set(need.map(l => l.length)).size > 2, 'paths leave out different lessons');
   for (let i = 0; i < ports.length; i++) {
     const say = async done => { const p = await open('/profile/', { 'tml-tsk-port': ports[i], 'tml-tsk-done': all(done) }); const t = await text(p, '.pc-card[data-course=tsk] [data-pc-status]'); await p.context().close(); return t; };
@@ -142,7 +148,15 @@ async function paths() {
   }
 }
 
-const runs = [...COURSES.map(C => [C.id, () => course(C)]), ['paths', paths]];
+/* when to nudge someone who went quiet is written in the admin page and in the email job */
+async function nudges() {
+  const read = async f => { const s = await readFile(new URL('../' + f, import.meta.url), 'utf8'); return ['QUIET', 'GAP', 'NUDGES'].map(k => +(s.match(new RegExp(`\\b${k} = (\\d+)`)) || [])[1]); };
+  const [admin, mail] = await Promise.all(['js/tml-admin.js', 'netlify/functions/mail.mjs'].map(read));
+  assert.ok(admin.every(n => n > 0), 'found the numbers');
+  assert.deepEqual(admin, mail);
+}
+
+const runs = [...COURSES.map(C => [C.id, () => course(C)]), ['paths', paths], ['nudges', nudges]];
 const out = await Promise.allSettled(runs.map(r => r[1]()));
 await browser.close(); server.close();
 out.forEach((o, i) => console.log(runs[i][0] + ': ' + (o.status === 'fulfilled' ? 'all good' : o.reason.stack)));

@@ -24,16 +24,16 @@ async function googleKey(kid) {
   }
   return keys.find(k => k.kid === kid);
 }
-/* the user id in a Firebase login token, or '' if anything about it is wrong */
+/* the user id in a Firebase login token and when they logged in, or null if anything about it is wrong */
 export async function whoIs(req, project) {
   const t = (req.headers.get('authorization') || '').replace(/^Bearer /, '').split('.');
-  if (t.length !== 3) return '';
+  if (t.length !== 3) return null;
   const open = s => parse(Buffer.from(s, 'base64url').toString(), {}), head = open(t[0]), b = open(t[1]), now = Date.now() / 1000;
-  if (head.alg !== 'RS256' || !head.kid) return '';
+  if (head.alg !== 'RS256' || !head.kid) return null;
   const jwk = await googleKey(head.kid);
-  if (!jwk || !createVerify('RSA-SHA256').update(t[0] + '.' + t[1]).verify(createPublicKey({ key: jwk, format: 'jwk' }), t[2], 'base64url')) return '';
-  if (b.aud !== project || b.iss !== 'https://securetoken.google.com/' + project || !(b.exp > now) || !(b.iat <= now + 300)) return '';
-  return typeof b.sub === 'string' && /^[\w-]{1,128}$/.test(b.sub) ? b.sub : '';
+  if (!jwk || !createVerify('RSA-SHA256').update(t[0] + '.' + t[1]).verify(createPublicKey({ key: jwk, format: 'jwk' }), t[2], 'base64url')) return null;
+  if (b.aud !== project || b.iss !== 'https://securetoken.google.com/' + project || !(b.exp > now) || !(b.iat <= now + 300)) return null;
+  return typeof b.sub === 'string' && /^[\w-]{1,128}$/.test(b.sub) ? { uid: b.sub, at: +b.auth_time || 0 } : null;
 }
 
 const clean = l => [...new Set(l.map(e => String(e).trim().toLowerCase()).filter(Boolean))];
@@ -42,15 +42,17 @@ const MOD = /^m\d{1,2}$/;
 export async function handle(req) {
   const key = readKey();
   if (!key) return say({ error: 'setup' }, 503);
-  const uid = await whoIs(req, key.project_id);
+  const who = await whoIs(req, key.project_id), uid = who && who.uid;
   if (!uid) return say({ error: 'login' }, 401);
   const db = await connect(key), read = async (id, or) => { const d = await db.get('invites/' + id); return d ? parse(d.j, or) : or; };
   const write = (id, o) => db.set('invites/' + id, { j: JSON.stringify(o) }, ['j']);
   /* their own progress, whatever the list says today */
   if (req.method === 'DELETE') { await db.drop('inviteProgress/' + uid); return say({ ok: true }); }
 
-  const [admin, access, mails] = await Promise.all([db.get('admins/' + uid), read('access', { emails: [] }), db.emails([uid])]);
-  const mail = (mails[uid] || '').toLowerCase();
+  const [admin, access, acc] = await Promise.all([db.get('admins/' + uid), read('access', { emails: [] }), db.account(uid)]);
+  /* a token lives for up to an hour, so ask Firebase too: the account may be deleted or switched off, or its password changed since */
+  if (!acc || acc.disabled || who.at < (+acc.validSince || 0)) return say({ error: 'login' }, 401);
+  const mail = (acc.emailVerified && acc.email || '').toLowerCase();
   const inside = !!admin || !!mail && access.emails.includes(mail), part = new URL(req.url).searchParams.get('part') || 'home';
   if (req.method === 'GET' && part === 'card') {
     const [c, p] = inside ? await Promise.all([read('course', null), db.get('inviteProgress/' + uid)]) : [];

@@ -19,7 +19,6 @@ SUBJECT = ':where(%s,%s *):not(:where(%s,:where(%s) *))' % (ON, ON, ISLAND, ISLA
 LIGHT = {'bg': '#dbf2fc', 'ink': '#072d59', 'ink2': '#0b3b70', 'deep': '#04203f', 'mute': '#3e5677', 'muted': '#4a6585', 'line': '#b3d8ee',
          'soft': '#ecf8fe', 'blue': '#072d59', 'red': '#e0156a', 'pink': '#ff2e7e', 'hl': '#ffc2d8', 'paper': '#f5fbff', 'white': '#fff',
          'sky': '#7cc4ec', 'sky2': '#bfe6fa', 'blush': '#ffe3ee', 'pinkf': '#e0156a', 'pinkt': '#c40f5b', 'pink-fill': '#e0156a', 'pink-text': '#c8105c'}
-PINKS = {'red', 'pink', 'pinkf', 'pinkt', 'pink-fill', 'pink-text'}
 TEXT = {'color', 'fill', 'stroke', 'caret-color', '-webkit-text-stroke', '-webkit-text-fill-color', 'text-decoration-color', 'text-decoration', 'outline', 'outline-color'}
 LINE = re.compile(r'^(border|column-rule|accent)')
 COLOUR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|var\(--([\w-]+)\)|\b(?:white|black)\b')

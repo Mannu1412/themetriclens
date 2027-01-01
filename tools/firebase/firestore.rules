@@ -8,7 +8,14 @@ service cloud.firestore {
 
     // a learner's profile and synced progress
     match /users/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      // no other user ID inside it, and only the login's own email. An older email that is already there may stay
+      function own() {
+        let d = request.resource.data;
+        return !('id' in d)
+          && (!('email' in d) || d.email == request.auth.token.get('email', '') || (resource != null && d.email == resource.data.get('email', '')));
+      }
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && own();
       allow read: if isAdmin();
     }
 
@@ -20,13 +27,17 @@ service cloud.firestore {
           && d.uid == request.auth.uid
           && id == request.auth.uid + '_' + d.k
           && d.k is string && d.k.matches('m[0-9]{1,2}')
+          && d.lesson is string && d.lesson.matches('[0-9]{1,2}[.][0-9]{1,2}')
+          && d.title is string && d.title.size() <= 200 && d.name is string && d.name.size() <= 200
+          && d.email == request.auth.token.email && d.submittedAt == request.time
           && d.answer is string && d.answer.size() <= 15000
           && d.link is string && d.link.size() <= 500
           && d.status == 'submitted';
       }
       allow get: if signedIn() && (id.matches(request.auth.uid + '_m[0-9]{1,2}') || isAdmin());
       allow list: if isAdmin();
-      allow create: if ownerWrite() && !('feedback' in request.resource.data);
+      allow create: if ownerWrite() && request.resource.data.keys()
+                          .hasOnly(['uid', 'k', 'lesson', 'title', 'name', 'email', 'answer', 'link', 'status', 'submittedAt']);
       allow update: if (ownerWrite() && request.resource.data.diff(resource.data).affectedKeys()
                           .hasOnly(['answer', 'link', 'status', 'submittedAt', 'name', 'email', 'title', 'lesson']))
                     || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys()

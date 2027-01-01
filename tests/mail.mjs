@@ -27,4 +27,9 @@ const wk1=now+7*864e5+36e5;await run(wk1);const s2=box.slice(c0).find(b=>/priya/
 const link=/<(.*?)>/.exec(p1.headers['List-Unsubscribe'])[1];let r=await stop(new Request(link));ok('opening changes nothing',r.status===200&&/Stop these emails\?/.test(await r.text())&&!(await get('users/'+priya)).mail);r=await stop(new Request(link,{method:'POST'}));ok('button stops them',/Done/.test(await r.text())&&(await get('users/'+priya)).mail.mapValue.fields.nudge.booleanValue===false&&!!(await get('users/'+priya)).name);
 r=await stop(new Request(link.replace(priya,neu),{method:'POST'}));ok('someone else\'s link refused',r.status===400);r=await stop(new Request(link.replace('t=nudge','t=x')));ok('bad kind refused',r.status===400);
 
+/* what a learner writes in their own document can't stop the emails for others, or send or stop an email for someone else */
+{const t2=now+40*864e5,d=x=>new Date(t2-x*864e5);const plain=await user('Plain P',{updatedAt:d(5),progress:pr({'0.1':1},'0.1',-35)});await user('Odd O',{updatedAt:d(4),progress:{'tml-tsk-last':'1.1','tml-tsk-port':'{"path":"constructor"}'}});
+const quiet=await user('Quiet Q',{updatedAt:d(5),mail:{nudge:false}});const fan=await user('Fan F',{updatedAt:d(0)});await user('Liar L',{updatedAt:d(5),id:quiet,name:'Liar'});await user('Liar2 L',{updatedAt:d(5),id:fan,mail:{work:false}});
+const c=box.length;let e='';try{await run(t2)}catch(x){e=x.message}const got=box.slice(c).map(b=>b.to[0]);ok('odd progress doesn\'t stop everyone\'s emails',!e&&got.includes('plain@example.com'),e||got.join());ok('someone else\'s id in a profile sends them nothing',!got.includes('quiet@example.com')&&!(await get('learnerNotes/'+quiet)),got.join())}
+
 console.log(n-bad+'/'+n);srv.close();setTimeout(()=>process.exit(bad?1:0),200)

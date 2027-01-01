@@ -9,11 +9,14 @@ export const lessonUrl = (c, n) => { const [m, l] = n.split('.'); return `${SITE
 /* only a plain first name goes into an email, so nobody can use the name field to send their own message through us */
 const first = name => { const f = String(name || '').trim().split(/\s+/)[0]; return /^[\p{L}\p{M}'’-]{1,24}$/u.test(f) ? f : 'there'; };
 
+/* learners write o.path themselves, so only our own names count (not "constructor") */
+const SKIPS = { pm: [6], ops: [6], mkt: [5, 6], sales: [5, 6] }, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
+
 /* the course someone was on last and their next lesson (same rules as the profile page). null if they finished or never started */
 export function whereTheyAre(progress) {
   const p = progress || {}, rec = parse(p['tml-courses']); let best = null, started = false;
   for (const c of Object.keys(CAT)) {
-    const o = c === 'tsk' ? parse(p['tml-tsk-port']) : {}, by = { pm: [6], ops: [6], mkt: [5, 6], sales: [5, 6] }[o.path] || [];
+    const o = c === 'tsk' ? parse(p['tml-tsk-port']) : {}, by = own(SKIPS, o.path) || [];
     const skip = [4, 5, 6].filter(m => o['skip' + m] === '1' || (o['skip' + m] !== '0' && by.includes(m)));
     const ids = CAT[c].ids.filter(i => !(c === 'tsk' && skip.includes(+i.split('.')[0])) || /^(4\.[15]|[56]\.1)$/.test(i));
     const done = parse(p[`tml-${c}-done`]), last = p[`tml-${c}-last`], n = ids.filter(i => done[i]).length, r = rec[c] || {};

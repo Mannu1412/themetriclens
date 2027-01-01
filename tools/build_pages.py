@@ -633,50 +633,50 @@ def course_ld(r):
             'hasCourseInstance': {'@type': 'CourseInstance', 'courseMode': 'Online', 'courseWorkload': WORKLOAD[r]}}
 
 
-def main(out):
+def read_source():
+    """index.html, without the blocks that link to a view that doesn't exist yet.
+    <!-- NEEDS:view --> ... <!-- /NEEDS --> marks such a block (a course still in review), so nothing links to a missing page."""
     src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-    # <!-- NEEDS:view --> ... <!-- /NEEDS --> blocks link to a view that may not exist yet
-    # (a course still in review); drop them when it doesn't, so nothing links to a missing page
     have = {m.group(3) for m in VIEW_RE.finditer(src)}
-    src = re.sub(r'[ \t]*<!-- NEEDS:([a-z0-9-]+) -->.*?<!-- /NEEDS -->\n?',
-                 lambda m: m.group(0) if m.group(1) in have else '', src, flags=re.S)
-    m0, m1 = src.index('<main'), src.index('</main>')
-    main_open = src[m0:src.index('>', m0) + 1]
-    head_part, tail_part = src[:m0], src[m1:]
-    inner = src[src.index('>', m0) + 1:m1]
+    return re.sub(r'[ \t]*<!-- NEEDS:([a-z0-9-]+) -->.*?<!-- /NEEDS -->\n?',
+                  lambda m: m.group(0) if m.group(1) in have else '', src, flags=re.S)
 
-    # split <main> into views
-    starts = [m for m in VIEW_RE.finditer(inner)]
+
+def split_views(src):
+    """(everything before <main>, the <main> tag, {route: view} in the order of the file, everything from </main> on)"""
+    m0, m1 = src.index('<main'), src.index('</main>')
+    opened = src.index('>', m0) + 1
+    inner = src[opened:m1]
+    starts = list(VIEW_RE.finditer(inner))
     views = {}
-    order = []
     for k, m in enumerate(starts):
         end = starts[k + 1].start() if k + 1 < len(starts) else len(inner)
         chunk = inner[m.start():end]
         close = '</%s>' % m.group(1)
-        chunk = chunk[:chunk.rindex(close) + len(close)]
-        views[m.group(3)] = chunk
-        order.append(m.group(3))
+        views[m.group(3)] = chunk[:chunk.rindex(close) + len(close)]
+    return src[:m0], src[m0:opened], views, src[m1:]
 
-    # which view holds each id (for links to anchors on other pages)
-    id_home = {}
-    for r, chunk in views.items():
-        for i in re.findall(r'\sid="([^"]+)"', chunk):
-            id_home.setdefault(i, r)
-    chrome_ids = set(re.findall(r'\sid="([^"]+)"', head_part + tail_part))
 
-    # hashes linked anywhere that live in a view: used by TML_GO for old links
-    linked = set(re.findall(r'href="#([^"]+)"', src))
-    go_map = {}
-    for h in sorted(linked):
+def ids_in(h):
+    return re.findall(r'\sid="([^"]+)"', h)
+
+
+def old_links(src, views, id_home, chrome_ids):
+    """Where each old /#hash goes now. TML_GO reads this on every page."""
+    go = {}
+    for h in sorted(set(re.findall(r'href="#([^"]+)"', src))):
         if h in views:
-            go_map[h] = url_of(h)
+            go[h] = url_of(h)
         elif h in id_home and h not in chrome_ids:
-            r = id_home[h]
-            go_map[h] = url_of(r) + '#' + h
+            go[h] = url_of(id_home[h]) + '#' + h
     for r in views:
-        go_map.setdefault(r, url_of(r))
-    go_map.pop('notfound', None)
+        go.setdefault(r, url_of(r))
+    go.pop('notfound', None)
+    return go
 
+
+def copy_static(out):
+    """Start the publish folder again, with the files that are served as they are."""
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(out)
@@ -686,159 +686,190 @@ def main(out):
             shutil.copytree(p, os.path.join(out, f))
         elif os.path.exists(p):
             shutil.copy2(p, os.path.join(out, f))
+    lesson_css = os.path.join(out, 'js/tsk/tsk.css')
+    if os.path.exists(lesson_css):
+        css = dark.dark(open(lesson_css, encoding='utf-8').read(), room=True)
+        with open(lesson_css, 'w', encoding='utf-8') as f:
+            f.write(css)
 
-    names = lesson_names(views)
-    for f in ('js/tsk/tsk.css',):
-        p = os.path.join(out, f)
-        if os.path.exists(p):
-            css = dark.dark(open(p, encoding='utf-8').read(), room=True)
-            with open(p, 'w', encoding='utf-8') as fh:
-                fh.write(css)
-    pages = []
-    listed = []
-    built = []
-    for r in order:
-        if r == 'notfound':
-            continue
-        chunk = lessons_in(views[r])
-        own_ids = set(re.findall(r'\sid="([^"]+)"', chunk)) | set(re.findall(r'\sid="([^"]+)"', views['notfound'])) | chrome_ids
 
-        # meta for this page
-        # (read from the page as written: a lesson's own data can hold sample pages with their own <h1>)
-        own = views[r]
-        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', own, re.S)
-        h1t = text(h1.group(1)) if h1 else NAME
-        intro = re.search(r'<p class="(?:dek|lede)"[^>]*>(.*?)</p>', own, re.S) or \
-            re.search(r'<div class="intro[^"]*">.*?<p(?![^>]*class="kick")(?: [^>]*)?>(.*?)</p>', own, re.S)
-        desc = DESCS.get(r) or (short(text(intro.group(1))) if intro else '')
-        if r == 'home':
-            title = NAME + ': PM teardowns, guides and templates'
-            desc = None  # keep the site description already in the head
-        else:
-            title = (TEARDOWNS[r]['title'] if r in TEARDOWNS else h1t) + ' · ' + NAME
-        teardown = r not in NOT_ARTICLES and r != 'teardowns' and not re.match(r'(guide|first-pm-job|tech-skills)\b', r)
-        if teardown:
-            chunk = teardown_extras(r, chunk, h1t, names)
-        # link-preview image: courses, guides, the toolkit and sessions have their own card, teardowns keep
-        # their own first screen, every other page gets the site card (never a random shot)
-        img = re.search(r'<img src="(shots/[^"]+\.(?:jpe?g|png))"', own)
-        card = next((c for pat, c in OG_FOR if re.fullmatch(pat, r)), None)
-        td_card = 'shots/og-td-%s.jpg' % r
-        if teardown and os.path.exists(os.path.join(ROOT, td_card)):
-            img_rel, img_alt = td_card, h1t
-        elif card:
-            img_rel, img_alt = card
-        elif img and r not in NOT_ARTICLES and r != 'teardowns' and not r.startswith('guide-'):
-            img_rel, img_alt = img.group(1), h1t
-        else:
-            img_rel, img_alt = OG_SITE
-        size = img_size(os.path.join(ROOT, img_rel))
-        canon = SITE + url_of(r)
+def is_teardown(r):
+    return r not in NOT_ARTICLES and r != 'teardowns' and not re.match(r'(guide|first-pm-job|tech-skills)\b', r)
 
-        page = head_part + main_open + '\n' + re.sub(r'^(<[^>]*?) hidden([ >])', r'\1\2', chunk, count=1) + '\n' + views['notfound'] + '\n' + tail_part
 
-        # head tags
-        def sub_meta(p, attr, key, val):
-            pat = re.compile(r'(<meta %s="%s" content=")[^"]*(">)' % (attr, re.escape(key)))
-            if pat.search(p):
-                return pat.sub(lambda m: m.group(1) + html.escape(val, quote=True) + m.group(2), p, count=1)
-            return p.replace('</title>', '</title>\n<meta %s="%s" content="%s">' % (attr, key, html.escape(val, quote=True)), 1)
+def page_meta(r, view):
+    """(heading, browser title, description). Home has no description here: it keeps the site's own, already in the head."""
+    h1 = re.search(r'<h1[^>]*>(.*?)</h1>', view, re.S)
+    heading = text(h1.group(1)) if h1 else NAME
+    if r == 'home':
+        return heading, NAME + ': PM teardowns, guides and templates', None
+    intro = re.search(r'<p class="(?:dek|lede)"[^>]*>(.*?)</p>', view, re.S) or \
+        re.search(r'<div class="intro[^"]*">.*?<p(?![^>]*class="kick")(?: [^>]*)?>(.*?)</p>', view, re.S)
+    desc = DESCS.get(r) or (short(text(intro.group(1))) if intro else '')
+    return heading, (TEARDOWNS[r]['title'] if r in TEARDOWNS else heading) + ' · ' + NAME, desc
 
-        page = re.sub(r'<title>.*?</title>', '<title>' + html.escape(title, quote=False) + '</title>', page, count=1, flags=re.S)
-        page = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % canon, page, count=1)
-        page = sub_meta(page, 'property', 'og:url', canon)
-        page = sub_meta(page, 'property', 'og:image', SITE + '/' + img_rel)
-        page = re.sub(r'\n<meta property="og:image:(width|height)" content="[^"]*">', '', page)
-        if size:
-            page = page.replace('<meta property="og:image" content="%s">' % (SITE + '/' + img_rel),
-                                '<meta property="og:image" content="%s">\n<meta property="og:image:width" content="%d">\n<meta property="og:image:height" content="%d">' % (SITE + '/' + img_rel, size[0], size[1]), 1)
-        page = sub_meta(page, 'name', 'twitter:image', SITE + '/' + img_rel)
-        page = sub_meta(page, 'property', 'og:image:alt', img_alt)
-        page = sub_meta(page, 'name', 'twitter:image:alt', img_alt)
-        page = sub_meta(page, 'property', 'og:image:type', 'image/png' if img_rel.endswith('.png') else 'image/jpeg')
-        if r != 'home':
-            page = sub_meta(page, 'property', 'og:title', h1t)
-            page = sub_meta(page, 'name', 'twitter:title', h1t)
-            page = sub_meta(page, 'property', 'og:type', 'article' if r not in NOT_ARTICLES else 'website')
-            if desc:
-                page = sub_meta(page, 'name', 'description', desc)
-                page = sub_meta(page, 'property', 'og:description', desc)
-                page = sub_meta(page, 'name', 'twitter:description', desc)
-        if r in NOINDEX:
-            page = page.replace('</title>', '</title>\n<meta name="robots" content="noindex">', 1)
 
-        # structured data
-        if r == 'home':
-            ld = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': NAME, 'url': SITE + '/',
-                  'author': {'@type': 'Person', 'name': AUTHOR, 'url': SITE + '/about/'}}
-        elif r not in NOT_ARTICLES:
-            ld = {'@context': 'https://schema.org', '@type': 'Article', 'headline': h1t[:110], 'description': desc or '',
-                  'image': SITE + '/' + img_rel, 'url': canon, 'mainEntityOfPage': canon,
-                  'author': {'@type': 'Person', 'name': AUTHOR, 'url': SITE + '/about/'},
-                  'publisher': {'@type': 'Organization', 'name': NAME, 'url': SITE + '/'}}
-        else:
-            ld = None
-        if teardown:
-            dates = TEARDOWNS.get(r, {})
-            if dates.get('published'):
-                ld.update(datePublished=dates['published'], dateModified=dates.get('updated') or dates['published'])
-            ld = [ld, crumbs(('Teardowns', '/teardowns/'), (h1t, url_of(r)))]
-        elif r in WORKLOAD:
-            ld = [{'@context': 'https://schema.org', **course_ld(r)}, crumbs(('Courses', '/courses/'), (h1t, url_of(r)))]
-        elif r == 'courses':
-            ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
-                {'@type': 'ListItem', 'position': i + 1, 'item': course_ld(v)} for i, v in enumerate(v for _, v in COURSES.values() if v in views)]}
-        elif r == 'about':
-            ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'mainEntity': {
-                **PERSON, 'jobTitle': 'Product manager', 'image': SITE + '/shots/me.webp', 'sameAs': ['https://www.linkedin.com/in/mayankt141', 'https://themetriclens.substack.com']}}
-        elif r == 'india-app-numbers':
-            ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': h1t, 'description': desc, 'url': canon, 'dateModified': PAGE_DATES[r], 'author': PERSON}
-        # lesson ids (aipN-M, fpjN-M, tskN-M) go to their module page, only when that module exists
-        mods = {'aip': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'guide-ai-pm-\d+', v)),
-                'fpj': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'first-pm-job-\d+', v)),
-                'tsk': sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(r'tech-skills-\d+', v))}
-        boot = '<script>window.TML_HOME="v-%s";(function(m,n){window.TML_GO=function(h){if(m[h])return m[h];var x=/^(aip|fpj|tsk)(\\d+)-\\d+$/.exec(h);if(!x||n[x[1]].indexOf(+x[2])<0)return null;return {aip:"/guide-ai-pm-",fpj:"/first-pm-job-",tsk:"/tech-skills-"}[x[1]]+x[2]+"/#"+h}})(%s,%s);</script>' % (
-            r, json.dumps(go_map, separators=(',', ':')), json.dumps(mods, separators=(',', ':')))
-        if r in TEARDOWNS:
-            boot = '<script>window.TML_TITLE=%s</script>\n' % json.dumps(title, ensure_ascii=False) + boot
-        extra = boot + ('\n<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False) if ld else '')
-        page = page.replace('</title>', '</title>\n' + extra, 1)
+def share_picture(r, view, heading):
+    """(file, alt text) of the link-preview picture. A teardown has its own card, or else its first screen. Courses, guides,
+    the toolkit and sessions have theirs (OG_FOR). Every other page gets the site card, never a random shot."""
+    own_card = 'shots/og-td-%s.jpg' % r
+    if is_teardown(r) and os.path.exists(os.path.join(ROOT, own_card)):
+        return own_card, heading
+    card = next((c for pat, c in OG_FOR if re.fullmatch(pat, r)), None)
+    if card:
+        return card
+    shot = re.search(r'<img src="(shots/[^"]+\.(?:jpe?g|png))"', view)
+    if shot and r not in NOT_ARTICLES and r != 'teardowns' and not r.startswith('guide-'):
+        return shot.group(1), heading
+    return OG_SITE
 
-        # links: other views become real URLs, anchors on other pages get their page
-        def fix_href(m):
-            h = m.group(1)
-            if h in own_ids:
-                return m.group(0)
-            if h in views and h != 'notfound':
-                return 'href="%s"' % url_of(h)
-            if h in id_home and id_home[h] != 'notfound':
-                return 'href="%s#%s"' % (url_of(id_home[h]), h)
+
+def set_meta(page, attr, key, val):
+    """Change a <meta> tag's content, or add the tag after the title when the page doesn't have it."""
+    val = html.escape(val, quote=True)
+    pat = re.compile(r'(<meta %s="%s" content=")[^"]*(">)' % (attr, re.escape(key)))
+    if pat.search(page):
+        return pat.sub(lambda m: m.group(1) + val + m.group(2), page, count=1)
+    return page.replace('</title>', '</title>\n<meta %s="%s" content="%s">' % (attr, key, val), 1)
+
+
+def head_tags(page, r, heading, title, desc, picture):
+    """This page's own title, description, address and link preview."""
+    canon, (img_rel, img_alt) = SITE + url_of(r), picture
+    img, size = SITE + '/' + img_rel, img_size(os.path.join(ROOT, img_rel))
+    page = re.sub(r'<title>.*?</title>', '<title>' + html.escape(title, quote=False) + '</title>', page, count=1, flags=re.S)
+    page = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % canon, page, count=1)
+    page = set_meta(page, 'property', 'og:url', canon)
+    page = set_meta(page, 'property', 'og:image', img)
+    page = re.sub(r'\n<meta property="og:image:(width|height)" content="[^"]*">', '', page)
+    if size:
+        tag = '<meta property="og:image" content="%s">' % img
+        page = page.replace(tag, tag + '\n<meta property="og:image:width" content="%d">\n<meta property="og:image:height" content="%d">' % size, 1)
+    page = set_meta(page, 'name', 'twitter:image', img)
+    page = set_meta(page, 'property', 'og:image:alt', img_alt)
+    page = set_meta(page, 'name', 'twitter:image:alt', img_alt)
+    page = set_meta(page, 'property', 'og:image:type', 'image/png' if img_rel.endswith('.png') else 'image/jpeg')
+    if r != 'home':
+        page = set_meta(page, 'property', 'og:title', heading)
+        page = set_meta(page, 'name', 'twitter:title', heading)
+        page = set_meta(page, 'property', 'og:type', 'article' if r not in NOT_ARTICLES else 'website')
+        if desc:
+            page = set_meta(page, 'name', 'description', desc)
+            page = set_meta(page, 'property', 'og:description', desc)
+            page = set_meta(page, 'name', 'twitter:description', desc)
+    if r in NOINDEX:
+        page = page.replace('</title>', '</title>\n<meta name="robots" content="noindex">', 1)
+    return page
+
+
+def structured_data(r, views, heading, desc, img_rel):
+    """What the page is, for search engines (JSON-LD), or None."""
+    schema, canon = {'@context': 'https://schema.org'}, SITE + url_of(r)
+    if r == 'home':
+        return {**schema, '@type': 'WebSite', 'name': NAME, 'url': SITE + '/', 'author': PERSON}
+    if r in WORKLOAD:
+        return [{**schema, **course_ld(r)}, crumbs(('Courses', '/courses/'), (heading, url_of(r)))]
+    if r == 'courses':
+        return {**schema, '@type': 'ItemList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'item': course_ld(v)} for i, v in enumerate(v for _, v in COURSES.values() if v in views)]}
+    if r == 'about':
+        return {**schema, '@type': 'ProfilePage', 'mainEntity': {
+            **PERSON, 'jobTitle': 'Product manager', 'image': SITE + '/shots/me.webp', 'sameAs': ['https://www.linkedin.com/in/mayankt141', 'https://themetriclens.substack.com']}}
+    if r == 'india-app-numbers':
+        return {**schema, '@type': 'WebPage', 'name': heading, 'description': desc, 'url': canon, 'dateModified': PAGE_DATES[r], 'author': PERSON}
+    if r in NOT_ARTICLES:
+        return None
+    article = {**schema, '@type': 'Article', 'headline': heading[:110], 'description': desc or '',
+               'image': SITE + '/' + img_rel, 'url': canon, 'mainEntityOfPage': canon, 'author': PERSON,
+               'publisher': {'@type': 'Organization', 'name': NAME, 'url': SITE + '/'}}
+    if not is_teardown(r):
+        return article
+    dates = TEARDOWNS.get(r, {})
+    if dates.get('published'):
+        article.update(datePublished=dates['published'], dateModified=dates.get('updated') or dates['published'])
+    return [article, crumbs(('Teardowns', '/teardowns/'), (heading, url_of(r)))]
+
+
+def go_script(r, go_map, views):
+    """TML_HOME, the page's own view, and TML_GO, which sends a hash that belongs to another page there.
+    Lesson ids (aipN-M, fpjN-M, tskN-M) go to their module page, only when that module exists."""
+    mods = {c: sorted(int(v.rsplit('-', 1)[1]) for v in views if re.fullmatch(home + r'-\d+', v)) for c, home in
+            (('aip', 'guide-ai-pm'), ('fpj', 'first-pm-job'), ('tsk', 'tech-skills'))}
+    return '<script>window.TML_HOME="v-%s";(function(m,n){window.TML_GO=function(h){if(m[h])return m[h];var x=/^(aip|fpj|tsk)(\\d+)-\\d+$/.exec(h);if(!x||n[x[1]].indexOf(+x[2])<0)return null;return {aip:"/guide-ai-pm-",fpj:"/first-pm-job-",tsk:"/tech-skills-"}[x[1]]+x[2]+"/#"+h}})(%s,%s);</script>' % (
+        r, json.dumps(go_map, separators=(',', ':')), json.dumps(mods, separators=(',', ':')))
+
+
+def real_links(page, own_ids, views, id_home):
+    """Links to other views become real addresses, and anchors on other pages get their page."""
+    def fix(m):
+        h = m.group(1)
+        if h in own_ids:
             return m.group(0)
-        page = re.sub(r'href="#([^"]+)"', fix_href, page)
-        page = page.replace('src="shots/', 'src="/shots/').replace('href="shots/', 'href="/shots/')
+        if h in views and h != 'notfound':
+            return 'href="%s"' % url_of(h)
+        if h in id_home and id_home[h] != 'notfound':
+            return 'href="%s#%s"' % (url_of(id_home[h]), h)
+        return m.group(0)
+    page = re.sub(r'href="#([^"]+)"', fix, page)
+    return page.replace('src="shots/', 'src="/shots/').replace('href="shots/', 'href="/shots/')
 
-        path = os.path.join(out, 'index.html') if r == 'home' else os.path.join(out, r, 'index.html')
-        built.append((path, page))
-        if r not in NOINDEX:
-            t = TEARDOWNS.get(r, {})
-            listed.append((r, canon, h1t, desc))
-            pages.append((canon, t.get('updated') or t.get('published') or PAGE_DATES.get(r)))
 
-    search_index(views, out)
-    keys = practice_bank(views, out)
-    # lessons with nothing to practise: the profile's practice card stays hidden until there is a question to ask
-    none = no_questions(views, keys)
-    built = [(p, page.replace('</title>', '</title>\n<script>window.TML_NOQ=%s</script>' % json.dumps(none, separators=(',', ':')), 1) if p.endswith(os.path.join('profile', 'index.html')) else page)
-             for p, page in built]
-    write_pages(out, built)
-
+def sitemap(listed, out):
     with open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-        for u, date in pages:
-            f.write('  <url><loc>%s</loc>%s</url>\n' % (u, '<lastmod>%s</lastmod>' % date if date else ''))
+        for r, url, _, _ in listed:
+            t = TEARDOWNS.get(r, {})
+            date = t.get('updated') or t.get('published') or PAGE_DATES.get(r)
+            f.write('  <url><loc>%s</loc>%s</url>\n' % (url, '<lastmod>%s</lastmod>' % date if date else ''))
         f.write('</urlset>\n')
+
+
+def main(out):
+    src = read_source()
+    head, main_open, views, tail = split_views(src)
+    chrome_ids = set(ids_in(head + tail))
+    id_home = {}  # which view holds each id, for links to anchors on other pages
+    for r, view in views.items():
+        for i in ids_in(view):
+            id_home.setdefault(i, r)
+    go_map = old_links(src, views, id_home, chrome_ids)
+    names = lesson_names(views)
+    copy_static(out)
+
+    listed, built = [], []
+    for r, view in views.items():
+        if r == 'notfound':
+            continue
+        # title and description are read from the view as written: a lesson's own data can hold sample pages with their own <h1>
+        heading, title, desc = page_meta(r, view)
+        picture = share_picture(r, view, heading)
+        chunk = lessons_in(view)
+        own_ids = set(ids_in(chunk)) | set(ids_in(views['notfound'])) | chrome_ids
+        if is_teardown(r):
+            chunk = teardown_extras(r, chunk, heading, names)
+        page = head + main_open + '\n' + re.sub(r'^(<[^>]*?) hidden([ >])', r'\1\2', chunk, count=1) + '\n' + views['notfound'] + '\n' + tail
+        page = head_tags(page, r, heading, title, desc, picture)
+        extra = go_script(r, go_map, views)
+        if r in TEARDOWNS:
+            extra = '<script>window.TML_TITLE=%s</script>\n' % json.dumps(title, ensure_ascii=False) + extra
+        ld = structured_data(r, views, heading, desc, picture[0])
+        if ld:
+            extra += '\n<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False)
+        page = page.replace('</title>', '</title>\n' + extra, 1)
+        page = real_links(page, own_ids, views, id_home)
+        built.append((os.path.join(out, 'index.html') if r == 'home' else os.path.join(out, r, 'index.html'), page))
+        if r not in NOINDEX:
+            listed.append((r, SITE + url_of(r), heading, desc))
+
+    search_index(views, out)
+    # lessons with nothing to practise: the profile's practice card stays hidden until there is a question to ask
+    none = no_questions(views, practice_bank(views, out))
+    no_quiz = '</title>\n<script>window.TML_NOQ=%s</script>' % json.dumps(none, separators=(',', ':'))
+    built = [(p, page.replace('</title>', no_quiz, 1) if p.endswith(os.path.join('profile', 'index.html')) else page) for p, page in built]
+    write_pages(out, built)
+    sitemap(listed, out)
     llms_txt(listed, out)
-    print('built %d pages into %s' % (len(pages) + 1, out))
+    print('built %d pages into %s' % (len(listed) + 1, out))
 
 
 if __name__ == '__main__':

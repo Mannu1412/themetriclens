@@ -120,6 +120,6 @@ function mount(el,d){
  R.addEventListener('pointerdown',down);R.addEventListener('input',()=>{if(!drag&&playing){was=true;pause();drag=true}big.hidden=true;render(+R.value);ic()});R.addEventListener('change',up);R.addEventListener('pointerup',up);R.addEventListener('pointercancel',up);
  q('.tf-spd').onclick=e=>{spd=spd===1?1.5:spd===1.5?.75:1;if(au)au.playbackRate=spd;e.currentTarget.textContent=(spd===1.5?'1.5':spd)+'x'};
  const fb=q('.tf-full');if(!fig.requestFullscreen)fb.hidden=true;else fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else fig.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})};
- render(Math.min(len,fr[0].dur*.8));const c0=curCap;cap.textContent=fr[0].cap;t=0;R.value=0;R.style.setProperty('--p','0%');tm.textContent='0:00 / '+mm(len);ic();
+ render(Math.min(len,fr[0].dur*.8));cap.textContent=fr[0].cap;t=0;R.value=0;R.style.setProperty('--p','0%');tm.textContent='0:00 / '+mm(len);ic();
  return{seek:render,play,pause,len,get voice(){return au},get t(){return t},get playing(){return playing}}}
 return{mount}})();

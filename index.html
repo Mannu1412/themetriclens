@@ -1028,7 +1028,6 @@ table th[scope=row]{text-align:left;font-weight:700}
 .fpj .fpj-notes li{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;line-height:1.5}
 .fpj .fpj-notes li b{font-family:"Bricolage Grotesque","Bricolage Fallback",sans-serif;color:var(--red);margin-right:6px}
 .fpj .fpj-notes li.none{color:var(--mute);border-style:dashed;background:none}
-.fpj .fpj-sched{margin:12px 0 0}
 @media(max-width:760px){
 .fpj .fpj-vs{grid-template-columns:minmax(0,1fr)}
 .fpj .fpj-brief,.fpj .fpj-iv,.fpj .fpj-cheat{padding:18px}
@@ -1154,7 +1153,7 @@ html.fpj-in .fpj-submit,html.fpj-out .fpj-submit{display:block}
 .fpj-home .aip-portl li em{font:600 12.5px "Bricolage Grotesque","Bricolage Fallback",sans-serif;font-style:normal;color:var(--mute);white-space:nowrap}
 .fpj-home .aip-portl li em:empty{display:none}
 .fpj-home .aip-portl li.fb em{color:var(--red)}
-@media(max-width:760px){.fpj-home .aip-portl li{grid-template-columns:26px minmax(0,1fr)}.fpj-home .aip-portl li em{grid-column:2}.fpj-gbox{padding:20px}.fpj-mbox{padding:24px 18px 18px}}
+@media(max-width:760px){.fpj-home .aip-portl li{grid-template-columns:26px minmax(0,1fr)}.fpj-home .aip-portl li em{grid-column:2}.fpj-mbox{padding:24px 18px 18px}}
 .fpj .fpj-why{padding:24px 28px!important}
 .fpj .fpj-why p{margin:0 0 12px;font:inherit}
 .fpj .fpj-why p:last-child{margin:0}
@@ -2375,7 +2374,6 @@ body.lock #v-home .mscrim{opacity:1;pointer-events:auto}
 .px-links a{display:block;font-weight:600;color:var(--ink);overflow-wrap:anywhere}.px-links small{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 .px-tick li{position:relative;padding-left:26px}.px-tick li::before{content:"✓";position:absolute;left:0;font-weight:700;color:var(--pinkf)}
 .px-done>.px-small{margin:20px 0 18px!important;max-width:60em}
-.px-hide{display:none!important}
 @media print{.px-tools,.px-find,.px-search{display:none!important}}
 .px-ctx{margin:16px 0 0;font-size:16px}.px-ctx p{margin:0 0 10px}.px-ctx pre{margin:0 0 10px;padding:14px;border-radius:12px;background:var(--bg);font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .px-ctx .scroll{overflow-x:auto;margin:0 0 10px!important;padding:0!important;background:none!important}.px-ctx table{border-collapse:collapse;width:100%;font-size:14.5px}.px-ctx :is(th,td){padding:8px 10px;border:1px solid var(--pl);text-align:left}
@@ -6678,13 +6676,12 @@ Thanks,
       rb.addEventListener('focusout',e=>{if(!rb.contains(e.relatedTarget))draw()});
       draw();
     }
-    document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',e=>e.preventDefault(),true));
   }
   {
     /* phone: multi-screen markups get bigger and swipeable; masthead tucks away on scroll down */
     const phone=matchMedia('(max-width:760px)');
     document.querySelectorAll('.mk:not(.side) .mkimg').forEach(box=>{
-      const img=box.querySelector('img'),r=img.width/img.height;
+      const img=box.querySelector('img'),r=img.getAttribute('width')/img.getAttribute('height'); /* from the tag, so it's right before the picture loads */
       if(!(r>1.3))return;
       const sc=document.createElement('div');sc.className='mkscroll';
       box.parentNode.insertBefore(sc,box);sc.appendChild(box);

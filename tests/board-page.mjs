@@ -10,7 +10,7 @@ const file = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), SITE = 
 const item = (k, x, o) => ({ k: 'k' + k.padEnd(8, '0'), x, t: 'Cake ' + k, c: 'Mill', p: 'Pune', u: 'https://m.test/' + k, d: 0, n: NOW - 36e5, l: NOW, f: 'a', ...o });
 const fresh = () => ({
   set: { title: 'Recipes', lists: [{ id: 'best', label: 'Best', kind: 'groups', daily: 1 }, { id: 'rest', label: 'Rest', kind: 'queue', daily: 3, each: 9 }], groupList: 'best', groups: [{ n: 'Acme', limit: 3, days: 30 }, { n: 'Bun' }], places: [{ n: 'Pune', m: 'pune' }, { n: 'Delhi', m: 'delhi' }], steps: ['Asked', 'Done'], closed: ['Done'], hold: 48, snips: [{ k: 'hi', l: 'Hello', d: 'About {title}' }], feeds: [{ id: 'a', name: 'A', of: ['Acme'] }] },
-  keys: {}, status: { a: { err: X, ok: 1 } }, mail: { at: 0, note: X }, seen: NOW - 9e7, mute: {}, plan: null, marks: {}, notes: { t1234567: { c: 'Acme', name: X, step: 'Asked', on: '2020-01-01', txt: X, u: 'javascript:hit=1' } },
+  keys: {}, status: { a: { err: X, ok: 1 } }, mail: { at: 0, note: X }, seen: NOW - 9e7, mute: {}, plan: null, marks: {}, files: [{ id: 'f1', name: X + '.pdf', kind: 'pdf', size: 2e5, at: NOW }], notes: { t1234567: { c: 'Acme', name: X, step: 'Asked', on: '2020-01-01', txt: X, u: 'javascript:hit=1' } },
   items: [item('a', 'best', { c: 'Acme', g: 'Acme', t: 'Plum ' + X }), item('b', 'rest', { n: NOW - 1e6 }), item('c', 'rest', { p: 'Delhi' }), item('d', 'rest', { t: X, c: X, p: X, n: NOW - 7e6, u: 'javascript:window.hit=1' })]
 });
 let data, calls, fail = false;
@@ -20,6 +20,8 @@ await ctx.route(() => true, (r, q) => {
   const u = new URL(q.url());
   if (u.origin !== SITE) return r.fulfill({ contentType: 'text/html', body: '<title>elsewhere</title>' });
   if (u.pathname === '/api/board') {
+    if (u.search === '?file=new') { calls.push({ op: 'file', name: decodeURIComponent(q.headers()['x-name']) }); return r.fulfill({ json: { file: { id: 'f2', name: 'Rye.pdf', kind: 'pdf', size: 9e5, at: NOW } } }); }
+    if (u.search) return r.fulfill({ contentType: 'application/pdf', body: '%PDF' });
     if (q.method() === 'GET') return r.fulfill({ status: data.status0 || 200, json: data.status0 ? { error: 'closed' } : data });
     calls.push(q.postDataJSON()); return fail ? r.fulfill({ status: 500, json: { error: 'server' } }) : r.fulfill({ json: { ok: true } });
   }
@@ -37,7 +39,7 @@ await open('', { set: null }); await page.evaluate(() => localStorage.clear()); 
 ok('and no way in on the menu', !await page.evaluate(() => localStorage.getItem('tml-acct')));
 await open(); ok('its owner gets a link to it in the account menu', await page.evaluate(() => JSON.parse(localStorage.getItem('tml-acct')).a === 1));
 ok('today: what is due, and a list that is saved', /0 of 4 done[\s\S]*Due[\s\S]*Best[\s\S]*Plum[\s\S]*Rest/.test(await text()) && calls.some(c => c.op === 'plan' && c.list.split(',').length === 4), await text());
-for (const h of ['', 'l-best', 'all', 'g-Acme', 'g-Mill', 'g-' + encodeURIComponent(X), 'kd0000000', 'ka0000000', 'talks', 't1234567', 'note?c=%22%3E%3Cimg', 'add', 'setup']) {
+for (const h of ['', 'l-best', 'all', 'g-Acme', 'g-Mill', 'g-' + encodeURIComponent(X), 'kd0000000', 'ka0000000', 'talks', 'files', 't1234567', 'note?c=%22%3E%3Cimg', 'add', 'setup']) {
   await go(h); const s = await page.evaluate(() => ({ hit: window.hit, evil: document.querySelectorAll('.evil,#app img').length, js: document.querySelectorAll('#app a[href^="javascript:"]').length, h1: !!document.querySelector('#app h1'), wide: document.documentElement.scrollWidth - innerWidth }));
   ok(`#${h}: markup stays text, fits the phone`, !s.hit && !s.evil && !s.js && s.h1 && s.wide <= 0, JSON.stringify(s));
 }
@@ -70,6 +72,9 @@ await open('#g-Acme'); ok('a group says where it is watched', /Watched on: A/.te
 await open('#note?c=Acme'); await page.fill('[name=name]', 'Baker'); await page.click('#note .btn:not([type=button])'); await page.waitForTimeout(80); ok('a person is saved', calls.some(c => c.op === 'note' && c.note.name === 'Baker' && c.note.c === 'Acme'));
 await open('?text=' + encodeURIComponent('Seed cake https://m.test/9?id=1')); ok('shared from another app: filled in', await page.inputValue('[name=u]') === 'https://m.test/9?id=1' && await page.inputValue('[name=t]') === 'Seed cake');
 data = fresh(); await open('#setup', { ...data, set: { ...data.set, feeds: [1, 2, 3].map(i => ({ id: 'f' + i, name: 'Mill', of: [] })) }, status: { f1: { ok: 1, n: 2, all: 5 }, f2: { ok: 1, n: 1, all: 4 } } }); ok('a site read in parts is one line', /Mill\s+3 kept of 9, 1 of 3 parts still to read/.test(await text()), await text());
+await open('#files'); await page.setInputFiles('#up', { name: 'Rye.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') }); await page.waitForTimeout(80); ok('a file is saved', calls.some(c => c.op === 'file' && c.name === 'Rye.pdf') && /Rye\s+900 KB/.test(await text()), await text());
+await go('ka0000000'); const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-get=f2]')]); ok('and used from an item', dl.suggestedFilename() === 'Rye.pdf');
+await go('files'); await page.click('[data-unfile=f2]'); ok('deleting asks once more', !calls.some(c => c.op === 'unfile')); await page.click('[data-unfile=f2]'); await page.waitForTimeout(40); ok('then deletes', calls.some(c => c.op === 'unfile') && !/Rye/.test(await text()));
 /* with room for it: the list and what is open, side by side */
 for (const w of [820, 1440]) {
   await page.setViewportSize({ width: w, height: 900 }); const d = fresh(); d.items.push(...Array.from({ length: 60 }, (_, i) => item('w' + i, 'rest', { c: 'Oven ' + i, t: 'Loaf ' + i, r: 60 - i }))); await open('', d);
@@ -80,7 +85,7 @@ for (const w of [820, 1440]) {
   await page.click('.side [data-skip]'); await page.waitForTimeout(40); ok(`${w}: then comes the next one in it`, /Loaf 8/.test(await side()), await side());
   await page.fill('#q', 'loaf 31'); ok(`${w}: search shows its first result`, /Loaf 31/.test(await side()) && await page.evaluate(() => document.activeElement.id === 'q'));
   await open('#l-best'); await page.click('.side .rows a'); await page.waitForTimeout(40); ok(`${w}: names, then one of theirs`, /← Acme/.test(await side()) && /Acme/.test(await on()), await side());
-  for (const h of ['', 'all', 'l-best', 'g-Acme', 'g-Mill', 'g-' + encodeURIComponent(X), 'kd0000000', 'talks', 't1234567', 'note?c=%22%3E%3Cimg', 'add', 'setup']) { await go(h); const r = await page.evaluate(() => [window.hit, document.querySelectorAll('.evil,#app img,#app a[href^="javascript:"]').length, document.documentElement.scrollWidth - innerWidth, document.querySelectorAll('#app h1').length]); ok(`${w} #${h}: markup stays text, nothing sticks out`, !r[0] && !r[1] && r[2] <= 0 && r[3] > 0, r.join()); }
+  for (const h of ['', 'all', 'l-best', 'g-Acme', 'g-Mill', 'g-' + encodeURIComponent(X), 'kd0000000', 'talks', 'files', 't1234567', 'note?c=%22%3E%3Cimg', 'add', 'setup']) { await go(h); const r = await page.evaluate(() => [window.hit, document.querySelectorAll('.evil,#app img,#app a[href^="javascript:"]').length, document.documentElement.scrollWidth - innerWidth, document.querySelectorAll('#app h1').length]); ok(`${w} #${h}: markup stays text, nothing sticks out`, !r[0] && !r[1] && r[2] <= 0 && r[3] > 0, r.join()); }
 }
 ok('no script errors', !errors.length, errors.join(' | '));
 console.log(n - bad + '/' + n); await browser.close(); process.exit(bad ? 1 : 0);

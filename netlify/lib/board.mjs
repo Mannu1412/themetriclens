@@ -1,7 +1,8 @@
 /* What the three functions of the private board share. Everything is in board/* in the database, which the rules close to every browser:
      settings {j, owner}  keys {j}  feeds {j}  mail {j}  status {j}  marks {m: {item: {v, at}}, plan: {d, k}, h: {hidden name}, t: {note: {...}}, i: {item: {...}}, seen} */
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { readAll, join, rank } from './feeds.mjs';
+import { readAll, join } from './feeds.mjs';
+import { fit } from './fit.mjs';
 
 export const parse = (s, or) => { try { return JSON.parse(s) ?? or; } catch { return or; } };
 export const read = async (db, id, or) => { const d = await db.get('board/' + id); return d ? parse(d.j?.startsWith('gz:') ? gunzipSync(Buffer.from(d.j.slice(3), 'base64')).toString() : d.j, or) : or; };
@@ -19,8 +20,8 @@ export async function send(to, subject, lines, id) {
   } catch { return false; }
 }
 /* new items in the lists that ask for it. What couldn't be sent waits for the next run */
-export async function tell(db, set, status, fresh) {
-  const score = rank(set), loud = new Set((set.lists || []).filter(l => l.tell).map(l => l.id)), list = [...(status._wait || []), ...fresh.filter(i => loud.has(i.x) && score(i) >= (set.tellFrom ?? -999))].slice(0, 30);
+export async function tell(db, set, status, fresh, keys) {
+  const score = fit(set, keys), loud = new Set((set.lists || []).filter(l => l.tell).map(l => l.id)), list = [...(status._wait || []), ...fresh.filter(i => loud.has(i.x) && score(i).r >= (set.tellFrom ?? -999))].slice(0, 30);
   delete status._wait; if (!list.length) return 0;
   const own = await db.get('board/settings'), to = own && own.owner && (await db.emails([own.owner]))[own.owner];
   const name = i => [i.t, i.c, i.p].filter(Boolean).join(' · '), n = list.length;
@@ -34,7 +35,7 @@ export async function check(db, now = Date.now(), force = false) {
   const [keys, old, status] = await Promise.all([read(db, 'keys', {}), read(db, 'feeds', []), read(db, 'status', {})]), { _wait, _ran, ...feeds } = status;
   const r = await readAll(set, keys, old, feeds, now, force), st = { ...r.status, _ran: now, ...(_wait && { _wait }) };
   /* the first time a feed is read everything in it is new, and that's no news */
-  const sent = await tell(db, set, st, r.fresh.filter(i => feeds[i.f]?.ok));
+  const sent = await tell(db, set, st, r.fresh.filter(i => feeds[i.f]?.ok), keys);
   await write(db, 'feeds', r.items); await write(db, 'status', st);
   return { fresh: r.fresh.length, sent };
 }

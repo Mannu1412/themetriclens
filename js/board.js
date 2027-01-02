@@ -3,7 +3,7 @@
    This repo is public, so what it is for and every word about it come from the board's own settings, after a login check.
    settings used here: title, lists [{id, label, kind: 'groups' | 'queue', daily: how many go into a day, each: how many from one name}], perday (the key
    that changes the day's total), words, groups [{n, limit, days}], places [{n, m}], rank (see feeds.mjs), steps, closed (steps that end a note),
-   snips [{k, l, long, d: text to start with, lists}], ask [{k, l, help}], hold, again (days), find (address with {name}), look [{l, u}], budget, logos {name: [colour, svg path]} */
+   snips [{k, l, long, d: text to start with, lists}], ask [{k, l, help, d, type: 'month' | 'number', opts: [choices]}], hold, again (days), find (address with {name}), look [{l, u}], budget, logos {name: [colour, svg path]} */
 (() => {
   const app = document.getElementById('app'), nav = document.getElementById('nav'), $ = (s, r = app) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -42,7 +42,7 @@
     for (const i of B.items) {
       const sig = i.c ? id4(i.c) + '|' + i.t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + '|' + i.x : i.k, o = by.get(sig);
       if (!o) { by.set(sig, { ...i, ks: [i.k], ps: i.p ? [i.p] : [] }); continue; }
-      o.ks.push(i.k); o.also = { ...o.also, [i.f]: 1, ...i.also }; if (i.p && !o.ps.includes(i.p)) o.ps.push(i.p); if (i.own && !o.own) { o.own = 1; o.u = i.u; } o.d = Math.max(o.d || 0, i.d || 0); o.n = Math.min(o.n, i.n); o.r = Math.max(o.r || 0, i.r || 0); if (!o.s) o.s = i.s;
+      o.ks.push(i.k); o.also = { ...o.also, [i.f]: 1, ...i.also }; if (i.p && !o.ps.includes(i.p)) o.ps.push(i.p); if (i.own && !o.own) { o.own = 1; o.u = i.u; } o.d = Math.max(o.d || 0, i.d || 0); o.n = Math.min(o.n, i.n); if ((i.w || []).length > (o.w || []).length) { o.w = i.w; o.r = i.r; } else if (!o.w) o.r = Math.max(o.r || 0, i.r || 0); if (!o.s) o.s = i.s;
     }
     const known = (set.places || []).map(p => [p.n, new RegExp(p.m, 'i')]), town = p => { const l = known.filter(x => x[1].test(p)).map(x => x[0]); return l.length ? l : [p]; };
     ITEMS = [...by.values()]; for (const i of ITEMS) { const t = [...new Set(i.ps.flatMap(town))]; i.p = t.slice(0, 2).join(', ') + (t.length > 2 ? ` and ${t.length - 2} more` : ''); i.score = (i.r || 0) + age(i); }
@@ -58,7 +58,7 @@
   /* some names take only so many in a number of days */
   const left = g => { const x = (set.groups || []).find(y => y.n === g); return x && x.limit ? x.limit - Object.values(B.marks).filter(m => m.v === 'a' && m.g === g && m.at > Date.now() - (x.days || 30) * DAY).length : null; };
   const limit = g => { const n = left(g), x = (set.groups || []).find(y => y.n === g); return n === null ? '' : `${Math.max(0, n)} of ${x.limit} ${W('left', 'left')}`; };
-  const pay = i => /\d/.test(i.s || '') ? i.s.replace(/ P\.?A\.?$/i, '') : '', when = i => i.d ? ago(i.d) : fresh(i) ? 'new' : '';
+  const pay = i => (/\d/.test(i.s || '') ? i.s : i.a || '').replace(/ (P\.?A\.?|per year|\/ ?year)$/i, ''), when = i => i.d ? ago(i.d) : fresh(i) ? 'new' : '';
   /* ---------- looks ---------- */
   /* every list has its own colour; a name has its logo from the settings, or its first letters in a colour of its own */
   const hue = x => 'h' + Math.max(0, set.lists.findIndex(l => l.id === x)) % 4, seen = {};
@@ -91,6 +91,8 @@
     const have = plan(), more = pick(n, have); if (!more.length) return 0;
     B.plan = { d: iso(), k: [...have, ...more].map(i => i.k).join(','), at: Date.now() }; call('POST', { op: 'plan', d: B.plan.d, list: B.plan.k }).catch(() => {}); return more.length;
   }
+  /* what fits has changed: today keeps what is done and picks the rest again */
+  async function repick() { const have = plan().filter(mark); B.plan = { d: iso(), k: have.map(i => i.k).join(','), at: Date.now() }; await grow(Math.max(0, total() - have.length)); }
   const total = () => Math.min(60, Math.max(3, +B.keys[set.perday] || set.lists.reduce((t, l) => t + (l.daily || 0), 0) || 15));
   const next = () => plan().filter(i => !mark(i)).sort((a, b) => order(a) - order(b) || best(a, b))[0];
   function today() {
@@ -133,11 +135,11 @@
   const own = s => B.keys[s.k] ?? s.d ?? '';
   const filled = (s, i) => own(s).replace(/\{title\}/g, i.t || '').replace(/\{company\}/g, i.c || '').replace(/\{link\}/g, i.u || '');
   function card(i, l) {
-    const v = mark(i), snips = (set.snips || []).filter(s => own(s) && (!s.lists || s.lists.includes(l.id))), lim = i.g ? limit(i.g) : '';
+    const v = mark(i), snips = (set.snips || []).filter(s => own(s) && (!s.lists || s.lists.includes(l.id))), lim = i.g ? limit(i.g) : '', says = i.w || [], told = says.some(w => w[0] === i.s || w[0] === i.a);
     const by = l.kind === 'groups' && set.hold && !v ? i.n + set.hold * 36e5 : 0;
-    const chips = [i.p, pay(i) || i.s, i.d ? 'posted ' + ago(i.d) : 'found ' + ago(i.n), [i.f, ...Object.keys(i.also || {})].map(feedName).filter((x, n, a) => x && a.indexOf(x) === n).join(', '), lim].filter(Boolean);
+    const chips = [i.p, told ? '' : pay(i) || i.s, i.d ? 'posted ' + ago(i.d) : 'found ' + ago(i.n), [i.f, ...Object.keys(i.also || {})].map(feedName).filter((x, n, a) => x && a.indexOf(x) === n).join(', '), lim].filter(Boolean);
     const empty = (set.snips || []).filter(s => !own(s) && (!s.lists || s.lists.includes(l.id))).length, more = l.kind === 'groups' ? ITEMS.filter(x => x !== i && x.g === i.g && !mark(x)).sort(best).slice(0, 4) : [];
-    return `<div class="hero ${hue(l.id)}"><div class="top">${logo(i.c, i.g)}<div><h1 tabindex="-1">${esc(i.t)}</h1><p>${esc(i.c)}</p></div></div><div class="in"><ul class="facts">${chips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    return `<div class="hero ${hue(l.id)}"><div class="top">${logo(i.c, i.g)}<div><h1 tabindex="-1">${esc(i.t)}</h1><p>${esc(i.c)}</p></div></div><div class="in"><ul class="facts">${says.map(w => `<li class="${w[1] < 0 ? 'no' : 'yes'}">${esc(w[0])}</li>`).join('')}${chips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${by ? `<p class="ask">${icon('clock')}<span><b>${esc(W('ask', 'Ask someone first'))}</b> ${esc(W('by', 'Do it by'))} ${new Date(by).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}${by < Date.now() ? ' <span class="late">now</span>' : ''}</span></p>` : ''}
       <div class="two act">${v ? `<button class="btn ghost" data-undo="${i.k}">Undo</button>` : `<button class="btn ghost" data-skip="${i.k}">${esc(W('skip', 'Skip'))}</button>`}<a class="btn go" ${v ? '' : `data-go="${i.k}"`} href="${safe(i.u)}" target="_blank" rel="noopener noreferrer">${v ? 'Open again' : esc(W('go', 'Open'))}</a></div>
       ${v ? `<p class="mute">${v === 'a' ? esc(W('done', 'Done')) : 'Skipped'} ${ago(markedAt(i))}</p>` : `<button class="lnk" data-look="${i.k}">Just look</button>`}</div></div>
@@ -173,7 +175,7 @@
     const st = B ? B.status : {}, names = B && B.set ? B.set.feeds : [];
     /* one line for each site, also when it is read in parts */
     const sum = (name, l) => { const add = k => l.reduce((n, s) => n + (s[k] || 0), 0), err = (l.find(s => s.err) || {}).err, needs = l.some(s => s.needs); return { name, err, needs, ok: add('ok'), n: add('n'), all: add('all'), lost: add('lost'), of: l.length, todo: l.filter(s => !s.ok && !s.err && !s.needs).length, bad: !!(err || needs) }; };
-    show(`${B.set ? '<a class="lnk" href="#">← Back</a>' : ''}<h1>Settings</h1><div class="cols">${B.set ? `<form id="keys">${[...(set.snips || []), ...(set.ask || [])].map(s => `<label>${esc(s.l)}${s.help ? `<small>${esc(s.help)}</small>` : ''}${s.long ? `<textarea name="${esc(s.k)}" rows="5">${esc(own(s))}</textarea>` : `<input name="${esc(s.k)}" value="${esc(own(s))}" autocomplete="off">`}</label>`).join('')}<button class="btn">Save</button></form><div>
+    show(`${B.set ? '<a class="lnk" href="#">← Back</a>' : ''}<h1>Settings</h1><div class="cols">${B.set ? `<form id="keys">${[...(set.ask || []).filter(a => a.top), ...(set.snips || []), ...(set.ask || []).filter(a => !a.top)].map(s => `<label>${esc(s.l)}${s.help ? `<small>${esc(s.help)}</small>` : ''}${s.long ? `<textarea name="${esc(s.k)}" rows="5">${esc(own(s))}</textarea>` : s.opts ? `<select name="${esc(s.k)}">${s.opts.map(x => `<option${x === own(s) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>` : `<input${/^(month|number)$/.test(s.type) ? ` type="${s.type}"` : ''} name="${esc(s.k)}" value="${esc(own(s))}" autocomplete="off">`}</label>`).join('')}<button class="btn">Save</button></form><div>
       ${Object.keys(B.mute).length ? `<h2>Hidden</h2>${rows(Object.values(B.mute).sort().map(c => `<li><div class="r"><span><b>${esc(c)}</b></span><button class="lnk" data-mute="" data-c="${esc(c)}">Show again</button></div></li>`).join(''))}` : ''}
       <h2>Feeds</h2><p class="mute">${st._ran ? `Checked ${ago(st._ran)}.` : 'Not checked yet.'}${st._used ? ` ${st._used.n} paid searches used this month.` : ''}</p><button class="btn ghost" data-check>Check now</button>${rows([...new Set(names.map(f => f.name))].map(n => sum(n, names.filter(f => f.name === n).map(f => st[f.id] || {}))).sort((a, b) => b.bad - a.bad).map(s => `<li><div class="r"><span><b>${esc(s.name)}</b><small${s.err ? ' class="late"' : ''}>${s.needs ? 'Needs a key' : s.err ? `Not read: ${esc(s.err)}` : s.ok ? `${s.n} kept of ${s.all}${s.lost ? `, ${s.lost} ${s.lost === 1 ? 'page' : 'pages'} failed` : ''}${s.todo ? `, ${s.todo} of ${s.of} parts still to read` : ''}` : 'Not read yet'}</small></span></div></li>`).join(''))}
       ${B.mail.at || B.mail.note ? `<h2>Emails</h2>${B.mail.at ? `<p class="mute">Last one ${ago(B.mail.at)}</p>` : ''}${B.mail.note ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(B.mail.note)}</p>` : ''}` : ''}` : '<div><p class="mute">The board is empty. Choose its settings file to start.</p>'}
@@ -255,8 +257,8 @@
     try {
       if (f.id === 'note') { const id = f.dataset.id || 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); await call('POST', { op: 'note', id, note: v }); B.notes[id] = { ...v, at: Date.now() }; f.dataset.id ? location.hash = 'talks' : history.back(); toast('Saved'); }
       else if (f.id === 'add') { const { item: i } = await call('POST', { op: 'add', item: v }); if (!item(i.k)) { B.items.unshift(i); tidy(); } from = 'all'; if (b && b.name === 'a') { await put(item(i.k), 'a'); location.hash = ''; } else location.hash = i.k; }
-      else if (f.id === 'keys') { await call('PUT', { keys: { ...B.keys, ...v } }); B.keys = { ...B.keys, ...v }; toast('Saved'); }
-      else if (f.id === 'file') { let s; try { s = JSON.parse(await $('input[type=file]', f).files[0].text()); } catch { throw { code: 'settings' }; } await call('PUT', { settings: s }); await load(); toast('Uploaded. Tap Check now to fill it.'); }
+      else if (f.id === 'keys') { await call('PUT', { keys: { ...B.keys, ...v } }); await load(); await repick(); toast('Saved'); }
+      else if (f.id === 'file') { let s; try { s = JSON.parse(await $('input[type=file]', f).files[0].text()); } catch { throw { code: 'settings' }; } await call('PUT', { settings: s }); await load(); await repick(); toast('Uploaded. Tap Check now to fill it.'); }
     } catch (x) { toast(x.code === 'settings' ? 'This isn\'t a settings file for the board.' : x.code === 'item' ? 'It needs a title and a link.' : 'That didn\'t work. Please try again.'); }
     finally { if (b) b.disabled = false; }
   });

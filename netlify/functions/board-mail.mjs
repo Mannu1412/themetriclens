@@ -3,7 +3,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readKey, connect } from '../lib/google.mjs';
 import { read, write, tell } from '../lib/board.mjs';
-import { fromHtml, sift, re } from '../lib/feeds.mjs';
+import { re } from '../lib/fit.mjs';
+import { fromHtml, sift } from '../lib/feeds.mjs';
 
 export function signed(h, body, secret, now = Date.now()) {
   const id = h.get('svix-id'), at = h.get('svix-timestamp'), want = createHmac('sha256', Buffer.from(String(secret).replace(/^whsec_/, ''), 'base64')).update(`${id}.${at}.${body}`).digest();
@@ -28,7 +29,7 @@ export async function handle(req) {
   const since = now - (set.days || 45) * 864e5, status = await read(db, 'status', {});
   await write(db, 'mail', { at: now, items: [...fresh, ...box.items].filter(i => i.n > since).slice(0, 2400) });
   const known = new Set((await read(db, 'feeds', [])).map(i => i.g && i.t.toLowerCase() + i.g)); /* already told about it from a feed */
-  const before = JSON.stringify(status._wait); await tell(db, set, status, fresh.filter(i => !known.has(i.t.toLowerCase() + i.g)));
+  const before = JSON.stringify(status._wait); await tell(db, set, status, fresh.filter(i => !known.has(i.t.toLowerCase() + i.g)), await read(db, 'keys', {}));
   if (JSON.stringify(status._wait) !== before) await write(db, 'status', status);
   return done('ok');
 }

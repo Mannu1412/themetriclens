@@ -136,6 +136,16 @@ Sign-up asks for the password twice (`pw`, `pw2`); one Show/Hide switch opens bo
 - **Tests:** `tests/invite.mjs` tries to get in without an invitation, with fake and expired logins, and straight from the database.
 - `invite.html`, `js/invite.js`, `netlify/functions/invite.mjs` and `tests/invite.mjs` are written in the repo by hand; the generators don't touch them.
 
+## The private page (/shelf.html)
+
+- **What it is:** one page for one login. Its owner uploads a packed file, and that is what opens. An admin sees its card first on /courses/ and in the profile if it is theirs; it isn't in the menu, the sitemap or search, and it is never saved for offline use.
+- **This repo is public, so nothing about its contents belongs in it**, in a pull request or in a commit.
+- **Who gets in:** the first admin who uploads a file owns it. Every other login, admins included, gets nothing.
+- **Where things are:** the files are in this project's private storage (Netlify Blobs, store `shelf`) and aren't in the weekly backup; `shelf/main` in the database holds the title and the version. What the reader writes is in `shelfState`, `shelfDone` and `shelfMisc`, one document for each piece, which the rules close to every browser and the backup copies.
+- **The pack:** gzipped JSON with `title`, `dek`, `ids` and `files` (`index.html` and JSON files). The page in it reads its files with `TML_GET(name)` and saves with `TML_LS.open(stateKey, doneKey)`; see the top of `js/shelf.js`. To replace it, open /shelf.html#upload.
+- **js/py/** holds pandas and what it needs, as built by Pyodide, and a worker that runs them.
+- **Tests:** `tests/shelf.mjs` (who gets in, saving) and `tests/shelf-page.mjs` (the page). Both use made-up data.
+
 ## The private board (/board.html)
 
 - **What it is:** a page for one login only: lists of links that come in from feeds, gone through one at a time, and short notes. Only admins see its link ("My board" in the account menu); it isn't in the site menu, the sitemap or search, and it is never saved for offline use.

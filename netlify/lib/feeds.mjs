@@ -9,16 +9,18 @@
      top: keep only this many, the highest number in the address first
      cost: true when each page read counts against a monthly budget (settings.budget names the key that holds it), of: the groups it looks for,
      keepQuery: false to drop the ?part of addresses in json
-   An item: k key, t title, c name, p place, u address, d date on the feed, n first seen, l last seen, f feed, x list, g group, s note */
+   An item: k key, t title, c name, p place, u address, d date on the feed, n first seen, l last seen, f feed, x list, g group, s note,
+   and what fit.mjs finds in the rest of a card, or in map.w (a few words) and map.x (a long text that isn't kept) */
 import { createHash } from 'node:crypto'; import { gunzipSync } from 'node:zlib';
 
-export const re = s => { try { return s ? new RegExp(s, 'i') : null; } catch { return null; } };
+import { re, facts } from './fit.mjs';
+
 export const keyOf = u => 'k' + BigInt('0x' + createHash('sha256').update(u).digest('hex').slice(0, 15)).toString(36);
 const slug = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const names = s => s.split('-').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ', middot: '·', ndash: '–', mdash: '—', bull: '•' };
 const plain = s => String(s).replace(/&(#x?[\da-f]+|\w+);/gi, (m, e) => { if (e[0] !== '#') return ENT[e.toLowerCase()] ?? m; const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ''; }).replace(/\s+/g, ' ').trim();
-const dig = (o, p) => String(p).split('.').reduce((x, k) => x == null ? x : x[k], o);
+const dig = (o, p) => String(p).split('.').reduce((x, k) => x == null ? x : Array.isArray(x) && !/^\d+$/.test(k) ? x.map(y => y?.[k]) : x[k], o);
 const text = v => Array.isArray(v) ? v.map(text).filter(Boolean).join('; ') : v == null || typeof v === 'object' ? '' : String(v);
 const fill = (spec, o) => !spec ? '' : spec[0] === '=' ? spec.slice(1) : spec.includes('{') ? spec.replace(/\{([\w.]+)\}/g, (_, p) => text(dig(o, p))) : dig(o, spec);
 
@@ -37,7 +39,7 @@ export function address(u, base, keepQuery) {
 
 export function fromJson(feed, o, now) {
   const l = feed.path ? dig(o, feed.path) : o; if (!Array.isArray(l)) throw new Error('no list in the answer');
-  return l.map(x => ({ t: text(fill(feed.map.t, x)), c: text(fill(feed.map.c, x)), p: text(fill(feed.map.p, x)), s: text(fill(feed.map.s, x)), u: address(text(fill(feed.map.u, x)), feed.url, feed.keepQuery !== false), d: when(text(fill(feed.map.d, x)), now) }));
+  return l.map(x => ({ t: text(fill(feed.map.t, x)), c: text(fill(feed.map.c, x)), p: text(fill(feed.map.p, x)), s: text(fill(feed.map.s, x)), ...((feed.map.x || feed.map.w) && { more: text(fill(feed.map.x, x)), words: [text(fill(feed.map.w, x))] }), u: address(text(fill(feed.map.u, x)), feed.url, feed.keepQuery !== false), d: when(text(fill(feed.map.d, x)), now) }));
 }
 /* A page of links, or an email. Every site writes its cards differently, so the title is the piece of text that matches the address
    (/senior-pastry-cook-acme/), and what is left of the address is the name. Without words in the address: the first text that fits `want`. */
@@ -86,13 +88,14 @@ export function fromXml(feed, xml, now) {
 export function sift(set, feed, got, now) {
   const want = re(set.want), not = re(set.not), hide = re(set.hide), only = re(feed.only), near = re(set.near), places = (set.places || []).map(x => [x.n, re(x.m)]), groups = (set.groups || []).map(g => [g.n, re(`\\b(${g.m || g.n})\\b`)]);
   const out = [], first = groups.map(([n, r]) => [n, r && re('^' + r.source)]);
-  for (const { words, ...i } of got) {
+  for (const { words, more, ...i } of got) {
     if (feed.split && / - /.test(i.t)) { const [a, ...b] = i.t.split(' - '); if (!want || !want.test(a) && want.test(b.join(' - '))) { i.c = a; i.t = b.join(' - '); } }
     i.t = plain(i.t).replace(/_+/g, ' ').slice(0, 160); i.c = plain(i.c).slice(0, 80); i.s = plain(i.s).slice(0, 80);
     if (!i.p && words) i.p = words.find(w => w !== i.t && w !== i.c && w.length < 60 && places.some(([, r]) => r && r.test(w))) || '';
     i.p = plain(i.p || feed.p || '').slice(0, 120);
     if (!i.t || !i.u || want && !want.test(i.t) || not && not.test(i.t) || hide && hide.test(i.c) || only && !only.test(i.p)) continue;
     if (!feed.full && !feed.any && i.d && i.d < now - (set.days || 45) * 864e5) continue;
+    if (set.fit) Object.assign(i, facts(set, i, words, more && plain(more)));
     const g = (i.c ? groups : first).find(([, r]) => r && r.test(i.c || i.t));
     if (g && near && i.p && !near.test(i.p)) continue;
     out.push({ k: keyOf(i.u), ...i, f: feed.id, x: g ? set.groupList : feed.list, ...(g && { g: g[0] }) });
@@ -101,18 +104,13 @@ export function sift(set, feed, got, now) {
   return feed.top ? out.sort((a, b) => num(b) - num(a)).slice(0, feed.top) : out;
 }
 
-/* settings.rank: [{ on: 't' | 'c' | 'p' | 's', m: pattern, w: points }]. Everything that matches is added up */
-export function rank(set) {
-  const rules = (set.rank || []).map(x => [x.on, re(x.m), +x.w || 0]).filter(x => x[1]);
-  return i => rules.reduce((n, [on, r, w]) => n + (r.test(i[on] || '') ? w : 0), 0);
-}
 const base = s => slug(s).replace(/-(pvt|private|ltd|limited|inc|llc|llp|gmbh|technologies|india|com)\b/g, '');
 /* the same thing often comes from several feeds: one stays, and a feed of the name's own (full or fixed name) gives the address */
 export function join(items, set = {}) {
   const places = (set.places || []).map(x => re(x.m)), where = p => places.findIndex(r => r && p && r.test(p)), seen = new Map(), out = [];
   for (const i of items) {
     const sig = i.c ? base(i.c) + '|' + slug(i.t) : '', w = where(i.p), twin = sig && (seen.get(sig) || []).find(o => o.f !== i.f && ((o.also || {})[i.f] || i.k) === i.k && (where(o.p) === w || w < 0 || where(o.p) < 0));
-    if (twin) { twin.also = { ...twin.also, [i.f]: i.k }; if (!twin.p) twin.p = i.p; if (i.own && !twin.own) { twin.u = i.u; twin.own = 1; } continue; }
+    if (twin) { twin.also = { ...twin.also, [i.f]: i.k }; if (!twin.p) twin.p = i.p; for (const k of ['y', 'a', 'q']) if (i[k] && !twin[k]) twin[k] = i[k]; if (!/\d/.test(twin.s || '') && /\d/.test(i.s || '')) twin.s = i.s; if (i.own && !twin.own) { twin.u = i.u; twin.own = 1; } continue; }
     if (sig) seen.set(sig, [...(seen.get(sig) || []), i]); out.push(i);
   }
   return out;

@@ -1,6 +1,7 @@
 /* The private board: who gets in, reading feeds, and emails, with the local Firebase emulators. All data here is made up. How to run: see rules.mjs */
 import http from 'node:http'; import { gzipSync } from 'node:zlib'; import { generateKeyPairSync, createSign, createHmac } from 'node:crypto';
-import { fromHtml, fromXml, rank, sift, join, when, keyOf } from '../netlify/lib/feeds.mjs';
+import { fit, amount, span, facts } from '../netlify/lib/fit.mjs';
+import { fromHtml, fromXml, fromJson, sift, join, when, keyOf } from '../netlify/lib/feeds.mjs';
 let n = 0, bad = 0; const ok = (t, v, x = '') => { n++; if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', t, v ? '' : typeof x === 'string' ? x : JSON.stringify(x)); };
 const DAY = 864e5, NOW = Date.now();
 
@@ -18,7 +19,21 @@ const set = { title: 'Recipes', days: 45, want: 'cake|bread', not: 'frozen', hid
 const it = (t, c, p, u) => ({ t, c, p, u, d: NOW - DAY });
 const kept = sift(set, { id: 'a', list: 'rest' }, [it('Plum cake', 'Acme Foods', 'Pune', 'https://x.test/1'), it('Plum cake', 'Acme', 'Oslo', 'https://x.test/2'), it('Frozen cake', 'B', 'Pune', 'https://x.test/3'), it('Soup', 'B', 'Pune', 'https://x.test/4'), it('Cake', 'Bad Bakery', 'Pune', 'https://x.test/5'), it('Cake', 'B', 'Oslo', 'https://x.test/6'), { ...it('Old bread', 'B', 'Pune', 'https://x.test/7'), d: NOW - 60 * DAY }], NOW);
 ok('kept: only what the settings ask for', kept.map(i => i.u.slice(-1)).join('') === '16', kept); ok('a named group goes to its own list', kept[0].x === 'best' && kept[0].g === 'Acme' && kept[1].x === 'rest', kept);
-const points = rank({ rank: [{ on: 't', m: 'cake', w: 5 }, { on: 'c', m: 'bad', w: -9 }, { on: 'c', m: '(', w: 99 }] }); ok('points add up, a broken pattern is left out', points({ t: 'Plum cake', c: 'Bad' }) === -4 && points({ t: 'x' }) === 0);
+const points = i => fit({ rank: [{ on: 't', m: 'cake', w: 5 }, { on: 'c', m: 'bad', w: -9 }, { on: 'c', m: '(', w: 99 }] })(i).r; ok('points add up, a broken pattern is left out', points({ t: 'Plum cake', c: 'Bad' }) === -4 && points({ t: 'x' }) === 0);
+/* how well an item fits its owner */
+const am = s => { const a = amount(s); return a && [a.lo, a.hi, a.cur].join(' '); };
+for (const [s, want] of [['30-45 Lakhs PA', '3000000 4500000 INR'], ['₹24L to ₹27L per year', '2400000 2700000 INR'], ['up to ₹45L per year', '0 4500000 INR'], ['GBP 120,000–168,000 per year', '120000 168000 GBP'], ['60,000 - 90,000 INR per month', '720000 1080000 INR'], ['1.2-1.5 Cr', '12000000 15000000 INR'], ['Not disclosed', null], ['4 cakes in 2026', null], [' -', null]]) ok('amount: ' + s, am(s) === want, am(s));
+const mine = { ask: [{ k: 'bake', d: '2020-01' }, { k: 'work', d: '2018-07' }, { k: 'least', d: '40' }], fit: { years: { core: 'bake', all: 'work', card: ['(?<lo>\\d+)\\s*(?:\\+|-\\s*(?<hi>\\d+))?\\s*(?:years|yrs)(?! ago)'], deep: ['(?<lo>\\d+)\\+? years (?=of baking)'], levels: [{ m: 'chief', lo: 8, hi: 14 }, { m: 'baker', lo: 3, hi: 8 }] },
+  least: { key: 'least', unit: 1e5, home: 'India', part: 'part', l: 'Less', fx: { INR: 90, EUR: .9 }, countries: [{ n: 'India', m: 'pune', cur: 'INR', ppp: 20 }, { n: 'Germany', m: 'berlin', cur: 'EUR', ppp: .7 }] }, flags: [{ k: 'rye', m: 'rye only', l: 'Rye', w: -40, unless: 'ryeok' }] } };
+const T27 = Date.parse('2027-01-02'), look = (i, keys, at = T27) => fit(mine, keys, at)({ t: 'Cake', ...i }), pts = (...a) => look(...a).r;
+ok('years asked for: in reach, a stretch, too many, too few', pts({ y: [5, 10] }) === 15 && pts({ y: [8, 12] }) === 4 && pts({ y: [10, 15] }) === -15 && pts({ y: [14, 0] }) === -35 && pts({ y: [1, 4] }) === -30, [[5, 10], [8, 12], [10, 15], [14, 0], [1, 4]].map(y => pts({ y })));
+ok('the same title means something else a few years on', pts({ t: 'Baker' }) > 0 && pts({ t: 'Baker' }, {}, T27 + 5 * 365 * DAY) < 0 && pts({ t: 'Chief baker' }, {}, T27 + 2 * 365 * DAY) > pts({ t: 'Chief baker' }, {}, T27 - 3 * 365 * DAY)); ok('and the owner can change the start', pts({ y: [5, 10] }, { bake: '2025-01', work: '2025-01' }) < 0);
+ok('the least, at home', pts({ p: 'Pune', s: '20-30 lakh' }) === -30 && pts({ p: 'Pune', s: '30-45 lakh' }) === 8 && pts({ p: 'Pune', s: '45-60 lakh' }) === 14);
+let got = look({ p: 'Berlin', a: 'EUR 90,000 - 100,000' }); ok('somewhere else it is worth as much there', got.r === -30 && got.say[0][0] === 'Less (€140k)' && pts({ p: 'Berlin', a: 'EUR 145,000' }) === 14, got); ok('or a part of it', pts({ p: 'Berlin', a: 'EUR 90,000 - 100,000' }, { part: '60' }) === 14);
+ok('paid from abroad, at home: the exchange rate', pts({ p: 'Remote', a: 'USD 60000' }) === 14 && pts({ p: 'Remote', a: 'USD 30000' }) === -30); ok('nothing said: nothing taken off', pts({ p: 'Pune', s: 'Not disclosed' }) === 0);
+got = facts(mine, { t: 'Cake', p: '', s: '' }, ['Cake', 'Berlin, Germany', 'EUR 90,000', '5-10 yrs', 'baked 3 years ago'], '<p>An oven 90 years old. 7 years of baking. Rye only.'); ok('read from a card', got.y.join() === '5,10' && got.a === 'EUR 90,000' && got.p === 'Berlin, Germany' && got.q[0] === 'rye', got);
+ok('or from a long text', facts(mine, { t: 'x' }, [], 'An oven 90 years old. 7 years of baking.').y.join() === '7,0'); ok('a flag can be switched off', pts({ q: ['rye'] }) === -40 && pts({ q: ['rye'] }, { ryeok: 'Yes' }) === 0);
+got = fromJson({ url: 'https://x.test/', map: { t: 't', u: 'u', w: 'n.text', x: '{d} {l.c}' } }, [{ t: 'a', u: '/1', n: { text: '5-10 yrs' }, d: 'x', l: [{ c: 'y' }, { c: 'z' }] }], NOW); got = sift({ lists: [], fit: mine.fit }, { id: 'a', list: 'l' }, got, NOW)[0]; ok('the long text is read, not kept', got.y.join() === '5,10' && !('more' in got) && !('words' in got), got);
 /* the ways sites put the name into an address */
 let j; const town = [/pune|delhi/i], one = (f, h) => fromHtml({ url: 'https://x.test/', link: '/(item|cook)', places: town, ...f }, h, /cake/i, NOW)[0];
 j = one({}, '<a href="/item-77-plum-cake-at-klimb-pune-delhi/"><b>Plum cake</b><i>Pune, Delhi</i><u>Klimb.io</u></a>'); ok('name, then place', j.t === 'Plum cake' && j.c === 'Klimb', j);

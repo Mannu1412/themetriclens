@@ -19,6 +19,7 @@ const set = { title: 'Recipes', days: 45, want: 'cake|bread', not: 'frozen', hid
 const it = (t, c, p, u) => ({ t, c, p, u, d: NOW - DAY });
 const kept = sift(set, { id: 'a', list: 'rest' }, [it('Plum cake', 'Acme Foods', 'Pune', 'https://x.test/1'), it('Plum cake', 'Acme', 'Oslo', 'https://x.test/2'), it('Frozen cake', 'B', 'Pune', 'https://x.test/3'), it('Soup', 'B', 'Pune', 'https://x.test/4'), it('Cake', 'Bad Bakery', 'Pune', 'https://x.test/5'), it('Cake', 'B', 'Oslo', 'https://x.test/6'), { ...it('Old bread', 'B', 'Pune', 'https://x.test/7'), d: NOW - 60 * DAY }], NOW);
 ok('kept: only what the settings ask for', kept.map(i => i.u.slice(-1)).join('') === '16', kept); ok('a named group goes to its own list', kept[0].x === 'best' && kept[0].g === 'Acme' && kept[1].x === 'rest', kept);
+{ const two = join([{ k: 'k1', f: 'a', t: 'Cake', c: 'Mill', p: 'Pune region' }, { k: 'k2', f: 'b', t: 'Cake', c: 'Mill', p: 'Baner' }], { places: [{ n: 'Pune', m: 'pune|baner' }] }); ok('the place each feed gives is kept', two.length === 1 && two[0].e.join() === 'Baner', two); }
 const points = i => fit({ rank: [{ on: 't', m: 'cake', w: 5 }, { on: 'c', m: 'bad', w: -9 }, { on: 'c', m: '(', w: 99 }] })(i).r; ok('points add up, a broken pattern is left out', points({ t: 'Plum cake', c: 'Bad' }) === -4 && points({ t: 'x' }) === 0);
 /* how well an item fits its owner */
 const am = s => { const a = amount(s); return a && [a.lo, a.hi, a.cur].join(' '); };

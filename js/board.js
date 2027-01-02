@@ -2,7 +2,7 @@
    So the first page is a short list for today, the best ranked first, and the rest stays searchable behind it.
    This repo is public, so what it is for and every word about it come from the board's own settings, after a login check.
    settings used here: title, lists [{id, label, kind: 'groups' | 'queue', daily: how many go into a day, each: how many from one name}], perday (the key
-   that changes the day's total), words, groups [{n, limit, days}], places [{n, m}], rank (see feeds.mjs), steps, closed (steps that end a note),
+   that changes the day's total), words, groups [{n, limit, days}], places [{n, m}], spots [{n, m, or: what also counts when picked, wide: a region or country, where the place stays as written, g: heading}], rank (see feeds.mjs), steps, closed (steps that end a note),
    snips [{k, l, long, d: text to start with, lists}], ask [{k, l, help, d, type: 'month' | 'number', opts: [choices]}], hold, again (days), find (address with {name}), look [{l, u}], budget, logos {name: [colour, svg path]} */
 (() => {
   const app = document.getElementById('app'), nav = document.getElementById('nav'), $ = (s, r = app) => r.querySelector(s);
@@ -36,22 +36,32 @@
   const id4 = c => 'c' + String(c || '').toLowerCase().replace(/\b(pvt|private|ltd|limited|inc|llp|india)\b/g, '').replace(/[^a-z0-9]/g, '').slice(0, 60);
   const mark = i => { const k = i.ks.find(x => B.marks[x]); return k && B.marks[k].v; }, markedAt = i => B.marks[i.ks.find(x => B.marks[x])].at;
   const open = x => ITEMS.filter(i => i.x === x && !mark(i) && !B.mute[id4(i.c)]), list = id => set.lists.find(l => l.id === id), item = k => ITEMS.find(i => i.ks.includes(k));
+  let spots = [];
+  /* the place that was picked comes first */
+  const towns = (t, first = '') => { const l = t.includes(first) ? [first, ...t.filter(x => x !== first)] : t; return l.slice(0, 2).join(', ') + (l.length > 2 ? ` and ${l.length - 2} more` : ''); };
   /* the same thing in five cities, or posted again, is one line */
   function tidy() {
     const by = new Map();
     for (const i of B.items) {
       const sig = i.c ? id4(i.c) + '|' + i.t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + '|' + i.x : i.k, o = by.get(sig);
-      if (!o) { by.set(sig, { ...i, ks: [i.k], ps: i.p ? [i.p] : [] }); continue; }
-      o.ks.push(i.k); o.also = { ...o.also, [i.f]: 1, ...i.also }; if (i.p && !o.ps.includes(i.p)) o.ps.push(i.p); if (i.own && !o.own) { o.own = 1; o.u = i.u; } o.d = Math.max(o.d || 0, i.d || 0); o.n = Math.min(o.n, i.n); if ((i.w || []).length > (o.w || []).length) { o.w = i.w; o.r = i.r; } else if (!o.w) o.r = Math.max(o.r || 0, i.r || 0); if (!o.s) o.s = i.s;
+      if (!o) { by.set(sig, { ...i, ks: [i.k], ps: [...new Set([i.p, ...(i.e || [])].filter(Boolean))] }); continue; }
+      o.ks.push(i.k); o.also = { ...o.also, [i.f]: 1, ...i.also }; for (const p of [i.p, ...(i.e || [])]) if (p && !o.ps.includes(p)) o.ps.push(p); if (i.own && !o.own) { o.own = 1; o.u = i.u; } o.d = Math.max(o.d || 0, i.d || 0); o.n = Math.min(o.n, i.n); if ((i.w || []).length > (o.w || []).length) { o.w = i.w; o.r = i.r; } else if (!o.w) o.r = Math.max(o.r || 0, i.r || 0); if (!o.s) o.s = i.s;
     }
-    const known = (set.places || []).map(p => [p.n, new RegExp(p.m, 'i')]), town = p => { const l = known.filter(x => x[1].test(p)).map(x => x[0]); return l.length ? l : [p]; };
-    ITEMS = [...by.values()]; for (const i of ITEMS) { const t = [...new Set(i.ps.flatMap(town))]; i.p = t.slice(0, 2).join(', ') + (t.length > 2 ? ` and ${t.length - 2} more` : ''); i.score = (i.r || 0) + age(i); }
+    spots = (set.spots || set.places || []).map(s => ({ ...s, re: new RegExp(s.m, 'i'), or: s.or && new RegExp(s.or, 'i') })); const known = spots.filter(s => !s.wide).map(s => [s.n, s.re]), town = p => { const l = known.filter(x => x[1].test(p)).map(x => x[0]); return l.length ? l : [p]; };
+    ITEMS = [...by.values()]; for (const i of ITEMS) { const t = [...new Set(i.ps.flatMap(town))]; i.tn = t; i.p = towns(t); i.score = (i.r || 0) + age(i);
+      i.at = spots.filter(s => i.ps.some(p => s.re.test(p) || s.or && s.or.test(p))).map(s => s.n); i.txt = `${i.t} ${i.c} ${i.g || ''} ${i.ps.join(' ')} ${i.p}`.toLowerCase(); }
   }
   /* new ones first: what has been up for weeks has hundreds ahead of you */
   const age = i => { const n = (Date.now() - (i.d || i.n)) / DAY; return !i.d && n < 3 ? 5 : n <= 1.5 ? 25 : n <= 3.5 ? 18 : n <= 7.5 ? 8 : n <= 14 ? 0 : n <= 30 ? -20 : -40; };
   const notes = () => Object.entries(B.notes).map(([id, n]) => ({ id, ...n })), live = n => !(set.closed || []).includes(n.step), due = n => live(n) && n.on && n.on <= iso();
   const fresh = i => i.n > since, best = (a, b) => b.score - a.score || (b.d || b.n) - (a.d || a.n);
-  const inPlace = i => { const p = (set.places || []).find(x => x.n === place); return !p || i.ps.some(x => new RegExp(p.m, 'i').test(x)); };
+  /* a typed word counts in the title, the name or the place, and a city goes by all its names */
+  const hit = (i, w) => i.txt.includes(w) || w.length > 2 && spots.some(s => (s.wide ? s.n.toLowerCase().split(' ').includes(w) : s.re.test(w)) && i.at.includes(s.n));
+  /* the same search on every tab; using it opens the results */
+  function finder(all) {
+    const has = new Set(ITEMS.filter(i => !mark(i)).flatMap(i => i.at)), l = spots.filter(s => has.has(s.n) || s.n === place), opt = x => `<option${all && x.n === place ? ' selected' : ''}>${esc(x.n)}</option>`, gs = [...new Set(l.map(x => x.g || ''))], hint = esc(W('search', 'Search'));
+    return `<div class="seek">${all ? `<input type="search" id="q" value="${esc(words)}" placeholder="${hint}" aria-label="${hint}" autocomplete="off">` : `<a class="q" href="#all" data-seek>${icon('all')}${hint}</a>`}${l.length ? `<select id="at" aria-label="${esc(W('where', 'Place'))}"><option value="">${esc(W('where', 'Any place'))}</option>${gs.map(g => g ? `<optgroup label="${esc(g)}">${l.filter(x => x.g === g).map(opt).join('')}</optgroup>` : l.filter(x => !x.g).map(opt).join('')).join('')}</select>` : ''}</div>`;
+  }
   const line = (...l) => l.filter(Boolean).map(esc).join(' · ');
   const feedName = id => (B.set.feeds.find(f => f.id === id) || {}).name;
   const watch = g => [...new Set(B.set.feeds.filter(f => f.of.includes(g) && B.status[f.id]?.ok).map(f => f.name))];
@@ -100,7 +110,7 @@
     const all = plan(), todo = all.filter(i => !mark(i)), done = all.length - todo.length, d = notes().filter(due).sort((a, b) => a.on.localeCompare(b.on)), to = next();
     const late = open(set.groupList).filter(i => i.n > ((B.plan || {}).at || Date.now()) && i.score > 0 && !all.includes(i)).sort(best).slice(0, 3);
     const parts = set.lists.map(l => { const t = todo.filter(i => i.x === l.id).sort(best); return t.length ? sec(hue(l.id), l.label, t.map(i => row(i)).join('')) : ''; });
-    return `<div class="head"><h1>${esc(W('new', 'Today'))}</h1><span class="mute">${!all.length ? '' : to ? `${done} of ${all.length} done` : 'All done'}</span>${to ? `<a class="btn start" href="#${to.k}">${done ? 'Carry on' : 'Start'}</a>` : all.length ? '<button class="btn ghost" data-more>Give me more</button>' : ''}</div>
+    return `<div class="head"><h1>${esc(W('new', 'Today'))}</h1><span class="mute">${!all.length ? '' : to ? `${done} of ${all.length} done` : 'All done'}</span>${to ? `<a class="btn start" href="#${to.k}">${done ? 'Carry on' : 'Start'}</a>` : all.length ? '<button class="btn ghost" data-more>Give me more</button>' : ''}</div>${finder()}
       ${all.length ? `<div class="bar" aria-hidden="true">${all.slice().sort((a, b) => order(a) - order(b)).map(i => `<i class="${hue(i.x)}${mark(i) ? ' on' : ''}"></i>`).join('')}</div>` : '<p class="mute">Nothing to go through right now.</p>'}
       ${d.length ? sec('hd', W('due', 'Due'), d.map(noteRow).join('')) : ''}${late.length ? sec('hn', 'Just in', late.map(i => row(i)).join('')) : ''}${parts.join('')}<p class="foot"><a class="lnk" href="#add">Add a link</a><a class="lnk" href="#setup">Settings</a></p>`;
   }
@@ -111,7 +121,7 @@
   };
   function groupList(l) {
     const names = groupsOf(l);
-    return `<h1>${esc(l.label)}</h1><div class="chips"><button data-all="" aria-pressed="${!showAll}">Open now</button><button data-all="1" aria-pressed="${showAll}">${esc(W('groups', 'All names'))}</button></div>${names.length ? rows(names.map(({ g, r }) => { const p = notes().filter(n => n.c === g.n).length, nu = r.some(fresh); return `<li><a href="#g-${encodeURIComponent(g.n)}">${logo(g.n)}<span><b>${esc(g.n)}</b><small>${r.length ? line(r[0].t, r.length > 1 && `${r.length - 1} more`) : esc(watch(g.n).join(', ') || W('far', 'not watched'))}${p || limit(g.n) ? `<br>${line(p && `${p} ${p === 1 ? 'person' : 'people'}`, limit(g.n))}` : ''}</small></span>${nu ? `<em>new</em>` : ''}</a></li>`; }).join('')) : '<p class="mute">Nothing open right now.</p>'}`;
+    return `<h1>${esc(l.label)}</h1>${finder()}<div class="chips"><button data-all="" aria-pressed="${!showAll}">Open now</button><button data-all="1" aria-pressed="${showAll}">${esc(W('groups', 'All names'))}</button></div>${names.length ? rows(names.map(({ g, r }) => { const p = notes().filter(n => n.c === g.n).length, nu = r.some(fresh); return `<li><a href="#g-${encodeURIComponent(g.n)}">${logo(g.n)}<span><b>${esc(g.n)}</b><small>${r.length ? line(r[0].t, r.length > 1 && `${r.length - 1} more`) : esc(watch(g.n).join(', ') || W('far', 'not watched'))}${p || limit(g.n) ? `<br>${line(p && `${p} ${p === 1 ? 'person' : 'people'}`, limit(g.n))}` : ''}</small></span>${nu ? `<em>new</em>` : ''}</a></li>`; }).join('')) : '<p class="mute">Nothing open right now.</p>'}`;
   }
   function group(name) {
     const g = (set.groups || []).some(x => x.n === name), c = id4(name), l = g && list(set.groupList), all = ITEMS.filter(i => g ? i.g === name : id4(i.c) === c).sort(best), p = notes().filter(n => n.c === name), todo = all.filter(i => !mark(i)), done = all.filter(mark);
@@ -122,14 +132,14 @@
   /* ---------- everything else: search, and one line for each name ---------- */
   let which = '', firstFound = null;
   function found() {
-    const q = words.toLowerCase().split(/\s+/).filter(Boolean), ok = ITEMS.filter(i => i.x !== set.groupList && (!which || i.x === which) && !mark(i) && !B.mute[id4(i.c)] && inPlace(i) && q.every(w => `${i.t} ${i.c} ${i.p}`.toLowerCase().includes(w))).sort(best), by = new Map();
-    for (const i of ok) { const c = i.c ? id4(i.c) : i.k; by.set(c, [...(by.get(c) || []), i]); }
+    const q = words.toLowerCase().split(/[\s,]+/).filter(Boolean), ok = ITEMS.filter(i => (!which || i.x === which) && !mark(i) && !B.mute[id4(i.c)] && (!place || i.at.includes(place)) && q.every(w => hit(i, w))).sort(best), by = new Map();
+    for (const i of ok) { const c = i.c && !q.length ? id4(i.c) : i.k; by.set(c, [...(by.get(c) || []), i]); }
     const l = [...by.values()]; firstFound = l[0] && l[0][0];
-    return l.length ? `<ul class="rows">${l.slice(0, shown).map(r => `<li class="sw"><a href="#${r[0].k}">${logo(r[0].c, r[0].g)}<span><b>${esc(r[0].t)}</b><small>${line(r[0].c, r[0].p, pay(r[0]), when(r[0]), r.length > 1 && `${r.length - 1} more`)}</small></span></a><button class="lnk" data-skip="${r[0].k}" aria-label="${esc(W('skip', 'Skip') + ' ' + r[0].t)}">${esc(W('skip', 'Skip'))}</button></li>`).join('')}</ul>${l.length > shown ? '<button class="btn ghost big" data-next>Show more</button>' : ''}` : '<p class="mute">Nothing fits that.</p>';
+    return l.length ? `<ul class="rows">${l.slice(0, shown).map(r => `<li class="sw"><a href="#${r[0].k}">${logo(r[0].c, r[0].g)}<span><b>${esc(r[0].t)}</b><small>${line(r[0].c, towns(r[0].tn, place), pay(r[0]), when(r[0]), r.length > 1 && `${r.length - 1} more`)}</small></span></a><button class="lnk" data-skip="${r[0].k}" aria-label="${esc(W('skip', 'Skip') + ' ' + r[0].t)}">${esc(W('skip', 'Skip'))}</button></li>`).join('')}</ul>${l.length > shown ? '<button class="btn ghost big" data-next>Show more</button>' : ''}` : '<p class="mute">Nothing fits that.</p>';
   }
   function browse() {
-    const q = set.lists.filter(l => l.kind === 'queue'), chip = (d, v, on, t) => `<button data-${d}="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
-    return `<h1>${esc(W('browse', 'All'))}</h1><input type="search" id="q" value="${esc(words)}" placeholder="${esc(W('search', 'Search'))}" aria-label="${esc(W('search', 'Search'))}" autocomplete="off"><div class="chips">${q.map(l => chip('which', which === l.id ? '' : l.id, which === l.id, l.label)).join('')}${(set.places || []).map(p => chip('place', place === p.n ? '' : p.n, place === p.n, p.n)).join('')}</div><div id="found">${found()}</div>`;
+    
+    return `<h1>${esc(W('browse', 'All'))}</h1>${finder(1)}<div class="chips">${set.lists.map(l => `<button data-which="${which === l.id ? '' : esc(l.id)}" aria-pressed="${which === l.id}">${esc(l.label)}</button>`).join('')}<button class="clear" data-clear${which || place || words ? '' : ' hidden'}>Clear</button></div><div id="found">${found()}</div>`;
   }
   const people = (c, p, role = '') => `<h2>People</h2>${p.length ? rows(p.map(noteRow).join('')) : ''}<div class="two"><a class="btn ghost" href="#note?c=${encodeURIComponent(c)}&r=${encodeURIComponent(role)}">Add a person</a>${set.find ? `<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="${safe(set.find.replace('{name}', encodeURIComponent(c)))}">Find people</a>` : ''}</div>`;
   const own = s => B.keys[s.k] ?? s.d ?? '';
@@ -217,6 +227,7 @@
   };
   /* the results changed: the first one is what shows beside them */
   const again = () => { if (/^#k/.test(location.hash)) history.replaceState(null, '', '#all'); from = 'all'; };
+  const results = () => { const h = location.hash, g = decodeURIComponent(h.slice(3)); if (h.startsWith('#l-') || h.startsWith('#g-') && (set.groups || []).some(x => x.n === g)) which = set.groupList; if (h !== '#all') history.pushState(null, '', '#all'); shown = 30; top(); };
   app.addEventListener('click', async e => {
     const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
     /* the link itself opens in a new tab; here the next one comes up */
@@ -225,7 +236,7 @@
     else if ('undo' in d) { const i = item(d.undo); await put(i, ''); location.hash === '#' + i.k ? go() : location.hash = i.k; }
     else if ('look' in d) window.open(item(d.look).u, '_blank', 'noopener,noreferrer');
     else if ('copy' in d) { const s = set.snips.find(x => x.k === d.copy); try { await navigator.clipboard.writeText(filled(s, item(d.k))); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); } catch { toast('Copying is blocked in this browser.'); } }
-    else if ('all' in d) { showAll = !!d.all; go(); } else if ('place' in d) { place = d.place; shown = 30; again(); go(); } else if ('which' in d) { which = d.which; shown = 30; again(); go(); }
+    else if ('all' in d) { showAll = !!d.all; go(); } else if ('seek' in d) { e.preventDefault(); results(); const q = $('#q'); q.focus(); q.setSelectionRange(9999, 9999); } else if ('clear' in d) { which = place = words = ''; shown = 30; again(); go(); } else if ('which' in d) { which = d.which; shown = 30; again(); go(); }
     else if ('next' in d) { const y = scrollY; shown += 30; if ($('#found')) $('#found').innerHTML = found(); else go(); scrollTo(0, y); }
     else if ('more' in d) { if (await grow(10)) top(); else toast('There is nothing left that fits.'); }
     else if ('mute' in d) { const c = d.c, k = id4(c), on = !!d.mute; if (on) B.mute[k] = c; else delete B.mute[k]; call('POST', { op: 'mute', k, c: on ? c : '' }).catch(() => toast('That wasn\'t saved. Check your internet.')); toast(on ? `${c} is hidden` : `${c} is back`); if (on) after(); else go(); }
@@ -243,8 +254,9 @@
     else if ('del' in d) { const id = $('#note').dataset.id; if (b.textContent !== 'Tap again to delete') { b.textContent = 'Tap again to delete'; return; } try { await call('POST', { op: 'drop', id }); delete B.notes[id]; location.hash = 'talks'; } catch { toast('That didn\'t work. Please try again.'); } }
     else if ('check' in d) { b.disabled = true; b.textContent = 'Checking…'; try { const r = await call('POST', { op: 'check' }); await load(); toast(`${r.fresh} new`); } catch { b.disabled = false; b.textContent = 'Check now'; toast('That didn\'t work. Please try again.'); } }
   });
-  app.addEventListener('input', e => { if (e.target.id === 'q') { words = e.target.value; shown = 30; again(); $('#found').innerHTML = found(); if ($('.side')) { $('.side').innerHTML = beside(firstFound); lit(firstFound ? firstFound.k : ''); } } });
+  app.addEventListener('input', e => { if (e.target.id === 'q') { words = e.target.value; shown = 30; again(); $('#found').innerHTML = found(); $('[data-clear]').hidden = !(words || place || which); if ($('.side')) { $('.side').innerHTML = beside(firstFound); lit(firstFound ? firstFound.k : ''); } } });
   app.addEventListener('change', async e => {
+    if (e.target.id === 'at') { place = e.target.value; again(); return results(); }
     if (e.target.id !== 'up' || !e.target.files[0]) return; const f = e.target.files[0]; if (f.size > 4e6) { toast('That file is over 4 MB.'); e.target.value = ''; return; }
     toast('Saving…'); e.target.disabled = true;
     try {

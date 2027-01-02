@@ -25,6 +25,9 @@
   Content-Type: text/javascript; charset=utf-8
 /js/tsk/py/pyodide.asm.mjs
   Content-Type: text/javascript; charset=utf-8
+# the same Python with pandas, for the private page
+/js/py/*
+  Cache-Control: public, max-age=2592000
 # its data, worker and SQL engine: the first two are asked for with a ?v= that changes with them, the engine never changes under the same name
 /js/tsk/data.json
   Cache-Control: public, max-age=2592000

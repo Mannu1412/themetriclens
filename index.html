@@ -7648,7 +7648,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     else if (hint()) (window.requestIdleCallback || (f => setTimeout(f, 1200)))(loadAuth);
   }
 
-  let inv = null; /* the invited course, if there is one: see paintInvite */
+  let inv = null, own = null; /* the invited course and the private page, if there are any: see paintInvite */
   /* ---------- profile page: your courses ---------- */
   const catEl = document.getElementById('tml-cat');
   let CAT = null;
@@ -7690,7 +7690,7 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
       else if (s.started) { go.textContent = 'Continue →'; go.href = hashOf(s.c, s.next); }
       else { go.textContent = 'Start the course →'; go.href = hashOf(s.c, s.c.ids[0]); }
     });
-    const any = mine.length > 0 || !!inv;
+    const any = mine.length > 0 || !!inv || !!own;
     $('[data-pf-empty]').hidden = any;
     pv.classList.toggle('fresh', !any);
     $('[data-pf-mine-h]').textContent = any ? 'Your courses' : 'Pick your first course';
@@ -7732,14 +7732,20 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
   /* ---------- a course by invitation: its card shows on Courses and in the profile, only to someone who is invited ---------- */
   /* nothing about it is in this page. The server checks the login and sends the title, or nothing (netlify/functions/invite.mjs) */
   const IKEY = 'tml-inv', ICOVER = `<svg class="fv-svg" viewBox="0 0 400 300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect class="c-w" x="6" y="6" width="388" height="288" rx="26"/><path d="M200 48 292 82V148C292 204 254 240 200 260 146 240 108 204 108 148V82Z" fill="#dbf2fc" stroke="#072d59" stroke-width="6" stroke-linejoin="round"/><path d="M160 152 190 182 244 122" fill="none" stroke="#e0156a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  /* and the owner's private page (/shelf.html), asked for only on an admin's device. netlify/functions/shelf.mjs answers with a title or nothing */
+  const OKEY = 'tml-shelf', OCOVER = `<svg class="fv-svg" viewBox="0 0 400 300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect class="c-w" x="6" y="6" width="388" height="288" rx="26"/><g stroke="#072d59" stroke-width="6" stroke-linejoin="round"><rect x="92" y="70" width="44" height="150" rx="6" fill="#ff2e7e"/><rect x="146" y="92" width="52" height="128" rx="6" fill="#dbf2fc"/><rect x="208" y="58" width="40" height="162" rx="6" fill="#8cc4de"/><path d="M262 88 302 78 334 210 294 220Z" fill="#ffd9a0"/></g><path d="M66 226H334" stroke="#072d59" stroke-width="8" stroke-linecap="round"/></svg>`;
+  try { const k = JSON.parse(sessionStorage.getItem(OKEY) || 'null'); if (k && k.e && k.e === load('tml-acct').e) own = k.c; else sessionStorage.removeItem(OKEY); } catch (e) {}
   try { const k = JSON.parse(sessionStorage.getItem(IKEY) || 'null'); if (k && k.e && k.e === load('tml-acct').e) inv = k.c; else sessionStorage.removeItem(IKEY); } catch (e) {}
   function paintInvite() {
     document.querySelectorAll('[data-invite]').forEach(x => x.remove());
-    if (!inv) return;
+    if (inv) paintOne(inv, '/invite.html', ICOVER);
+    if (own) paintOne(own, '/shelf.html', OCOVER);
+  }
+  function paintOne(inv, at, cover) {
     const go = inv.done ? (inv.done < inv.total ? 'Continue the course' : 'Open the course') : 'Start the course', t = esc(inv.title), d = esc(inv.dek);
     const cards = document.querySelector('#v-courses .ccards'), mine = document.querySelector('#v-profile [data-pf-mine]');
-    if (cards) cards.insertAdjacentHTML('afterbegin', `<a class="ccard" data-invite href="/invite.html" style="--pc:#1f6fb0;--pt:#dbf2fc"><span class="cc-cv fpj-cv" aria-hidden="true">${ICOVER}</span><h2>${t}</h2><p>${d}</p><span class="cc-chips"><span>${inv.admin ? 'Invited people only' : 'Only you can see this'}</span></span><span class="cc-go">${go} <span class="ar">→</span></span></a>`);
-    if (mine) mine.insertAdjacentHTML('afterbegin', `<article class="pc-card started" data-invite style="--pc:#1f6fb0;--pt:#dbf2fc"><a class="pc-cv fpj-cv" href="/invite.html" tabindex="-1" aria-hidden="true">${ICOVER}</a><div class="pc-body"><h3><a href="/invite.html">${t}</a></h3><div class="pc-prog"><span class="pc-bar"><i style="width:${inv.total ? Math.round(100 * inv.done / inv.total) : 0}%"></i></span><span class="pc-count">${inv.total ? `${inv.done} of ${inv.total} lessons done` : d}</span></div><div class="pc-acts"><a class="btn" href="/invite.html">${go} →</a></div></div></article>`);
+    if (cards) cards.insertAdjacentHTML('afterbegin', `<a class="ccard" data-invite href="${at}" style="--pc:#1f6fb0;--pt:#dbf2fc"><span class="cc-cv fpj-cv" aria-hidden="true">${cover}</span><h2>${t}</h2><p>${d}</p><span class="cc-chips"><span>${inv.admin ? 'Invited people only' : 'Only you can see this'}</span></span><span class="cc-go">${go} <span class="ar">→</span></span></a>`);
+    if (mine) mine.insertAdjacentHTML('afterbegin', `<article class="pc-card started" data-invite style="--pc:#1f6fb0;--pt:#dbf2fc"><a class="pc-cv fpj-cv" href="${at}" tabindex="-1" aria-hidden="true">${cover}</a><div class="pc-body"><h3><a href="${at}">${t}</a></h3><div class="pc-prog"><span class="pc-bar"><i style="width:${inv.total ? Math.round(100 * inv.done / inv.total) : 0}%"></i></span><span class="pc-count">${inv.total ? `${inv.done} of ${inv.total} lessons done` : d}</span></div><div class="pc-acts"><a class="btn" href="${at}">${go} →</a></div></div></article>`);
   }
   async function askInvite() {
     if (!document.querySelector('#v-courses,#v-profile')) return;
@@ -7754,17 +7760,30 @@ if(location.hash&&window.TML_ROUTE&&document.getElementById(location.hash.slice(
     try { if (c) sessionStorage.setItem(IKEY, JSON.stringify({ e: u.email, c })); else sessionStorage.removeItem(IKEY); } catch (e) {}
     paintProfile(); paintInvite();
   }
+  async function askShelf() {
+    if (!document.querySelector('#v-courses,#v-profile')) return;
+    const u = window.tmlAuth && window.tmlAuth.user; let c = null;
+    if (u && load('tml-acct').a) try {
+      const r = await fetch('/api/shelf?part=card', { headers: { authorization: 'Bearer ' + await window.tmlAuth.token() } });
+      if (!r.ok) return;
+      c = (await r.json()).card;
+    } catch (e) { return; }
+    if ((window.tmlAuth.user || {}).email !== (u || {}).email) return;
+    own = c;
+    try { if (c) sessionStorage.setItem(OKEY, JSON.stringify({ e: u.email, c })); else sessionStorage.removeItem(OKEY); } catch (e) {}
+    paintProfile(); paintInvite();
+  }
   track();
   paintProfile();
   paintCards();
   paintInvite();
-  addEventListener('tml-auth-change', () => setTimeout(askInvite, 0));
-  addEventListener('pageshow', e => { if (e.persisted) askInvite(); });
+  addEventListener('tml-auth-change', () => setTimeout(() => { askInvite(); askShelf(); }, 0));
+  addEventListener('pageshow', e => { if (e.persisted) { askInvite(); askShelf(); } });
   addEventListener('tml-progress-sync', paintCards);
   addEventListener('hashchange', () => setTimeout(track, 0));
   addEventListener('tml-progress-change', () => { setTimeout(track, 0); });
   addEventListener('tml-progress-sync', () => { track(); paintProfile(); });
-  addEventListener('tml-admin', paintProfile);
+  addEventListener('tml-admin', () => { paintProfile(); askShelf(); });
   addEventListener('pageshow', paintProfile);
 }
 

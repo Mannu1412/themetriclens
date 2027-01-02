@@ -3,8 +3,8 @@
    Files under /assets/ have their content in the name, so a saved copy is never out of date. */
 const PAGES = 'tml-pages-1', FILES = 'tml-files-1', MAX_PAGES = 40, MAX_FILES = 60;
 const OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>No internet · The Metric Lens</title><body style="margin:0;display:grid;place-content:center;min-height:100vh;padding:24px;box-sizing:border-box;background:#dbf2fc;color:#072d59;font:17px/1.6 system-ui,sans-serif"><h1 style="margin:0 0 8px;font-size:28px;line-height:1.2">You\'re offline</h1><p style="margin:0 0 20px;max-width:32em">This page isn\'t saved on your phone or computer yet. Modules you\'ve opened before still work.</p><p style="margin:0"><button onclick="location.reload()" style="min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#072d59;color:#fff;font:600 16px system-ui,sans-serif">Try again</button></p>';
-/* never saved: the admin page, the invite-only course, the private board, sign-in, emails, and other people's completion pages */
-const SKIP = /^\/(review\.html|invite|board|api\/|js\/invite|js\/board|__\/|emails|done\/|js\/tml-admin)/;
+/* never saved: the admin page, the invite-only course, the private pages, sign-in, emails, and other people's completion pages */
+const SKIP = /^\/(review\.html|invite|board|shelf|api\/|js\/invite|js\/board|js\/shelf|js\/py|__\/|emails|done\/|js\/tml-admin)/;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {

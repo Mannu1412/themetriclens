@@ -10,7 +10,7 @@ import { serve } from './site.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const live = process.argv[2], AT_ONCE = 4;
 const SIZES = live ? [[390, 844]] : [[390, 844], [820, 1180], [1440, 900]];
-const EXTRA = ['/privacy/', '/terms/', '/profile/', '/practise/', '/done/', '/review.html', '/invite.html', '/board.html'];
+const EXTRA = ['/privacy/', '/terms/', '/profile/', '/practise/', '/done/', '/review.html', '/invite.html', '/board.html', '/shelf.html'];
 const bad = [];
 let base = (live || '').replace(/\/$/, ''), server;
 

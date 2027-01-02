@@ -105,12 +105,12 @@ export function sift(set, feed, got, now) {
 }
 
 const base = s => slug(s).replace(/-(pvt|private|ltd|limited|inc|llc|llp|gmbh|technologies|india|com)\b/g, '');
-/* the same thing often comes from several feeds: one stays, and a feed of the name's own (full or fixed name) gives the address */
+/* the same thing often comes from several feeds: one stays, and a feed of the name's own (full or fixed name) gives the address. e keeps what the others call the place */
 export function join(items, set = {}) {
   const places = (set.places || []).map(x => re(x.m)), where = p => places.findIndex(r => r && p && r.test(p)), seen = new Map(), out = [];
   for (const i of items) {
     const sig = i.c ? base(i.c) + '|' + slug(i.t) : '', w = where(i.p), twin = sig && (seen.get(sig) || []).find(o => o.f !== i.f && ((o.also || {})[i.f] || i.k) === i.k && (where(o.p) === w || w < 0 || where(o.p) < 0));
-    if (twin) { twin.also = { ...twin.also, [i.f]: i.k }; if (!twin.p) twin.p = i.p; for (const k of ['y', 'a', 'q']) if (i[k] && !twin[k]) twin[k] = i[k]; if (!/\d/.test(twin.s || '') && /\d/.test(i.s || '')) twin.s = i.s; if (i.own && !twin.own) { twin.u = i.u; twin.own = 1; } continue; }
+    if (twin) { twin.also = { ...twin.also, [i.f]: i.k }; if (!twin.p) twin.p = i.p; else if (i.p && i.p !== twin.p && !(twin.e || []).includes(i.p)) twin.e = [...(twin.e || []), i.p].slice(0, 6); for (const k of ['y', 'a', 'q']) if (i[k] && !twin[k]) twin[k] = i[k]; if (!/\d/.test(twin.s || '') && /\d/.test(i.s || '')) twin.s = i.s; if (i.own && !twin.own) { twin.u = i.u; twin.own = 1; } continue; }
     if (sig) seen.set(sig, [...(seen.get(sig) || []), i]); out.push(i);
   }
   return out;
